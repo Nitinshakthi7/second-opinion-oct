@@ -1,0 +1,9 @@
+CLAUDE.md
+.claude/
+Backend/data/
+Backend/models/
+*.pth
+*.pt
+*.npz
+__pycache__/
+.ipynb_checkpoints/
