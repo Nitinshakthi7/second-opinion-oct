@@ -263,5 +263,44 @@ class TestPlot(unittest.TestCase):
             self.assertTrue(path.exists() and path.stat().st_size > 0)
 
 
+class TestAuditFixGuards(unittest.TestCase):
+    """Guards added by the 2026-12-08 code audit (D-06, D-07): edge cases
+    that were silently tolerated before must now fail loudly."""
+
+    def test_selective_accuracy_refuses_nonpositive_coverage(self):
+        val, _test = _synthetic()
+        with self.assertRaises(ValueError):
+            selective_accuracy(*val, coverage=0.0)
+        with self.assertRaises(ValueError):
+            selective_accuracy(*val, coverage=-0.5)
+
+    def test_selective_accuracy_refuses_coverage_above_one(self):
+        val, _test = _synthetic()
+        with self.assertRaises(ValueError):
+            selective_accuracy(*val, coverage=1.5)
+
+    def test_report_rejects_partial_validation_arguments(self):
+        # Labels without scores (or scores without labels) used to fall back
+        # to a test-split threshold silently - now it must raise.
+        val, test = _synthetic()
+        with self.assertRaises(ValueError):
+            abstain_report(*test, y_true_val=val[0], y_pred_val=val[1],
+                           scores_val=None)
+        with self.assertRaises(ValueError):
+            abstain_report(*test, y_true_val=None, y_pred_val=None,
+                           scores_val=val[2])
+        with self.assertRaises(ValueError):
+            abstain_report(*test, y_true_val=val[0], y_pred_val=None,
+                           scores_val=val[2])
+
+    def test_report_still_accepts_all_or_none_validation(self):
+        val, test = _synthetic()
+        r_all = abstain_report(*test, y_true_val=val[0], y_pred_val=val[1],
+                               scores_val=val[2])
+        r_none = abstain_report(*test)
+        self.assertEqual(r_all["threshold_source"], "validation")
+        self.assertEqual(r_none["threshold_source"], "test (demo only)")
+
+
 if __name__ == "__main__":
     unittest.main()

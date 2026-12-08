@@ -539,14 +539,16 @@ Pick **at least 5**. These are chosen to span size, colour, class count and imba
 
 | Name | Who designed it | Parameters (fill in) | Notes |
 |---|---|---|---|
-| `cnn_small` | Us | `___` | 3 conv blocks, 32/64/128, GAP, Linear. The baseline. |
-| `cnn_deep` | Us | `___` | 5 blocks. Does depth help at 28×28? |
-| `cnn_residual` | Us | `___` | Residual block written by hand, 1×1 shortcut on channel change |
-| `resnet18` | He et al. | `___` | `weights=None`, CIFAR-style stem |
-| `mobilenet_v2` | Sandler et al. | `___` | `weights=None`, first conv stride 1 |
-| `efficientnet_b0` | Tan & Le | `___` | `weights=None`, first conv stride 1 |
+| `cnn_small` | Us | 93,154 (0.09M) | 3 conv blocks, 32/64/128, GAP, Linear. The baseline. |
+| `cnn_deep` | Us | 1,570,018 (1.57M) | 5 blocks. Does depth help at 28×28? |
+| `cnn_residual` | Us | 1,206,818 (1.21M) | Residual block written by hand, 1×1 shortcut on channel change |
+| `resnet18` | He et al. | 11,168,706 (11.17M) | `weights=None`, CIFAR-style stem |
+| `mobilenet_v2` | Sandler et al. | 2,225,858 (2.23M) | `weights=None`, first conv stride 1 |
+| `efficientnet_b0` | Tan & Le | 4,009,534 (4.01M) | `weights=None`, first conv stride 1 |
 
 Every one is constructed with random initialisation. Fill the parameter counts on Day 2 — the contrast between a 0.09M model of ours and an 11M published one is a good slide, especially if the small one holds its own on the small datasets.
+
+*Filled 2026-12-08 (Manoj, Baton 3): counts measured with `count_parameters()` at the smallest registry shape (1-channel input, 2-class head, the BreastMNIST shape); `notebooks/02_model_registry.ipynb` section 3 re-measures every shape. Only the class-count of the final head changes the numbers across datasets, by a few hundred parameters at most.*
 
 ---
 

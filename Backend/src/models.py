@@ -240,7 +240,21 @@ def build_model(name, in_channels=1, n_classes=2, **switches):
     key = str(name).strip().lower()
     if key not in REGISTRY:
         raise ValueError(f"Unknown model: {name!r}. Known: {sorted(REGISTRY)}")
-    model = REGISTRY[key](in_channels=in_channels, n_classes=n_classes, **switches)
+    builder = REGISTRY[key]
+    if switches:
+        # Refuse with a CLEAR message (audit fix D-08): only our own designs
+        # take switches; published architectures are fixed structures.
+        try:
+            model = builder(in_channels=in_channels, n_classes=n_classes,
+                            **switches)
+        except TypeError as error:
+            raise TypeError(
+                f"{name!r} refused switches {sorted(switches)}: {error}. "
+                f"Only our own designs (cnn_small, cnn_deep, cnn_residual) "
+                f"take switches; published architectures are fixed."
+            ) from error
+    else:
+        model = builder(in_channels=in_channels, n_classes=n_classes)
     # The contract from src/utils.py (assert_no_pretrained): mark the model
     # so training can prove it was built here, with no pretrained weights.
     model.built_by_build_model = True

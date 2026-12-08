@@ -298,5 +298,39 @@ class TestCompareAndPlot(unittest.TestCase):
             self.assertTrue(path.exists() and path.stat().st_size > 0)
 
 
+class TestFifoServeClockAuditFix(unittest.TestCase):
+    """Audit fix D-02: the FIFO serve clock is a running counter, so serve
+    times stay one step apart across idle gaps instead of compressing."""
+
+    def test_late_first_arrival_serves_one_step_apart(self):
+        # Old bug: max(position - 1, arrival) served all three at step 10.
+        # Fixed: the clock keeps ticking after it catches up.
+        cases = [case("a", 0.5, arrival=10.0),
+                 case("b", 0.4, arrival=10.0),
+                 case("c", 0.3, arrival=10.0)]
+        served = simulate(cases, mode="fifo")
+        self.assertEqual([s.served_at for s in served], [10, 11, 12])
+        self.assertEqual([s.wait for s in served], [0, 1, 2])
+
+    def test_clock_jumps_to_next_arrival_then_ticks(self):
+        cases = [case("early", 0.9, arrival=0.0),
+                 case("mid", 0.5, arrival=5.0),
+                 case("mid2", 0.4, arrival=5.0)]
+        served = simulate(cases, mode="fifo")
+        self.assertEqual([s.served_at for s in served], [0, 5, 6])
+        self.assertEqual([s.wait for s in served], [0, 0, 1])
+
+    def test_worklist_and_stream_unchanged_by_the_fix(self):
+        # The regimes the team actually uses must give identical numbers
+        # before and after the fix.
+        stream = simulate(make_stream(n=20, seed=3, arrival_mode="stream"),
+                          mode="fifo")
+        self.assertEqual([s.wait for s in stream], [0] * 20)
+        burst = simulate(make_stream(n=12, seed=3, arrival_mode="burst"),
+                         mode="fifo")
+        self.assertEqual([s.served_at for s in burst],
+                         list(range(12)))   # one case per step, no gaps
+
+
 if __name__ == "__main__":
     unittest.main()

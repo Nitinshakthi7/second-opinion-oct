@@ -6,6 +6,7 @@
 |---|---|---|---|
 | 2026-12-08 | B (Baton 3) | Wrote `src/models.py`: registry with `build_model(name, in_channels, n_classes)`, our three designs (`cnn_small`, `cnn_deep`, `cnn_residual` with the hand-written residual block), the three published architectures with `weights=None` and the low-resolution stem surgery, `stem_report()` for the measured before/after table, `count_parameters()`. Wrote `notebooks/02_model_registry.ipynb` and executed it top to bottom (48 build+forward checks across the 8 dataset shapes, Appendix B parameter counts, stem table, 3 smoke epochs of `cnn_small` on BreastMNIST). | NOT CHECKED YET (see AI session report below) |
 | 2026-12-08 | B (Baton 6) | Wrote `src/abstain.py` (margin + entropy confidence, neighbour vote agreement, risk–coverage curve, validation threshold, selective accuracy at 80/85/90 %, report + plot), `src/triage.py` (max-heap worklist, ageing rule, FIFO/priority comparison, deterministic stream generator, plot), `src/ablations.py` (the 5 ablation configs + run list for `run_grid.py` + mean ± std summary with the beats-the-spread check). Wrote `notebooks/05_abstention_and_triage.ipynb` (executed; synthetic demos marked as demos; figures in `results/figures/`). Wrote `tests/` with 101 unittest cases; all pass. | Retrieval (Baton 7) does not exist yet, so neighbour votes are an optional input (None = neutral 1.0). `train()` (Baton 4) does not exist yet, so the ablation sweep is queued, not run. |
+| 2026-12-08 | B (audit fixes) | Ran an independent line-by-line code audit of my branch, then fixed every defect it found in MY modules (D-02…D-10 of the audit report): FIFO serve clock is now a running counter (triage.py), ageing promotion is lazy via a due-heap (O(n log n) total, triage.py), dead `replace` import removed + header docstring off-by-one fixed (triage.py), `selective_accuracy` now refuses coverage outside (0, 1] and `abstain_report` requires all-or-nothing validation arguments (abstain.py), switch refusal on published architectures now says what was refused and why (models.py), both plot helpers no longer force Agg over an inline/GUI backend, notebook 02's smoke cell guards ONLY the dataset download so a real training bug raises. Filled plan.md Appendix B with measured parameter counts. Added 7 tests (FIFO gap clock ×3, guard tests ×4); suite now 108 tests, all green under unittest AND pytest; both notebooks re-executed top to bottom. | D-01 (ablation recording path) is a team decision, not mine to make alone — proposal written below; nothing else outstanding. |
 
 ## 2. Code notes, line by line
 
@@ -63,6 +64,27 @@
 | `ablation_runs(dataset, seeds)` | 15 run dicts (5 variants × 3 seeds), each carrying everything a run needs | the plan's grid | Queued through `run_grid.py` when Baton 4 lands; it skips finished cells, so a crashed sweep resumes |
 | `summarize_ablations(rows)` | mean ± std per variant; effect vs baseline; `beats_spread` = |effect| > max(std of the two groups) | the plan's key question | "No significant difference" stays a reported result instead of a hidden one |
 | `to_run_grid_cells(runs)` | Same runs as grid cells | integration | Matches the metrics.csv mindset without touching Nitin's file |
+
+### Audit fixes, line by line (2026-12-08, after the independent audit)
+
+| Block | What changed | Concept | Why (audit id) |
+|---|---|---|---|
+| `simulate` FIFO branch (triage.py) | `served_at = max(clock, arrival)` with a RUNNING clock advanced after each serve, instead of `max(position - 1, arrival)` | serve clock vs position arithmetic | After an idle gap the old formula compressed serve times (3 cases arriving at step 10 all got served_at 10); the clock keeps ticking, so waits stay honest (D-02). Worklist/stream/burst numbers are unchanged — proven by 3 new tests |
+| `simulate` priority branch (triage.py) | The per-step ageing pass (pop whole heap → split → re-push, O(n² log n)) is replaced by a `due_heap` min-heap keyed (arrival, seq); a case is promoted the moment `now − arrival ≥ max_wait`, and stale copies in the serving heap are discarded on pop via two seq sets | lazy deletion / two-heap design | Same promotion order and results (all hand-traced tests pass unchanged), but the whole simulation is O(n log n) (D-03). The bug I hit while writing it — reusing the urgency-ordered tuple for the due-heap, which broke promotion order — was caught by exactly those hand-traced tests before it could ship |
+| `selective_accuracy` (abstain.py) | Raises `ValueError` unless `coverage` is in (0, 1] | input validation, same contract as `validation_threshold` | coverage=0 was silently rounded up to one answered case; the two functions now agree on the edge (D-06) |
+| `abstain_report` (abstain.py) | Validation arguments are all-or-nothing: any proper subset raises `ValueError` | fail loudly vs silent fallback | Labels without scores used to fall back to a test-split threshold without saying so — exactly what the plan forbids for real results (D-07) |
+| `build_model` (models.py) | A TypeError from a published builder is re-raised with the refused switch names and the list of designs that DO take switches | error messages as documentation | The refusal still raises TypeError (test unchanged), but the message now explains itself at the ablation call site (D-08) |
+| `plot_risk_coverage` / `plot_priority_vs_fifo` | `matplotlib.use("Agg")` only when there is no DISPLAY and the backend is neither Agg nor inline | backend hygiene | Forcing Agg mid-session killed interactive plots in live notebooks; headless machines (tests, Kaggle) still get Agg (D-10) |
+| notebook 02, smoke cell | try/except now wraps ONLY `get_loaders(...)` (the download); the training loop moved into the `else:` and any bug there raises | try/except/else scope | A real bug in the training loop can no longer be misreported as "Dataset download not available" (D-09) |
+| `triage.py` header + import | Removed the unused `replace` import; header now says "at least `max_wait` steps" matching the code's `>=` | lint + docstring drift | D-04, D-05 |
+
+**D-01 proposal (needs a team decision before Baton 4 lands — I cannot decide this alone).** The audit flagged that ablation runs cannot flow through the agreed interfaces: `train(model_name, dataset_name, seed, fraction, epochs, size)` takes no `model_kwargs`/`augment`, and `append_result()` refuses any column not in `METRICS_HEADER` (no `variant` column). My proposal, cheapest first:
+
+1. **Keep `metrics.csv` untouched** and record ablation runs in a separate `results/ablations.csv` with header `variant, model, dataset, seed, fraction, size, epochs, best_epoch, acc, auc, macro_f1, balanced_acc, train_seconds, timestamp, git_commit, device` (a superset of appendix C plus `variant`). One small `append_ablation_result(row)` lives in MY `ablations.py`; `summarize_ablations()` already reads exactly that shape. Nitin's `train()`/`run_grid.py` need zero changes — the grid runner just writes to the other file when the cell carries a `variant`.
+2. Alternative: team agrees to extend `METRICS_HEADER` with `variant` — cleanest queries, but it touches Nitin's `utils.py` and every row written before the change needs backfilling.
+3. Not recommended: `to_run_grid_cells()` putting the variant into a free-text notes column — invisible to `summarize_ablations`.
+
+I vote for option 1. Whichever the team picks, decide it BEFORE `train()` is written, or the first ablation sweep will crash at the first `append_result()` call.
 
 ## 3. Concepts I learned
 
@@ -135,3 +157,46 @@ NOT RUN (the AI did not actually run these): the full training grid, the ablatio
 1. What did you run or check yourself (commands, and what you saw)? — NOT CHECKED YET
 2. Which lines or ideas do you NOT understand yet? — NOT CHECKED YET
 3. What did you change from what the AI gave you? — NOT CHECKED YET
+
+```
+=== AI SESSION REPORT (2) — audit fix session ===
+Date: 2026-12-08
+Student: Manoj C (Part B, batons 3 and 6)
+AI tool and model: z.ai agent mode (GLM model family, agentic CLI; exact model id not shown to me)
+Topic: independent line-by-line audit of the b-models-manoj branch (report delivered as
+  Code_Audit_Report_Partner_B_Manoj.docx / .pdf, ratings per domain, overall 8.5/10),
+  then fix every defect the audit found in Manoj's modules and push to b-models-manoj only.
+What the AI wrote or changed:
+  - src/triage.py: FIFO serve clock is a running counter (D-02); ageing promotion via a
+    due_heap min-heap + lazy deletion of stale heap copies, O(n log n) (D-03); unused
+    `replace` import removed (D-04); header docstring "at least max_wait steps" (D-05);
+    plot backend guard (D-10)
+  - src/abstain.py: selective_accuracy refuses coverage outside (0, 1] (D-06);
+    abstain_report requires all-or-nothing validation arguments (D-07); plot backend
+    guard (D-10)
+  - src/models.py: switch refusal on published architectures re-raised with a clear
+    message (still TypeError, D-08)
+  - tests/test_triage.py: +3 tests (FIFO clock through a late first arrival, a mid gap,
+    and unchanged worklist/stream/burst numbers)
+  - tests/test_abstain.py: +4 tests (coverage guards ×2, partial-validation rejection,
+    all-or-none still accepted)
+  - tests/test_models.py: the switch-refusal test now also checks the MESSAGE text
+  - notebooks/02_model_registry.ipynb: smoke cell try/except/else — only the download is
+    guarded (D-09); outputs cleared so the notebook was re-executed cleanly
+  - plan.md: Appendix B parameter cells filled with measured counts (1-channel, 2-class
+    shape; measurement basis written under the table)
+  - docs/log/manoj.md: audit-fix daily row, the "Audit fixes, line by line" subsection,
+    the D-01 team-decision proposal, and this report
+  - docs/ai_usage.md: the matching row
+What the AI ran: unittest suite (108 tests OK), pytest suite (108 passed, 120 subtests),
+  python -m src.models and python -m src.utils self-checks, both notebooks re-executed
+  top to bottom with nbclient (notebook 02 re-downloaded BreastMNIST and repeated the
+  3-epoch smoke run), figure files verified non-blank after the re-run.
+First-run confession: the first version of the due_heap reused the urgency-ordered tuple,
+  so promotion fired in urgency order and 5 hand-traced tests FAILED; the tuple was
+  changed to (arrival, seq, entry) and all 108 tests pass. The failing tests are the
+  pre-existing hand-traced scenarios — they did their job.
+NOT RUN: the training grid, the real ablation sweep, retrieval-backed votes — still
+  waiting on Batons 4 and 7, unchanged from report (1).
+What the student wrote or changed: NOT CHECKED YET
+```

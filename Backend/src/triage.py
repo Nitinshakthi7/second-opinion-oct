@@ -8,7 +8,7 @@ The ageing rule (why it exists, plan Appendix D / Baltruschat et al. 2021):
 prioritisation WITHOUT a maximum waiting time lets the model's mistakes wait
 far longer than they would have under FIFO - a routine-looking case that is
 actually urgent gets pushed to the back forever. So any case that has waited
-longer than `max_wait` steps is PROMOTED to the front of the queue (ahead of
+at least `max_wait` steps is PROMOTED to the front of the queue (ahead of
 everything not yet aged; among aged cases, first-come-first-served).
 
 The queue logic is pure Python (heapq + collections), no torch, so it can be
@@ -16,7 +16,7 @@ unit-tested and reused by the website without a model.
 """
 import heapq
 from collections import deque
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -69,7 +69,10 @@ def simulate(cases, mode="priority", ageing=True, max_wait=DEFAULT_MAX_WAIT):
 
     mode="fifo":     first-come-first-served (arrival, then input order).
                      The ageing rule does not apply - FIFO already has the
-                     strongest possible waiting-time guarantee.
+                     strongest possible waiting-time guarantee. One case is
+                     served per step and the serve clock never stops, so
+                     serve times stay one step apart even when arrivals
+                     start late or contain gaps.
     mode="priority": highest urgency first; ties -> earlier arrival, then
                      input order. With ageing=True, any case that has waited
                      >= max_wait steps is promoted ahead of the whole heap.
@@ -85,48 +88,74 @@ def simulate(cases, mode="priority", ageing=True, max_wait=DEFAULT_MAX_WAIT):
     pending = deque(sorted(enumerate(cases), key=lambda p: (p[1].arrival, p[0])))
     if mode == "fifo":
         # The sorted order IS the serving order; we only add serve times,
-        # and a case cannot be served before it arrives.
+        # and a case cannot be served before it arrives. The clock is a
+        # RUNNING counter (not "position - 1"): after an idle gap it keeps
+        # ticking, so three cases arriving at step 10 are served at steps
+        # 10, 11, 12 - not all at step 10 (audit fix D-02).
         served = []
+        clock = 0
         for position, (seq, case) in enumerate(pending, start=1):
-            served_at = max(position - 1, case.arrival)
+            served_at = max(clock, case.arrival)
             served.append(ServedCase(case, int(served_at), position))
+            clock = served_at + 1
         return served
 
-    # ---- priority mode: a real max-heap with a lazy ageing pass ----
+    # ---- priority mode: a real max-heap with a lazy ageing rule ----
     now = 0
     served = []
     aged = deque()          # promoted cases, oldest arrival first
     heap = []               # (-urgency, arrival, seq, case) -> max-heap
+    due_heap = []           # (arrival, seq, heap-entry): who will age, when
     seq_by_case = {}
     for seq, case in pending:
         seq_by_case[id(case)] = seq
+    promoted_seqs = set()   # seqs moved into `aged` (their heap copies are stale)
+    served_seqs = set()     # seqs already served (their due_heap copies are stale)
 
-    while pending or heap or aged:
+    while pending or heap or aged or due_heap:
         # 1. Admit everything that has arrived by now.
         while pending and pending[0][1].arrival <= now:
             _, case = pending.popleft()
-            heapq.heappush(heap, (-case.urgency, case.arrival,
-                                  seq_by_case[id(case)], case))
-        # 2. Ageing pass: promote anything that has waited >= max_wait.
+            entry = (-case.urgency, case.arrival,
+                     seq_by_case[id(case)], case)
+            heapq.heappush(heap, entry)
+            if ageing:
+                # due_heap must be ordered by ARRIVAL (min-heap), so the
+                # ageing rule promotes first-come-first-served - NOT by the
+                # urgency-ordered tuple the serving heap uses.
+                heapq.heappush(due_heap, (case.arrival,
+                                          seq_by_case[id(case)], entry))
+        # 2. Ageing: promote every case whose waiting time has hit max_wait.
+        #    due_heap[0] is the longest-waiting case; promoted cases keep
+        #    (arrival, seq) order, i.e. first-come-first-served among
+        #    themselves. Cases already served from the heap are skipped
+        #    (audit fix D-03: O(n log n) total, no per-step heap rebuild).
         if ageing:
-            survivors = []
-            aged_batch = []
-            while heap:
-                neg_u, arrival, seq, case = heapq.heappop(heap)
-                (aged_batch if now - arrival >= max_wait else survivors).append(
-                    (neg_u, arrival, seq, case))
-            for item in sorted(aged_batch, key=lambda it: (it[1], it[2])):
-                aged.append(item)
-            for item in survivors:
-                heapq.heappush(heap, item)
-        # 3. Serve one case: aged first, else the heap's most urgent.
+            while due_heap and now - due_heap[0][0] >= max_wait:
+                _, seq, entry = heapq.heappop(due_heap)
+                if seq not in served_seqs:
+                    aged.append(entry)
+                    promoted_seqs.add(seq)
+        # 3. Serve one case: aged first, else the heap's most urgent. Stale
+        #    heap copies of already-promoted cases are discarded on pop.
         if aged:
-            _, _, _, case = aged.popleft()
-        elif heap:
-            _, _, _, case = heapq.heappop(heap)
+            _, _, seq, case = aged.popleft()
+            served_seqs.add(seq)
         else:
-            now = pending[0][1].arrival   # nothing waiting: jump ahead
-            continue
+            entry = None
+            while heap:
+                top = heapq.heappop(heap)
+                if (top[2] not in promoted_seqs
+                        and top[2] not in served_seqs):
+                    entry = top
+                    break
+            if entry is None:
+                if not pending:
+                    break            # only stale copies left: all served
+                now = pending[0][1].arrival   # nothing waiting: jump ahead
+                continue
+            _, _, seq, case = entry
+            served_seqs.add(seq)
         served.append(ServedCase(case, now, len(served) + 1))
         now += 1
     return served
@@ -220,8 +249,15 @@ def make_stream(n=30, seed=0, urgent_fraction=0.3, arrival_mode="worklist"):
 
 def plot_priority_vs_fifo(comparison, save_path=None):
     """Bar chart: mean urgent position and max wait for each reading order."""
+    import os
     import matplotlib
-    matplotlib.use("Agg")
+    # Headless machines (Kaggle, this repo's tests) need Agg; but do NOT
+    # switch away from a backend that can already display inline or on
+    # screen - switching mid-session kills interactive plots (audit D-10).
+    backend = matplotlib.get_backend().lower()
+    if ("agg" not in backend and "inline" not in backend
+            and not os.environ.get("DISPLAY")):
+        matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     orders = list(comparison.keys())

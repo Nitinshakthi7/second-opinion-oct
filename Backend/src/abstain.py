@@ -125,8 +125,11 @@ def selective_accuracy(y_true, y_pred, scores, coverage):
     """Accuracy on the most confident `coverage` fraction of cases.
 
     Returns (accuracy, n_answered). The deferred cases are simply not counted:
-    that is the whole point of selective classification.
+    that is the whole point of selective classification. `coverage` must be
+    in (0, 1] - the same rule validation_threshold() applies (audit fix D-06).
     """
+    if not 0 < coverage <= 1.0:
+        raise ValueError(f"coverage must be in (0, 1], got {coverage}")
     y_true, y_pred, order = _answer_order(y_true, y_pred, scores)
     n = len(y_true)
     k = max(1, min(n, int(round(coverage * n))))
@@ -191,6 +194,17 @@ def abstain_report(y_true_test, y_pred_test, scores_test,
     report["overall_accuracy"] = float((y_true_t == y_pred_t).mean())
     report["n_test"] = len(y_true_t)
 
+    # Validation arguments are all-or-nothing: labels without scores would
+    # silently fall back to a test-split threshold, which the plan forbids
+    # for real results (audit fix D-07).
+    val_args = (y_true_val, y_pred_val, scores_val)
+    if any(a is not None for a in val_args) and not all(a is not None
+                                                        for a in val_args):
+        raise ValueError(
+            "pass ALL of y_true_val, y_pred_val and scores_val, or none of "
+            "them - partial validation arguments would silently fall back "
+            "to a test-split threshold")
+
     use_val = scores_val is not None
     if use_val:
         y_true_v, y_pred_v, scores_v = _check(y_true_val, y_pred_val, scores_val)
@@ -213,8 +227,15 @@ def abstain_report(y_true_test, y_pred_test, scores_test,
 
 def plot_risk_coverage(report, save_path=None):
     """Draw the risk-coverage curve (and mark the operating points)."""
+    import os
     import matplotlib
-    matplotlib.use("Agg")   # headless machines (Kaggle, this repo's tests)
+    # Headless machines (Kaggle, this repo's tests) need Agg; but do NOT
+    # switch away from a backend that can already display inline or on
+    # screen - switching mid-session kills interactive plots (audit D-10).
+    backend = matplotlib.get_backend().lower()
+    if ("agg" not in backend and "inline" not in backend
+            and not os.environ.get("DISPLAY")):
+        matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     curve = report["curve"]

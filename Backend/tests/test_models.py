@@ -153,11 +153,16 @@ class TestOurDesignsMatchThePlan(unittest.TestCase):
 
     def test_switches_cannot_touch_published_architectures(self):
         # A typo in the ablation config must fail loudly, not silently train
-        # the wrong model.
+        # the wrong model. The error must SAY what went wrong (audit D-08):
+        # which switches were refused and who accepts switches.
         for name in ("resnet18", "mobilenet_v2", "efficientnet_b0"):
             with self.subTest(model=name):
-                with self.assertRaises(TypeError):
+                with self.assertRaises(TypeError) as ctx:
                     build_model(name, 1, 2, dropout=0.3)
+                message = str(ctx.exception)
+                self.assertIn("refused switches", message)
+                self.assertIn("dropout", message)
+                self.assertIn("cnn_small", message)
 
     def test_same_seed_gives_same_initialisation(self):
         set_seed(0)
