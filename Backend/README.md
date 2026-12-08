@@ -32,3 +32,5 @@ Shared helpers live in `src/utils.py`. Self-check: `python -m src.utils`.
 | Nitin M | Nitinshakthi7 | D |
 | Rohan | username TBD | TBD |
 | Manoj | username TBD | TBD |
+
+Who does what, with status: [docs/TEAM_TASKS.md](docs/TEAM_TASKS.md)
