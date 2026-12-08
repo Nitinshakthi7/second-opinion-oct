@@ -33,4 +33,6 @@ Shared helpers live in `src/utils.py`. Self-check: `python -m src.utils`.
 | Rohan | username TBD | TBD |
 | Manoj | username TBD | TBD |
 
+Only Nitin trains models (GPU). Rohan and Manoj write code and run CPU smoke tests only.
+
 Who does what, with status: [docs/TEAM_TASKS.md](docs/TEAM_TASKS.md)

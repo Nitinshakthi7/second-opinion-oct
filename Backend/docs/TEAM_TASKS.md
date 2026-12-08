@@ -10,6 +10,8 @@ Who does what, with real status. Source: `plan.md` ("L" = line). Status checked 
 
 Status words: **Done** = merged on main. **Needs fix** = merged, but gaps against the plan. **Not started** = no file on any GitHub branch (laptop work not checked). **Blocked** = waits for someone.
 
+**Training rule (2026-12-08):** Only Nitin trains. He runs the 108-run grid, the ablations, data efficiency and all GPU work, and builds the website. Rohan and Manoj write code only (models, EDA, evaluation, explainability, abstention, triage). They may run smoke tests: a few batches on a small slice, on CPU, only to check that the code runs and the shapes match. Smoke-test numbers are never results. Using a finished model on CPU (no training) is allowed. Where this page and plan.md differ, this page wins.
+
 ## 1. Baton board
 
 | Baton | Owner | Day | Status | PR / branch | Reviewer (rule) | Blocking |
@@ -19,12 +21,12 @@ Status words: **Done** = merged on main. **Needs fix** = merged, but gaps agains
 | 3 Model registry | Manoj | 2 | Not started | - | Nitin | - |
 | 4 Training engine | Nitin | 3 | Not started | - | Rohan | Baton 3 |
 | 5 Evaluation + explain | Rohan | 4 | Code merged, Needs fix; real runs Blocked | #3 `part-e-rohan` | Manoj | Batons 3, 4 |
-| 6 Ablations + Second Opinion | Manoj | 4 | Not started | - | Nitin | Baton 4, Baton 7 retrieval |
+| 6 Ablation setup + Second Opinion | Manoj | 4 | Not started | - | Nitin | Baton 4, Baton 7 retrieval |
 | 7 Retrieval + stats + website | Nitin | 5 | Not started | - | Rohan | Batons 3, 4 |
 
 Not a baton: PR #4 `b-deps-nitin` added matplotlib, scikit-learn and pandas to `Backend/requirements.txt`. It was merged on 2026-12-08 (merge commit a606174) by Nitin, without a reviewer.
 
-## 2. Nitin M: Part D (Batons 1, 4, 7, website). RTX 3050 6GB
+## 2. Nitin M: Part D (Batons 1, 4, 7, website, all training). RTX 3050 6GB
 
 **Do now**
 1. Update `docs/log/nitin.md` and the Baton 1 row in `docs/ai_usage.md` (both say "NOT CHECKED YET").
@@ -49,8 +51,9 @@ Not a baton: PR #4 `b-deps-nitin` added matplotlib, scikit-learn and pandas to `
 | W.1 | Website skeleton; stub `predict(image)` gives label, confidence, 5 neighbours, verdict (AUTO-REPORT / DEFER TO CLINICIAN), reason; agree shapes of retrieval, gradcam, abstain | `Backend/app/` (FastAPI), `frontend/` | - | Day 4 | 3 screens; Screen 3 reads real metrics.csv | Not started | Rohan |
 | W.2 | Wire real modules | same | Batons 5, 6, 7 | Days 6-7 | no stubs | Not started | Rohan |
 | W.3 | Final weights in; test with Wi-Fi off | `Backend/models/*.pth` | Gate 3 | Gate 4 | runs offline on CPU | Not started | Rohan |
-| 7.5 | Lap 2: full grid (108 runs), collect rows, weights as GitHub Release, fresh-clone test, repo public | - | Gate 2 | Days 6-9 | clone + README alone runs | Not started | Rohan |
-| D.1 | Data-efficiency 5/10/25/50/100% on 2+ datasets (run owner not set) | `train(..., fraction=)` | Baton 4 | Day 7 | rows in metrics.csv | Not started | - |
+| 7.5 | Lap 2: full grid (108 runs) on RTX 3050, weights as GitHub Release, fresh-clone test, repo public | - | Gate 2 | Days 6-9 | clone + README alone runs | Not started | Rohan |
+| D.1 | Data-efficiency 5/10/25/50/100% on 2+ datasets; also the 64x64 repeat if time allows | `train(..., fraction=)` | Baton 4 | Day 7 | rows in metrics.csv | Not started | - |
+| 6.1r | Run Manoj's 4 ablation configs, 3 seeds each | `src/run_grid.py` | 4.3, 6.1 | Days 6-7 | rows in metrics.csv | Not started | Manoj |
 
 Website screens: (1) single case: image, class, confidence, 5 clickable neighbours, Grad-CAM, verdict banner, one disagreement example ready; (2) triage: FIFO vs priority, mean position of urgent cases, oldest waiting case; (3) benchmark: models x datasets coloured by rank, click a cell for its confusion matrix.
 
@@ -60,7 +63,7 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 - **Report:** Review of all sections; Benchmark results and statistics; Retrieval index, complexity, data efficiency; check the AI-usage paragraph.
 - **Demo:** 0-4 the problem, open `Backend/README.md`; 30-38 "Does it only work on OCT?"; 38-45 website (anyone).
 
-## 3. Rohan S: Part A (Batons 2, 5). CPU + Kaggle/Colab
+## 3. Rohan S: Part A (Batons 2, 5). CPU: code and smoke tests only
 
 **Do now**
 1. Fix list item 1 (log and AI use).
@@ -68,7 +71,7 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 
 | # | Task | Files / functions | Needs first | Day / Gate | Done when | Status | Reviewer |
 |---|---|---|---|---|---|---|---|
-| 2.1 | Setup check, also on Kaggle/Colab | `python check_setup.py` | Baton 1 | Gate 1 | lines posted | not checked | - |
+| 2.1 | Setup check on your laptop | `python check_setup.py` | Baton 1 | Gate 1 | lines posted | not checked | - |
 | 2.2 | Registry, one dict entry per dataset | `src/datasets.py` | Baton 1 | Day 1 | new dataset = one entry | Done (#2, 8 datasets) | Manoj |
 | 2.3 | Loaders; stratified train-only fraction | `get_loaders(dataset_name, fraction, seed, augment, size, batch_size)` | 2.2 | Day 1 | val/test never shrink | Done (#2) | Manoj |
 | 2.4 | Norm stats from TRAIN only; log why test stats leak | `compute_train_stats` | 2.2 | Day 1 | log entry | Needs fix: log missing | Manoj |
@@ -79,10 +82,10 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 | 5.3 | Grad-CAM by hand on last conv; first correct test image per class + 1 wrong | `src/gradcam.py`: `GradCAM` | Baton 3 | Day 4 | panels saved | Needs fix | Manoj |
 | 5.4 | Occlusion: hide the Grad-CAM region, check confidence drop | `src/occlusion.py`: `occlusion_test` | 5.3 | Day 4 | result + "not proof" line | Needs fix | Manoj |
 | 5.5 | t-SNE: pre-last-layer features, ~2,000 test images, fixed seed, perplexity 30 | `src/visualize_tsne.py`: `plot_tsne` | Baton 4 | Day 4 | plot + what it does not show | Needs fix | Manoj |
-| 5.6 | Notebook 04 on a real model | `notebooks/04_evaluation_and_explainability.ipynb` | Batons 3, 4 | Gate 2 | Run All | Blocked: sample data only | Manoj |
-| 5.7 | Lap 2: redo on final weights | `results/figures/` | Gate 3 | Days 8-9 | final figures | Not started | Manoj |
+| 5.6 | Notebook 04 on a real model | `notebooks/04_evaluation_and_explainability.ipynb` | Batons 3, 4 | Gate 2 | Run All | Blocked: sample data only; waits for Nitin's weights | Manoj |
+| 5.7 | Lap 2: redo on Nitin's final weights (CPU, no training) | `results/figures/` | Gate 3 | Days 8-9 | final figures | Not started | Manoj |
 
-**Blocked on** (from Rohan's status doc): a trained checkpoint and loading code; the training preprocessing (size, normalisation, class order); which model is final and where its files are shared.
+**Blocked on** (from Rohan's status doc): a trained checkpoint and loading code; the training preprocessing (size, normalisation, class order); which model is final and where its files are shared. All of these come from Nitin (see hand-offs).
 
 **Fix list** (earlier review of PRs #2 and #3)
 1. No row in `docs/ai_usage.md`. `docs/log/rohan.md` has no code notes and says "NOT RUN" and "Repository push NOT DONE" (stale: PR #2 is merged). No Baton 5 entry.
@@ -97,7 +100,7 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 - **Report:** final assembly, abstract, conclusion, contribution table and repo link on page 1, AI-usage paragraph; Datasets; Error analysis and explainability; Limitations, ethics, future work; References.
 - **Demo:** 4-9 OCT dataset; 24-30 confusion matrix, Grad-CAM beside retrieved cases, t-SNE, data-efficiency plot.
 
-## 4. Manoj C: Part B (Batons 3, 6). CPU + Kaggle/Colab
+## 4. Manoj C: Part B (Batons 3, 6). CPU: code and smoke tests only
 
 **Do now**
 1. Send your GitHub username to Nitin; create `docs/log/manoj.md`.
@@ -110,14 +113,14 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 | 3.2 | Registry; new model = 1 function + 1 line | `src/models.py`: `build_model(name, in_channels, n_classes)` | 3.1 | Day 2 | all six build | Not started | Nitin |
 | 3.3 | `cnn_small` (3 x Conv-BN-ReLU-MaxPool, 32/64/128, GAP, Linear), `cnn_deep` (5 blocks), `cnn_residual` (hand-written, 1x1 shortcut); switches `use_batchnorm`, `depth`, `dropout`, `width` | `src/models.py` | 3.2 | Day 2 | forward works | Not started | Nitin |
 | 3.4 | resnet18 (3x3 stride-1 stem, no maxpool), mobilenet_v2 and efficientnet_b0 (first conv stride 1), all `weights=None` | `src/models.py` | 3.2 | Day 2 | map size before/after measured; log why valid only from scratch | Not started | Nitin |
-| 3.5 | Notebook 02: dummy batch per dataset shape, parameter counts, cnn_small on BreastMNIST | `notebooks/02_*.ipynb` | 3.3, 3.4 | Day 2 | Run All; Appendix B filled | Not started | Nitin |
-| 6.1 | Ablations on cnn_small, 3 seeds: BN off; depth 2; augment off; dropout on | `src/run_grid.py` | Baton 4 | Days 4-7 | mean ± std table; bigger than seed spread? | Not started | Nitin |
-| 6.2 | Abstention: softmax margin (or entropy) + neighbour vote; risk-coverage; threshold on val; acc at 80/85/90% coverage; every dataset | `src/abstain.py` | Baton 4, 7.1 | Day 4 | curve in `results/figures/` | Not started | Nitin |
+| 3.5 | Notebook 02: dummy batch per dataset shape, parameter counts, cnn_small smoke test on BreastMNIST (a few batches, CPU) | `notebooks/02_*.ipynb` | 3.3, 3.4 | Day 2 | Run All; Appendix B filled | Not started | Nitin |
+| 6.1 | Ablation configs for cnn_small: BN off; depth 2; augment off; dropout on. Smoke-test each; Nitin runs them | `src/run_grid.py` config | Baton 4 | Day 5 | mean ± std table from Nitin's rows; bigger than seed spread? | Not started | Nitin |
+| 6.2 | Abstention: softmax margin (or entropy) + neighbour vote; risk-coverage; threshold on val; acc at 80/85/90% coverage; every dataset, on Nitin's weights | `src/abstain.py` | Baton 4, 7.1 | Day 4 | curve in `results/figures/` | Not started | Nitin |
 | 6.3 | Triage: max-heap by urgency + ageing; FIFO vs priority (urgent position, max wait) | `src/triage.py` | - | Day 4 | comparison figure | Not started | Nitin |
 | 6.4 | Notebook 05 | `notebooks/05_*.ipynb` | 6.1-6.3 | Gate 2 | Run All | Not started | Nitin |
-| 6.5 | Lap 2: Second Opinion on OCT, final figures | `results/figures/` | Gate 3 | Days 7-8 | figures saved | Not started | Nitin |
+| 6.5 | Lap 2: Second Opinion on OCT with Nitin's final weights (CPU, no training) | `results/figures/` | Gate 3 | Days 7-8 | figures saved | Not started | Nitin |
 
-- **Done when (L279):** six models build and forward on every shape; the modification table has measured numbers; the ablation table has 3 seeds; the risk-coverage and triage figures are saved.
+- **Done when (L279):** six models build and forward on every shape; the modification table has measured numbers; the ablation table (Nitin's runs) has 3 seeds; the risk-coverage and triage figures are saved.
 - **Viva (L280):** why these layers and filter counts; what a residual connection does and why it is written by hand; what changed in the published models and why it is valid only from scratch; which ablations beat seed spread; the coverage trade-off and the chosen coverage; why triage needs ageing.
 - **Log and AI:** no log, branch or AI row yet; start the six-part log.
 - **Report:** Methodology; Models, modifications, ablations; Second Opinion layer; Introduction; Related work.
@@ -131,10 +134,12 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 | Rohan | datasets.py, notebook 01 (done) | Manoj | Day 1 |
 | Manoj | models.py, notebook 02 | Nitin | Day 2 |
 | Nitin | timings, epoch budgets | all | Day 2 |
-| Nitin | train.py, run_grid.py, weights, preprocessing, class order | Rohan, Manoj | Day 3 |
+| Nitin | train.py, run_grid.py, first weights (notebook 03), preprocessing, class order | Rohan, Manoj | Day 3 |
 | Rohan, Manoj | gradcam, evaluate, abstain, triage shapes; val threshold | Nitin (website) | Day 4 |
 | Nitin | retrieval neighbour function | Manoj, website | Day 5 |
-| All | final weights, full metrics.csv | Nitin | Gate 3 |
+| Manoj | 4 ablation configs, smoke-tested | Nitin | Day 5 |
+| Nitin | weights of each finished run (GitHub Release) | Rohan, Manoj | Days 6-7 |
+| Nitin | final weights, full metrics.csv | Rohan, Manoj, website | Gate 3 |
 
 ## 6. Review rota (L341)
 Nobody merges their own PR, except Nitin's first one. The reviewer is whoever did not hold the previous baton (see board). For other PRs: anyone who is not the author.
@@ -145,7 +150,7 @@ Fact (GitHub, 2026-12-08): Nitin merged PR #1 (allowed as the first PR) and PR #
 | Gate | When | Pass when | Status |
 |---|---|---|---|
 | 0 | Day 0 night | proposal deck sent | not checked |
-| 1 | Day 1 night | setup reports merged; every laptop's line posted; Kaggle/Colab line from Rohan and Manoj | not checked |
+| 1 | Day 1 night | setup reports merged; every laptop's line posted | not checked |
 | 2 | Day 5 night | pipeline end to end on the small grid | not reached |
 | 3 | Day 8 21:00 | results frozen; weights shared; figures saved; metrics.csv complete | not reached |
 | 4 | Day 9 17:00 | offline dry run (Wi-Fi off); mock viva; feature freeze 18:00 | not reached |
@@ -155,22 +160,22 @@ Fact (GitHub, 2026-12-08): Nitin merged PR #1 (allowed as the first PR) and PR #
 | Day | Nitin | Rohan | Manoj |
 |---|---|---|---|
 | 0 | Deck 1 (all read it) | Deck 1 | Deck 1 |
-| 1 | Baton 1 | Baton 2; Kaggle/Colab check | Kaggle/Colab check |
+| 1 | Baton 1 | Baton 2; setup check | setup check |
 | 2 | timing job | - | Baton 3 |
 | 3 | Baton 4 | - | - |
 | 4 | website skeleton; agree shapes | Baton 5 | Baton 6 |
 | 5 | Baton 7 | Baton 5 | Baton 6 |
-| 6 | full grid on RTX 3050 | small sets on Kaggle/Colab* | ablations; small sets* |
-| 7 | grid ends; wire website; data efficiency | - | ablations; Second Opinion on OCT |
-| 8 | statistics, figures; weights into website | Lap 2 redo | Part B figures |
+| 6 | full grid on RTX 3050* | notebook 04 on Nitin's weights | abstention, triage on Nitin's weights |
+| 7 | grid ends; ablation runs; data efficiency; wire website | - | ablation table; Second Opinion on OCT |
+| 8 | statistics, figures; weights into website | Lap 2 redo (CPU) | Part B figures |
 | 9 | review, README, final deck, rehearsal | report | report |
 | 10 | demo + viva | demo + viva | demo + viva |
 
-\* Only if the teacher allows it (Q9). "-" = the plan gives no task: read, log and draft. A baton takes about 3 hours. If someone is more than 1 hour late, the next person starts from stubs; the late person still finishes and keeps the credit.
+\* Nitin may also use Kaggle/Colab, only if the teacher allows it (Q9). "-" = the plan gives no task: read, log and draft. A baton takes about 3 hours. If someone is more than 1 hour late, the next person starts from stubs; the late person still finishes and keeps the credit. This covers code only: nobody else picks up training runs.
 
 ## 9. Compute and grid
-- Nitin has the only GPU. OCTMNIST, PathMNIST and OrganAMNIST run only on it.
-- Rohan and Manoj: CPU, plus Kaggle/Colab for BreastMNIST, RetinaMNIST, PneumoniaMNIST, DermaMNIST and BloodMNIST. Save weights and rows after every run. Never paste a token into a notebook. Device labels: `RTX3050-laptop`, `Kaggle-T4`, `Colab-T4`.
+- Nitin has the only GPU and runs every training run: grid, ablations, data efficiency, 64x64 repeat. OCTMNIST, PathMNIST and OrganAMNIST run only on the RTX 3050. Device labels: `RTX3050-laptop`, `Kaggle-T4`, `Colab-T4`.
+- Rohan and Manoj: CPU only. Write code and run smoke tests (a few batches on a small slice). No full training. Smoke-test numbers are not results. Never paste a token into a notebook.
 - Grid: 6 models x 6 datasets x 3 seeds = 108 runs. If it does not fit, cut in this order: (1) 2 seeds on large datasets; (2) drop the sixth model on large datasets; (3) subsample the largest train split to 50,000. Never cut the epoch budget for only one model.
 - Settings: Adam lr 0.001, batch 128, lr x0.1 at 50% and 75%, patience 10, best-val epoch, seeds 0/1/2, test scored once, 4 metrics, 28x28, no pretrained weights.
 
@@ -186,14 +191,14 @@ Fact (GitHub, 2026-12-08): Nitin merged PR #1 (allowed as the first PR) and PR #
 ## 11. Open questions and plan issues
 1. plan.md still has `<Name 1/2/3>` (1 = Nitin, 2 = Rohan, 3 = Manoj). Calendar dates (L6) are blank.
 2. README "username TBD": Rohan is `rohans-oss`; Manoj is unknown.
-3. L210 says "across the three laptops"; L94 and L167 say the grid runs on the GPU laptop only.
+3. Settled 2026-12-08: the grid runs only on Nitin's laptop (plan L210 "three laptops" is out of date).
 4. Who assembles the report: Nitin (L210) or Rohan (L462)?
 5. The Day 2 timing job needs models; train() only arrives on Day 3.
 6. Baton 6 (Day 4) needs retrieval from Baton 7 (Day 5).
-7. No owner for: data-efficiency runs, abstention on every dataset, the 64x64 repeat, the decks, `docs/viva.md`.
+7. No owner for: the decks, `docs/viva.md`. (Data-efficiency runs and the 64x64 repeat: Nitin. Abstention on every dataset: Manoj, on Nitin's weights.)
 8. Not defined: which 6 grid datasets (the plan says 4, 5, 6 or 8 in different places); the ablation dataset; triage urgency, ageing rule and stream; the verdict threshold; the dataset for Grad-CAM and t-SNE; alpha for the CD diagram; the "sixth model"; whether the epoch budget is a maximum.
 9. L224 uses `check_setup.py --name`, but the script has no such option.
-10. Teacher questions Q1-Q9 are unanswered (Q9 decides Kaggle/Colab).
+10. Teacher questions Q1-Q9 are unanswered (Q9 now only decides whether Nitin may also use Kaggle/Colab).
 
 ## 12. What was checked
 Verified on GitHub on 2026-12-08: the file list, function names, PR authors and mergers, reviews.
