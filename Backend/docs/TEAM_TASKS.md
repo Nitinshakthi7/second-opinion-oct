@@ -1,6 +1,6 @@
 # Team tasks: Second Opinion (OCT)
 
-Who does what, with real status. Source: `plan.md` ("L" = line). Status checked on GitHub (`main`, commit 8d703cc) on 2026-12-08.
+Who does what, with real status. Source: `plan.md` ("L" = line). Status checked on GitHub (`main`, commit a606174) on 2026-12-08.
 
 **How to use this page**
 1. Find your name. Do the "Do now" list first.
@@ -22,14 +22,13 @@ Status words: **Done** = merged on main. **Needs fix** = merged, but gaps agains
 | 6 Ablations + Second Opinion | Manoj | 4 | Not started | - | Nitin | Baton 4, Baton 7 retrieval |
 | 7 Retrieval + stats + website | Nitin | 5 | Not started | - | Rohan | Batons 3, 4 |
 
-Not a baton: PR #4 `b-deps-nitin` adds matplotlib, scikit-learn and pandas to `Backend/requirements.txt`. It is open and needs a reviewer who is not Nitin.
+Not a baton: PR #4 `b-deps-nitin` added matplotlib, scikit-learn and pandas to `Backend/requirements.txt`. It was merged on 2026-12-08 (merge commit a606174) by Nitin, without a reviewer.
 
 ## 2. Nitin M: Part D (Batons 1, 4, 7, website). RTX 3050 6GB
 
 **Do now**
-1. Get PR #4 reviewed and merged by Rohan or Manoj.
-2. Update `docs/log/nitin.md` and the Baton 1 row in `docs/ai_usage.md` (both say "NOT CHECKED YET").
-3. When `models.py` lands: do the Day 2 timing job, then Baton 4.
+1. Update `docs/log/nitin.md` and the Baton 1 row in `docs/ai_usage.md` (both say "NOT CHECKED YET").
+2. When `models.py` lands: do the Day 2 timing job, then Baton 4.
 
 | # | Task | Files / functions | Needs first | Day / Gate | Done when | Status | Reviewer |
 |---|---|---|---|---|---|---|---|
@@ -65,8 +64,7 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 
 **Do now**
 1. Fix list item 1 (log and AI use).
-2. Review PR #4.
-3. Fix list item 2 while you wait for models and weights.
+2. Fix list item 2 while you wait for models and weights.
 
 | # | Task | Files / functions | Needs first | Day / Gate | Done when | Status | Reviewer |
 |---|---|---|---|---|---|---|---|
@@ -140,7 +138,7 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 
 ## 6. Review rota (L341)
 Nobody merges their own PR, except Nitin's first one. The reviewer is whoever did not hold the previous baton (see board). For other PRs: anyone who is not the author.
-Fact (GitHub, 2026-12-08): Nitin merged PR #1 (allowed as the first PR). Rohan merged PRs #2 and #3, which he wrote. No PR has a review or comment yet. Nitin pushed this page straight to main (no PR) on 2026-12-08, because it is a team document, not code. For code and batons, we follow the rota from now on.
+Fact (GitHub, 2026-12-08): Nitin merged PR #1 (allowed as the first PR) and PR #4, which he wrote. Rohan merged PRs #2 and #3, which he wrote. No PR has a review or comment yet. Nitin pushed this page straight to main (no PR) on 2026-12-08, because it is a team document, not code. For code and batons, we follow the rota from now on.
 
 ## 7. Gates
 
@@ -196,7 +194,6 @@ Fact (GitHub, 2026-12-08): Nitin merged PR #1 (allowed as the first PR). Rohan m
 8. Not defined: which 6 grid datasets (the plan says 4, 5, 6 or 8 in different places); the ablation dataset; triage urgency, ageing rule and stream; the verdict threshold; the dataset for Grad-CAM and t-SNE; alpha for the CD diagram; the "sixth model"; whether the epoch budget is a maximum.
 9. L224 uses `check_setup.py --name`, but the script has no such option.
 10. Teacher questions Q1-Q9 are unanswered (Q9 decides Kaggle/Colab).
-11. PR #4 is waiting for a reviewer.
 
 ## 12. What was checked
 Verified on GitHub on 2026-12-08: the file list, function names, PR authors and mergers, reviews.
