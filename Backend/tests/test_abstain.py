@@ -302,5 +302,36 @@ class TestAuditFixGuards(unittest.TestCase):
         self.assertEqual(r_none["threshold_source"], "test (demo only)")
 
 
+class TestAllAnsweredEdgeAuditFix(unittest.TestCase):
+    """Audit fix F-01: when EVERY case is answered, the deferred set is empty.
+    Its accuracy is undefined, so the contract is an explicit NaN - and no
+    numpy RuntimeWarning about the mean of an empty slice may escape."""
+
+    def test_all_answered_reports_nan_deferred_without_warning(self):
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")   # any warning fails the test
+            out = apply_threshold([0, 1, 0], [0, 1, 1],
+                                  [0.9, 0.8, 0.7], threshold=0.5)
+        self.assertEqual(out["n_answered"], 3)
+        self.assertEqual(out["n_deferred"], 0)
+        self.assertEqual(out["coverage"], 1.0)
+        self.assertAlmostEqual(out["selective_accuracy"], 2 / 3)
+        self.assertTrue(np.isnan(out["accuracy_on_deferred"]))
+
+    def test_report_at_full_coverage_stays_quiet(self):
+        # The 1.0 operating point in an abstain_report hits the same edge
+        # through abstain_report -> validation_threshold -> apply_threshold.
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            report = abstain_report([0, 1, 0, 1], [0, 1, 0, 1],
+                                    [0.9, 0.8, 0.7, 0.6],
+                                    coverages=(1.0,))
+        point = report["operating_points"]["1.00"]
+        self.assertEqual(point["n_answered"], 4)
+        self.assertTrue(np.isnan(point["accuracy_on_deferred"]))
+
+
 if __name__ == "__main__":
     unittest.main()

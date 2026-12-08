@@ -332,5 +332,34 @@ class TestFifoServeClockAuditFix(unittest.TestCase):
                          list(range(12)))   # one case per step, no gaps
 
 
+class TestDuplicateInputAuditFix(unittest.TestCase):
+    """Audit fix F-02: the lazy-deletion bookkeeping used to key entries by
+    object identity (id(case)), so the SAME Case object passed twice was
+    silently served once. Entries are now keyed by their input sequence
+    number - every input entry is served exactly once."""
+
+    def test_same_object_twice_is_served_twice(self):
+        twin = Case(case_id="twin", urgency=0.5)
+        served = simulate([twin, twin], mode="priority")
+        self.assertEqual(len(served), 2)
+        self.assertEqual([s.position for s in served], [1, 2])
+        self.assertEqual([s.served_at for s in served], [0, 1])
+
+    def test_same_object_twice_in_fifo_is_unchanged(self):
+        twin = Case(case_id="twin", urgency=0.9)
+        served = simulate([twin, twin], mode="fifo")
+        self.assertEqual(len(served), 2)
+
+    def test_mixed_duplicates_and_distinct_cases(self):
+        # One object referenced twice plus distinct cases: each input entry
+        # gets exactly one position, in urgency order for the priority queue.
+        a = case("a", 0.1)
+        b = case("b", 0.9)
+        served = simulate([a, b, a, b], mode="priority")
+        self.assertEqual(len(served), 4)
+        self.assertEqual([s.position for s in served], [1, 2, 3, 4])
+        self.assertEqual(order_of(served), ["b", "b", "a", "a"])
+
+
 if __name__ == "__main__":
     unittest.main()

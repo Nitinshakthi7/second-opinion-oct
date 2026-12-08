@@ -106,25 +106,23 @@ def simulate(cases, mode="priority", ageing=True, max_wait=DEFAULT_MAX_WAIT):
     aged = deque()          # promoted cases, oldest arrival first
     heap = []               # (-urgency, arrival, seq, case) -> max-heap
     due_heap = []           # (arrival, seq, heap-entry): who will age, when
-    seq_by_case = {}
-    for seq, case in pending:
-        seq_by_case[id(case)] = seq
     promoted_seqs = set()   # seqs moved into `aged` (their heap copies are stale)
     served_seqs = set()     # seqs already served (their due_heap copies are stale)
 
     while pending or heap or aged or due_heap:
-        # 1. Admit everything that has arrived by now.
+        # 1. Admit everything that has arrived by now. The bookkeeping keys
+        #    every entry by its INPUT sequence number (audit fix F-02), not by
+        #    the object's identity - two references to the same Case object
+        #    are two worklist entries and must each be served once.
         while pending and pending[0][1].arrival <= now:
-            _, case = pending.popleft()
-            entry = (-case.urgency, case.arrival,
-                     seq_by_case[id(case)], case)
+            seq, case = pending.popleft()
+            entry = (-case.urgency, case.arrival, seq, case)
             heapq.heappush(heap, entry)
             if ageing:
                 # due_heap must be ordered by ARRIVAL (min-heap), so the
                 # ageing rule promotes first-come-first-served - NOT by the
                 # urgency-ordered tuple the serving heap uses.
-                heapq.heappush(due_heap, (case.arrival,
-                                          seq_by_case[id(case)], entry))
+                heapq.heappush(due_heap, (case.arrival, seq, entry))
         # 2. Ageing: promote every case whose waiting time has hit max_wait.
         #    due_heap[0] is the longest-waiting case; promoted cases keep
         #    (arrival, seq) order, i.e. first-come-first-served among

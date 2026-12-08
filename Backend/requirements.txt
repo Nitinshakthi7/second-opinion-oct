@@ -1,5 +1,10 @@
-torch
-torchvision
+# torch/torchvision floors: src/models.py builds every published architecture
+# with the `weights=None` constructor API, which exists only from
+# torchvision 0.13 (pairs with torch >= 1.12); on older versions build_model
+# crashes with a TypeError (audit fix F-05). Install torch itself from
+# pytorch.org with the build that matches your machine (CPU or CUDA).
+torch>=1.12
+torchvision>=0.13
 numpy
 medmnist
 matplotlib

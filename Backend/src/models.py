@@ -132,6 +132,12 @@ class ResidualCNN(nn.Module):
             raise ValueError("depth must be at least 1")
         if not 0.0 <= dropout <= 1.0:
             raise ValueError("dropout must be in [0, 1]")
+        # The stem is a plain 3x3 conv (audit F-04 documents the choice): no
+        # BatchNorm here, unlike CustomCNN's blocks, so our residual stem is
+        # exactly He et al.'s CIFAR stem shape (conv only before the first
+        # residual stage). The analytic parameter count of cnn_residual
+        # (1,206,818 at 1-channel/2-class) assumes this - changing it would
+        # silently break the Appendix B numbers.
         stem = nn.Conv2d(in_channels, _channels(width, 32), kernel_size=3,
                          padding=1, bias=not use_batchnorm)
         layers = [stem]

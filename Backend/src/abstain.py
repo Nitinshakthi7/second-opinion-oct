@@ -171,7 +171,15 @@ def apply_threshold(y_true, y_pred, scores, threshold):
                 "selective_accuracy": float("nan"),
                 "accuracy_on_deferred": float((y_true == y_pred).mean())}
     acc_answered = float((y_true[answered] == y_pred[answered]).mean())
-    acc_deferred = float((y_true[~answered] == y_pred[~answered]).mean())
+    # All-answered edge (audit fix F-01): when EVERY case is answered the
+    # deferred set is empty, so its accuracy is UNDEFINED, not 0. NaN is the
+    # same convention the zero-answered branch above uses for
+    # selective_accuracy. Computing it anyway makes numpy warn about the mean
+    # of an empty slice and invent a NaN behind our back.
+    if n_answered < n:
+        acc_deferred = float((y_true[~answered] == y_pred[~answered]).mean())
+    else:
+        acc_deferred = float("nan")   # nobody was deferred: nothing to measure
     return {"threshold": float(threshold), "n_total": n,
             "n_answered": n_answered, "n_deferred": n - n_answered,
             "coverage": n_answered / n, "selective_accuracy": acc_answered,

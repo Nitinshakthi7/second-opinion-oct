@@ -7,6 +7,7 @@
 | 2026-12-08 | B (Baton 3) | Wrote `src/models.py`: registry with `build_model(name, in_channels, n_classes)`, our three designs (`cnn_small`, `cnn_deep`, `cnn_residual` with the hand-written residual block), the three published architectures with `weights=None` and the low-resolution stem surgery, `stem_report()` for the measured before/after table, `count_parameters()`. Wrote `notebooks/02_model_registry.ipynb` and executed it top to bottom (48 build+forward checks across the 8 dataset shapes, Appendix B parameter counts, stem table, 3 smoke epochs of `cnn_small` on BreastMNIST). | NOT CHECKED YET (see AI session report below) |
 | 2026-12-08 | B (Baton 6) | Wrote `src/abstain.py` (margin + entropy confidence, neighbour vote agreement, risk–coverage curve, validation threshold, selective accuracy at 80/85/90 %, report + plot), `src/triage.py` (max-heap worklist, ageing rule, FIFO/priority comparison, deterministic stream generator, plot), `src/ablations.py` (the 5 ablation configs + run list for `run_grid.py` + mean ± std summary with the beats-the-spread check). Wrote `notebooks/05_abstention_and_triage.ipynb` (executed; synthetic demos marked as demos; figures in `results/figures/`). Wrote `tests/` with 101 unittest cases; all pass. | Retrieval (Baton 7) does not exist yet, so neighbour votes are an optional input (None = neutral 1.0). `train()` (Baton 4) does not exist yet, so the ablation sweep is queued, not run. |
 | 2026-12-08 | B (audit fixes) | Ran an independent line-by-line code audit of my branch, then fixed every defect it found in MY modules (D-02…D-10 of the audit report): FIFO serve clock is now a running counter (triage.py), ageing promotion is lazy via a due-heap (O(n log n) total, triage.py), dead `replace` import removed + header docstring off-by-one fixed (triage.py), `selective_accuracy` now refuses coverage outside (0, 1] and `abstain_report` requires all-or-nothing validation arguments (abstain.py), switch refusal on published architectures now says what was refused and why (models.py), both plot helpers no longer force Agg over an inline/GUI backend, notebook 02's smoke cell guards ONLY the dataset download so a real training bug raises. Filled plan.md Appendix B with measured parameter counts. Added 7 tests (FIFO gap clock ×3, guard tests ×4); suite now 108 tests, all green under unittest AND pytest; both notebooks re-executed top to bottom. | D-01 (ablation recording path) is a team decision, not mine to make alone — proposal written below; nothing else outstanding. |
+| 2026-12-08 | B (audit fixes, round 2) | Second independent audit of the pushed branch (overall 9.3/10) found five code-level findings, all low/informational; fixed all five in MY files: `apply_threshold`'s all-answered edge now reports an explicit NaN `accuracy_on_deferred` and no longer leaks a numpy RuntimeWarning (F-01); `simulate()`'s bookkeeping is keyed by input sequence number instead of object identity, so a Case object passed twice is served twice (F-02); the stale "101 tests" text in notebooks 02/05 now says 113 (F-03); the ResidualCNN stem's no-BatchNorm choice is documented in-code next to the stem, because the Appendix B counts depend on it (F-04); requirements.txt pins torch>=1.12 / torchvision>=0.13 for the weights=None API (F-05). Added 5 edge tests (2 abstain, 3 triage); suite now 113, green under unittest AND pytest; both notebooks re-executed top to bottom with nbclient, 0 error cells, and the smoke run reproduced the same epoch numbers from set_seed. | My three 6A answers below are still NOT CHECKED YET — they are mine to write; D-01 still needs the team's decision before train() lands; reviews of Rohan's two PRs still owed. |
 
 ## 2. Code notes, line by line
 
@@ -77,6 +78,16 @@
 | `plot_risk_coverage` / `plot_priority_vs_fifo` | `matplotlib.use("Agg")` only when there is no DISPLAY and the backend is neither Agg nor inline | backend hygiene | Forcing Agg mid-session killed interactive plots in live notebooks; headless machines (tests, Kaggle) still get Agg (D-10) |
 | notebook 02, smoke cell | try/except now wraps ONLY `get_loaders(...)` (the download); the training loop moved into the `else:` and any bug there raises | try/except/else scope | A real bug in the training loop can no longer be misreported as "Dataset download not available" (D-09) |
 | `triage.py` header + import | Removed the unused `replace` import; header now says "at least `max_wait` steps" matching the code's `>=` | lint + docstring drift | D-04, D-05 |
+
+### Audit round 2 fixes, line by line (2026-12-08, report Code_Audit_Report_Partner_B_Manoj_2)
+
+| Block | What changed | Concept | Why (audit id) |
+|---|---|---|---|
+| `apply_threshold` (abstain.py) | The deferred-set accuracy is computed only when at least one case was deferred; otherwise an explicit `float("nan")` with a comment, the same convention the zero-answered branch already uses for `selective_accuracy` | empty-set contract | A threshold at or below the minimum score answers EVERYTHING; the old code took a mean of an empty slice, so numpy printed a RuntimeWarning and NaN appeared by accident. Now NaN is the documented contract and the edge is tested with warnings-as-errors (F-01) |
+| `simulate` priority branch (triage.py) | Queue entries are keyed by their INPUT sequence number (the `enumerate` index carried through `pending`); the `seq_by_case[id(case)]` dict is gone | identity vs sequence keying | Two references to the same Case object are two worklist entries; the old id() key collapsed them and silently served one. For distinct cases nothing changes — all hand-traced tests pass unchanged and the 500-run brute-force comparison still matches exactly (F-02) |
+| notebooks 02 & 05, closing cells | "101 tests" corrected to the real suite size (113) | doc drift | The count was stale after the D-02…D-10 fix round added tests, and stayed stale (F-03) |
+| `ResidualCNN.stem` (models.py) | Comment documenting that the stem is a plain conv WITHOUT BatchNorm, on purpose, mirroring He et al.'s CIFAR stem, and that the Appendix B parameter counts assume it | design note, zero behaviour change | The measured counts (1,206,818 at 1-ch/2-class) were analytically confirmed WITHOUT a stem BN; changing the stem would silently break plan.md Appendix B (F-04) |
+| `requirements.txt` | torch>=1.12, torchvision>=0.13, with a comment explaining why | version floors | The `weights=None` constructor API exists only from torchvision 0.13; on older versions `build_model` crashes with a TypeError before a single epoch runs (F-05) |
 
 **D-01 proposal (needs a team decision before Baton 4 lands — I cannot decide this alone).** The audit flagged that ablation runs cannot flow through the agreed interfaces: `train(model_name, dataset_name, seed, fraction, epochs, size)` takes no `model_kwargs`/`augment`, and `append_result()` refuses any column not in `METRICS_HEADER` (no `variant` column). My proposal, cheapest first:
 
@@ -198,5 +209,42 @@ First-run confession: the first version of the due_heap reused the urgency-order
   pre-existing hand-traced scenarios — they did their job.
 NOT RUN: the training grid, the real ablation sweep, retrieval-backed votes — still
   waiting on Batons 4 and 7, unchanged from report (1).
+What the student wrote or changed: NOT CHECKED YET
+```
+
+```
+=== AI SESSION REPORT (3) — second audit + fix session ===
+Date: 2026-12-08
+Student: Manoj C (Part B, batons 3 and 6)
+AI tool and model: z.ai agent mode (GLM model family, agentic CLI; exact model id not shown to me)
+Topic: audit round 2 of the pushed b-models-manoj branch (report delivered as
+  Code_Audit_Report_Partner_B_Manoj_2.docx / .pdf, ratings per domain, overall 9.3/10),
+  then fix its findings in Manoj's modules and push to b-models-manoj only, never main.
+What the AI wrote or changed:
+  - src/abstain.py: apply_threshold's all-answered edge — explicit NaN accuracy_on_deferred,
+    no numpy warning (F-01)
+  - src/triage.py: simulate() keys entries by their input sequence number; the
+    seq_by_case[id(case)] dict removed (F-02)
+  - notebooks/02 and /05: closing-cell "101 tests" corrected to 113 (F-03); both re-executed
+    top to bottom with nbclient (0 error cells; notebook 02's smoke run reproduced the same
+    epoch numbers — set_seed makes the CPU smoke run deterministic)
+  - src/models.py: comment documenting the ResidualCNN stem's deliberate no-BatchNorm choice
+    and its link to the Appendix B counts (F-04, no behaviour change)
+  - requirements.txt: torch>=1.12, torchvision>=0.13 floors + comment (F-05)
+  - tests/test_abstain.py: +2 tests (all-answered edge runs with warnings-as-errors and is
+    honest NaN; the 1.0 operating point through abstain_report stays quiet)
+  - tests/test_triage.py: +3 tests (same object twice served twice, FIFO unchanged,
+    mixed duplicates serve every entry exactly once)
+  - docs/log/manoj.md and docs/ai_usage.md: the round-2 rows and this report
+What the AI ran: unittest 113 OK, pytest 113 passed + 120 subtests, python -m src.utils and
+  python -m src.models self-checks, both F-01/F-02 repro one-liners (now clean), and the
+  independent brute-force stress suite from audit round 1 (500 randomized triage simulations
+  vs a from-scratch reference implementation, 200 randomized abstain recomputations, analytic
+  parameter counts) — all still passing after the fixes.
+First-run confession: the fix plan targeted 2 new tests (suite 110); 5 landed, so every
+  place that states a count was corrected to the real 113 before the push.
+NOT RUN: the training grid, the real ablation sweep, retrieval-backed votes — still waiting
+  on Batons 4 and 7, unchanged from reports (1) and (2). The push itself was done with the
+  student's token and explicit instruction.
 What the student wrote or changed: NOT CHECKED YET
 ```
