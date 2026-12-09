@@ -1,6 +1,6 @@
 # Team tasks: Second Opinion (OCT)
 
-Who does what, with real status. Source: `plan.md` ("L" = line). Status checked on GitHub (`main`, commit a606174) on 2026-12-08.
+Who does what, with real status. Source: `plan.md` ("L" = line). Status checked on GitHub (`main`, after PRs #5 and #6) on 2026-12-09.
 
 **How to use this page**
 1. Find your name. Do the "Do now" list first.
@@ -18,13 +18,15 @@ Status words: **Done** = merged on main. **Needs fix** = merged, but gaps agains
 |---|---|---|---|---|---|---|
 | 1 Repo + helpers | Nitin | 1 | Done | #1 `b-skeleton-nitin` | none (first PR) | Gate 1 lines not found |
 | 2 Dataset registry | Rohan | 1 | Done, Needs fix | #2 `part-a-rohan` | Manoj | - |
-| 3 Model registry | Manoj | 2 | Not started | - | Nitin | - |
-| 4 Training engine | Nitin | 3 | Not started | - | Rohan | Baton 3 |
+| 3 Model registry | Manoj | 2 | Done | #5 `b-models-manoj` | Nitin | - |
+| 4 Training engine | Nitin | 3 | Not started | - | Rohan | - |
 | 5 Evaluation + explain | Rohan | 4 | Code merged, Needs fix; real runs Blocked | #3 `part-e-rohan` | Manoj | Batons 3, 4 |
-| 6 Ablation setup + Second Opinion | Manoj | 4 | Not started | - | Nitin | Baton 4, Baton 7 retrieval |
+| 6 Ablation setup + Second Opinion | Manoj | 4 | Code merged; real runs Blocked | #5 `b-models-manoj` | Nitin | Baton 4, Baton 7 retrieval |
 | 7 Retrieval + stats + website | Nitin | 5 | Not started | - | Rohan | Batons 3, 4 |
 
 Not a baton: PR #4 `b-deps-nitin` added matplotlib, scikit-learn and pandas to `Backend/requirements.txt`. It was merged on 2026-12-08 (merge commit a606174) by Nitin, without a reviewer.
+
+Person branches (2026-12-09): `nitin` = f8fa490 (b-skeleton-nitin + b-deps-nitin), `rohan` = aacafdb (part-a-rohan, part-e-rohan, docs/rohan-ai-logs), `manoj` = 881edeb (b-models-manoj). They share older history. The old branches are kept. Current work is on `main`.
 
 ## 2. Nitin M: Part D (Batons 1, 4, 7, website, all training). RTX 3050 6GB
 
@@ -35,7 +37,7 @@ Not a baton: PR #4 `b-deps-nitin` added matplotlib, scikit-learn and pandas to `
 | # | Task | Files / functions | Needs first | Day / Gate | Done when | Status | Reviewer |
 |---|---|---|---|---|---|---|---|
 | 1.1 | Skeleton, first PR, self-merge | repo | - | Day 1 | merged | Done (#1) | - |
-| 1.2 | Invite Rohan, Manoj; fill team table | `Backend/README.md` | usernames | Day 1 | names filled | Needs fix: "username TBD" | - |
+| 1.2 | Invite Rohan, Manoj; fill team table | `Backend/README.md` | usernames | Day 1 | names filled | Done (README team table) | - |
 | 1.3 | Helpers | `src/utils.py`: `set_seed(seed)`, `get_device()`, `assert_no_pretrained(model)`, `append_result(row)`, folder paths | - | Day 1 | `python -m src.utils` runs | Done (#1) | - |
 | 1.4 | Setup check | `check_setup.py` | - | Gate 1 | everyone posts the SETUP OK line | Script done; lines not checked | - |
 | 1.5 | Team message | - | - | Day 1 | sent | not checked | - |
@@ -88,7 +90,7 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 **Blocked on** (from Rohan's status doc): a trained checkpoint and loading code; the training preprocessing (size, normalisation, class order); which model is final and where its files are shared. All of these come from Nitin (see hand-offs).
 
 **Fix list** (earlier review of PRs #2 and #3)
-1. No row in `docs/ai_usage.md`. `docs/log/rohan.md` has no code notes and says "NOT RUN" and "Repository push NOT DONE" (stale: PR #2 is merged). No Baton 5 entry.
+1. `docs/log/rohan.md` has no code notes, and line 12 still says "NOT RUN" and "Repository push NOT DONE" (stale). AI rows and both AI session reports reached main through PR #6 (merged 2026-12-09 by Rohan). No Baton 5 entry.
 2. Baton 2: EDA covers OCTMNIST only; no 5 images per class; no channel histograms for every dataset; `augment()` reasoning not in the log.
 3. Baton 5: no balanced accuracy, AUC or confused pairs; occlusion is a generic sliding window; t-SNE has no feature extraction, no 2,000 sample, and uses perplexity `min(30, n-1)`; Grad-CAM has no selection rule.
 4. Code: does not use `src/utils.py`; data goes to `~/.medmnist`, not `Backend/data`; parameter `augment` shadows `augment()`; `compute_train_stats` loads the whole train split into RAM; Grad-CAM and occlusion assume batch size 1; zero fill is not black after normalisation; `retinamnist` "ordinal-regression" has no loss.
@@ -103,26 +105,25 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 ## 4. Manoj C: Part B (Batons 3, 6). CPU: code and smoke tests only
 
 **Do now**
-1. Send your GitHub username to Nitin; create `docs/log/manoj.md`.
-2. Read `datasets.py` and notebook 01; write 3 lines.
-3. Write `src/models.py` (everyone waits on it).
+1. Answer the three AI-report questions in `docs/log/manoj.md` (they still say NOT CHECKED YET).
+2. When `train()` lands: smoke-test the 4 ablation configs (6.1).
 
 | # | Task | Files / functions | Needs first | Day / Gate | Done when | Status | Reviewer |
 |---|---|---|---|---|---|---|---|
-| 3.1 | Read Baton 2; 3 lines | log | Baton 2 | Day 2 | lines in log | Not started | Nitin |
-| 3.2 | Registry; new model = 1 function + 1 line | `src/models.py`: `build_model(name, in_channels, n_classes)` | 3.1 | Day 2 | all six build | Not started | Nitin |
-| 3.3 | `cnn_small` (3 x Conv-BN-ReLU-MaxPool, 32/64/128, GAP, Linear), `cnn_deep` (5 blocks), `cnn_residual` (hand-written, 1x1 shortcut); switches `use_batchnorm`, `depth`, `dropout`, `width` | `src/models.py` | 3.2 | Day 2 | forward works | Not started | Nitin |
-| 3.4 | resnet18 (3x3 stride-1 stem, no maxpool), mobilenet_v2 and efficientnet_b0 (first conv stride 1), all `weights=None` | `src/models.py` | 3.2 | Day 2 | map size before/after measured; log why valid only from scratch | Not started | Nitin |
-| 3.5 | Notebook 02: dummy batch per dataset shape, parameter counts, cnn_small smoke test on BreastMNIST (a few batches, CPU) | `notebooks/02_*.ipynb` | 3.3, 3.4 | Day 2 | Run All; Appendix B filled | Not started | Nitin |
-| 6.1 | Ablation configs for cnn_small: BN off; depth 2; augment off; dropout on. Smoke-test each; Nitin runs them | `src/run_grid.py` config | Baton 4 | Day 5 | mean ± std table from Nitin's rows; bigger than seed spread? | Not started | Nitin |
-| 6.2 | Abstention: softmax margin (or entropy) + neighbour vote; risk-coverage; threshold on val; acc at 80/85/90% coverage; every dataset, on Nitin's weights | `src/abstain.py` | Baton 4, 7.1 | Day 4 | curve in `results/figures/` | Not started | Nitin |
-| 6.3 | Triage: max-heap by urgency + ageing; FIFO vs priority (urgent position, max wait) | `src/triage.py` | - | Day 4 | comparison figure | Not started | Nitin |
-| 6.4 | Notebook 05 | `notebooks/05_*.ipynb` | 6.1-6.3 | Gate 2 | Run All | Not started | Nitin |
+| 3.1 | Read Baton 2; 3 lines | log | Baton 2 | Day 2 | lines in log | Done (#5) | Nitin |
+| 3.2 | Registry; new model = 1 function + 1 line | `src/models.py`: `build_model(name, in_channels, n_classes)` | 3.1 | Day 2 | all six build | Done (#5) | Nitin |
+| 3.3 | `cnn_small` (3 x Conv-BN-ReLU-MaxPool, 32/64/128, GAP, Linear), `cnn_deep` (5 blocks), `cnn_residual` (hand-written, 1x1 shortcut); switches `use_batchnorm`, `depth`, `dropout`, `width` | `src/models.py` | 3.2 | Day 2 | forward works | Done (#5) | Nitin |
+| 3.4 | resnet18 (3x3 stride-1 stem, no maxpool), mobilenet_v2 and efficientnet_b0 (first conv stride 1), all `weights=None` | `src/models.py` | 3.2 | Day 2 | map size before/after measured; log why valid only from scratch | Done (#5) | Nitin |
+| 3.5 | Notebook 02: dummy batch per dataset shape, parameter counts, cnn_small smoke test on BreastMNIST (a few batches, CPU) | `notebooks/02_*.ipynb` | 3.3, 3.4 | Day 2 | Run All; Appendix B filled | Done (#5); Nitin re-runs cells 7 and 15 | Nitin |
+| 6.1 | Ablation configs for cnn_small: BN off; depth 2; augment off; dropout on. Smoke-test each; Nitin runs them | `src/run_grid.py` config | Baton 4 | Day 5 | mean ± std table from Nitin's rows; bigger than seed spread? | Configs done (#5); smoke test Blocked on Baton 4 | Nitin |
+| 6.2 | Abstention: softmax margin (or entropy) + neighbour vote; risk-coverage; threshold on val; acc at 80/85/90% coverage; every dataset, on Nitin's weights | `src/abstain.py` | Baton 4, 7.1 | Day 4 | curve in `results/figures/` | Code merged (#5), synthetic demo; real runs Blocked | Nitin |
+| 6.3 | Triage: max-heap by urgency + ageing; FIFO vs priority (urgent position, max wait) | `src/triage.py` | - | Day 4 | comparison figure | Done (#5, simulation) | Nitin |
+| 6.4 | Notebook 05 | `notebooks/05_*.ipynb` | 6.1-6.3 | Gate 2 | Run All | Done (#5, synthetic demo) | Nitin |
 | 6.5 | Lap 2: Second Opinion on OCT with Nitin's final weights (CPU, no training) | `results/figures/` | Gate 3 | Days 7-8 | figures saved | Not started | Nitin |
 
 - **Done when (L279):** six models build and forward on every shape; the modification table has measured numbers; the ablation table (Nitin's runs) has 3 seeds; the risk-coverage and triage figures are saved.
 - **Viva (L280):** why these layers and filter counts; what a residual connection does and why it is written by hand; what changed in the published models and why it is valid only from scratch; which ablations beat seed spread; the coverage trade-off and the chosen coverage; why triage needs ageing.
-- **Log and AI:** no log, branch or AI row yet; start the six-part log.
+- **Log and AI:** log and AI rows are in (#5); the three AI-report answers are still missing (Manoj writes them).
 - **Report:** Methodology; Models, modifications, ablations; Second Opinion layer; Introduction; Related work.
 - **Demo:** 9-16 models; 16-24 Second Opinion on OCT (headline); 38-45 "neighbours disagree" failure.
 
@@ -143,7 +144,7 @@ Website screens: (1) single case: image, class, confidence, 5 clickable neighbou
 
 ## 6. Review rota (L341)
 Nobody merges their own PR, except Nitin's first one. The reviewer is whoever did not hold the previous baton (see board). For other PRs: anyone who is not the author.
-Fact (GitHub, 2026-12-08): Nitin merged PR #1 (allowed as the first PR) and PR #4, which he wrote. Rohan merged PRs #2 and #3, which he wrote. No PR has a review or comment yet. Nitin pushed this page straight to main (no PR) on 2026-12-08, because it is a team document, not code. For code and batons, we follow the rota from now on.
+Fact (GitHub, 2026-12-09): Nitin merged PR #1 (allowed as the first PR) and PR #4, which he wrote, and PR #5 (Manoj's). Rohan merged PRs #2, #3 and #6, which he wrote. No PR has a review or comment yet. Nitin pushed this page straight to main (no PR) on 2026-12-08, because it is a team document, not code. For code and batons, we follow the rota from now on.
 
 ## 7. Gates
 
@@ -190,7 +191,7 @@ Fact (GitHub, 2026-12-08): Nitin merged PR #1 (allowed as the first PR) and PR #
 
 ## 11. Open questions and plan issues
 1. plan.md still has `<Name 1/2/3>` (1 = Nitin, 2 = Rohan, 3 = Manoj). Calendar dates (L6) are blank.
-2. README "username TBD": Rohan is `rohans-oss`; Manoj is unknown.
+2. Settled 2026-12-09: README team table filled (Rohan `rohans-oss`, Manoj `MANOFHATERS`).
 3. Settled 2026-12-08: the grid runs only on Nitin's laptop (plan L210 "three laptops" is out of date).
 4. Who assembles the report: Nitin (L210) or Rohan (L462)?
 5. The Day 2 timing job needs models; train() only arrives on Day 3.
@@ -202,4 +203,4 @@ Fact (GitHub, 2026-12-08): Nitin merged PR #1 (allowed as the first PR) and PR #
 
 ## 12. What was checked
 Verified on GitHub on 2026-12-08: the file list, function names, PR authors and mergers, reviews.
-Not checked: whether code and notebooks are correct, unpushed laptop work, local branches, `.gitignore`, issues, releases, branch protection, Manoj's username, Gate 0 and Gate 1 messages.
+Not checked: whether code and notebooks are correct, unpushed laptop work, local branches, `.gitignore`, issues, releases, branch protection, Gate 0 and Gate 1 messages.
