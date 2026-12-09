@@ -46,6 +46,13 @@ class TestAblationDefinitions(unittest.TestCase):
         self.assertFalse(check_one_change({"a": 1}, {"a": 2, "b": 7}))
         self.assertFalse(check_one_change({"a": 1}, {"a": 1}))  # no change
 
+    def test_check_one_change_looks_inside_model_kwargs(self):
+        base = ABLATIONS["baseline"]
+        two_switches = {"model_kwargs": {"depth": 2, "dropout": 0.3},
+                        "augment": True}
+        self.assertFalse(check_one_change(base, two_switches))
+        self.assertTrue(check_one_change(base, ABLATIONS["depth_2"]))
+
     def test_ablation_kwargs_actually_change_the_model(self):
         # The switch names must be real build_model() switches - a typo here
         # would silently train the baseline five times.

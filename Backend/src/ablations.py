@@ -28,12 +28,26 @@ ABLATIONS = {
 }
 
 
+def _flatten(spec):
+    """One level of nesting -> dotted keys, so each switch inside
+    model_kwargs counts as its own setting."""
+    flat = {}
+    for key, value in spec.items():
+        if isinstance(value, dict):
+            for inner, inner_value in value.items():
+                flat[f"{key}.{inner}"] = inner_value
+        else:
+            flat[key] = value
+    return flat
+
+
 def check_one_change(base, variant):
     """True if `variant` differs from `base` in exactly one setting.
 
     Used as a guard: an ablation that quietly flips two switches proves
     nothing, because we could not say which one caused the change.
     """
+    base, variant = _flatten(base), _flatten(variant)
     diffs = 0
     for key in set(base) | set(variant):
         if base.get(key) != variant.get(key):
@@ -118,9 +132,10 @@ def to_run_grid_cells(runs):
     """Map the run list onto run_grid.py cells (models x datasets x seeds).
 
     run_grid.py skips cells already present in metrics.csv, so a crashed
-    ablation sweep resumes where it stopped (plan, Baton 4). The cell keys
-    follow the metrics.csv schema; variant travels inside `notes`-style
-    extra info the runner can log.
+    ablation sweep resumes where it stopped (plan, Baton 4). Each cell has
+    model, dataset and seed (metrics.csv keys) plus variant, model_kwargs and
+    augment; metrics.csv has no column for these yet (open item D-01 in
+    docs/log/manoj.md).
     """
     cells = []
     for run in runs:
