@@ -144,7 +144,7 @@ class TestAgeingRule(unittest.TestCase):
         self.assertLess(triage_metrics(aged)["max_wait"],
                         triage_metrics(no_ageing)["max_wait"])
 
-    def test_burst_backlog_the_guarantee_of_ageing(self):
+    def test_burst_backlog_ageing_promotes_waiting_cases(self):
         # Hand-traced overload: 2 cases arrive per step for 4 steps, service
         # takes 1 step. Trace with ageing (max_wait=2) gives the order below;
         # the lowest case L1 is served at 2 instead of 7 (no ageing).
@@ -163,8 +163,9 @@ class TestAgeingRule(unittest.TestCase):
         self.assertGreater(triage_metrics(no_ageing)["max_wait"],
                            triage_metrics(fifo)["max_wait"])
 
-        # With ageing: urgent cases first while fresh, then nobody waits much
-        # longer than under FIFO (bound: fifo max wait + max_wait). Trace:
+        # With ageing: urgent cases first while fresh, then each case that
+        # reaches max_wait is promoted. Here the max wait (4) equals FIFO's;
+        # the +2 below is a check on this trace, not a general bound. Trace:
         # t0 U1, t1 U2, t2 L1 reaches 2 -> served ahead of everyone, t3 M1
         # reaches 2 -> served, t4: U3 and L2 (both arrived at step 2) reach
         # max_wait together and are served in input order (U3, L2), t5 U4,
