@@ -70,13 +70,19 @@ class TestFromScratchContract(unittest.TestCase):
 
     def test_no_checkpoint_downloads_when_building_published_models(self):
         # Building with weights=None must not fetch anything from the hub.
+        # Read-only: a missing checkpoints folder counts as empty, so the
+        # test creates no folders on the machine that runs it.
         import os
         hub_checkpoints = Path(torch.hub.get_dir()) / "checkpoints"
-        hub_checkpoints.mkdir(parents=True, exist_ok=True)
-        before = set(os.listdir(hub_checkpoints))
+
+        def listing():
+            return (set(os.listdir(hub_checkpoints))
+                    if hub_checkpoints.is_dir() else set())
+
+        before = listing()
         for name in ("resnet18", "mobilenet_v2", "efficientnet_b0"):
             build_model(name, 1, 2)
-        after = set(os.listdir(hub_checkpoints))
+        after = listing()
         self.assertEqual(before, after, "a weight file was downloaded")
 
 
