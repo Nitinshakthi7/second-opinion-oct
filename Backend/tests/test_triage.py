@@ -190,6 +190,15 @@ class TestAgeingRule(unittest.TestCase):
         self.assertLessEqual(aged["mean_position_of_urgent"],
                              fifo["mean_position_of_urgent"])
 
+    def test_ageing_does_not_cap_the_wait_at_max_wait(self):
+        # Docstring check: ageing PROMOTES, it does not bound the wait.
+        # Trace, max_wait=3: t0 U (most urgent), t1 L0, t2 L1, t3 L2..L9 all
+        # age together and are served one per step, so L9 is served at t10.
+        cases = [case(f"L{i}", 0.1) for i in range(10)] + [case("U", 0.95)]
+        aged = simulate(cases, mode="priority", ageing=True, max_wait=3)
+        self.assertEqual(order_of(aged)[0], "U")
+        self.assertEqual(triage_metrics(aged)["max_wait"], 10)
+
 
 class TestWorklistMetrics(unittest.TestCase):
     """One worklist, drained one case per step (website Screen 2 regime)."""

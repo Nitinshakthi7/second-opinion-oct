@@ -9,7 +9,10 @@ prioritisation WITHOUT a maximum waiting time lets the model's mistakes wait
 far longer than they would have under FIFO - a routine-looking case that is
 actually urgent gets pushed to the back forever. So any case that has waited
 at least `max_wait` steps is PROMOTED to the front of the queue (ahead of
-everything not yet aged; among aged cases, first-come-first-served).
+everything not yet aged; among aged cases, first-come-first-served). This
+does NOT cap any wait at `max_wait`: one case is served per step, so when
+many cases age together the last of them still waits longer (10 routine
+cases + 1 urgent, all at step 0, max_wait=3: the last case waits 10 steps).
 
 The queue logic is pure Python (heapq + collections), no torch, so it can be
 unit-tested and reused by the website without a model.
@@ -195,7 +198,8 @@ def compare_orders(cases, ageing=True, max_wait=DEFAULT_MAX_WAIT,
     The 'priority_no_ageing' column shows WHY the ageing rule exists: urgent
     cases are read early, but the lowest-urgency cases wait far longer than
     under FIFO. 'priority_ageing' keeps the early reading of urgent cases
-    while bounding the maximum wait.
+    and promotes any case that has waited `max_wait` steps; it does not put
+    a hard bound on the maximum wait (see the module docstring).
     """
     fifo = simulate(cases, mode="fifo")
     with_ageing = simulate(cases, mode="priority", ageing=ageing,
