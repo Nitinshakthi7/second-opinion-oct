@@ -121,6 +121,16 @@ def risk_coverage_curve(y_true, y_pred, scores):
     return coverages, risks
 
 
+def _round_half_up(x):
+    """Nearest whole number, halves UP (8.5 -> 9).
+
+    Python's round() sends halves to the even neighbour (round(8.5) == 8), so
+    85% of 10 cases answered only 8 (80%). The 1e-9 absorbs float error that
+    lands a product just below a half.
+    """
+    return int(np.floor(x + 0.5 + 1e-9))
+
+
 def selective_accuracy(y_true, y_pred, scores, coverage):
     """Accuracy on the most confident `coverage` fraction of cases.
 
@@ -132,7 +142,7 @@ def selective_accuracy(y_true, y_pred, scores, coverage):
         raise ValueError(f"coverage must be in (0, 1], got {coverage}")
     y_true, y_pred, order = _answer_order(y_true, y_pred, scores)
     n = len(y_true)
-    k = max(1, min(n, int(round(coverage * n))))
+    k = max(1, min(n, _round_half_up(coverage * n)))
     answered = order[:k]
     correct = float((y_true[answered] == y_pred[answered]).mean())
     return correct, k
@@ -150,7 +160,7 @@ def validation_threshold(scores_val, target_coverage):
     if not 0 < target_coverage <= 1.0:
         raise ValueError("target_coverage must be in (0, 1]")
     n = len(scores_val)
-    k = max(1, min(n, int(round(target_coverage * n))))
+    k = max(1, min(n, _round_half_up(target_coverage * n)))
     sorted_desc = np.sort(scores_val)[::-1]
     return float(sorted_desc[k - 1])
 

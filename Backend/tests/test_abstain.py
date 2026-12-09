@@ -205,6 +205,16 @@ class TestSelectiveAccuracyAndThresholds(unittest.TestCase):
         with self.assertRaises(ValueError):
             validation_threshold([0.5], target_coverage=0.0)
 
+    def test_coverage_halves_round_up_not_to_even(self):
+        # 0.85 of 10 = 8.5 -> answer 9 (round() would give 8, i.e. 80%).
+        # 0.45 of 10 = 4.5 -> answer 5 (round() would give 4).
+        scores = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1]
+        y = [0] * 10
+        self.assertEqual(selective_accuracy(y, y, scores, coverage=0.85)[1], 9)
+        self.assertEqual(selective_accuracy(y, y, scores, coverage=0.45)[1], 5)
+        self.assertAlmostEqual(
+            validation_threshold(scores, target_coverage=0.85), 0.2)
+
 
 class TestAbstainReport(unittest.TestCase):
     def test_report_structure_and_operating_points(self):
