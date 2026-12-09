@@ -151,7 +151,7 @@ What the student asked, in order:
   2. work out what is built and what Manoj's part (Part B) is
   3. build Manoj's part completely, modularly, with real test cases
   4. verify everything works and nothing is broken
-  5. push ONLY to a new branch (never main), as MAN_OF_HATERS / manoj.c@atriauniversity.edu.in
+  5. push ONLY to a new branch (never main), as MAN_OF_HATERS (his own git identity)
 What the AI wrote: src/models.py, src/abstain.py, src/triage.py, src/ablations.py,
   tests/test_models.py, tests/test_abstain.py, tests/test_triage.py, tests/test_ablations.py,
   notebooks/02_model_registry.ipynb, notebooks/05_abstention_and_triage.ipynb,
