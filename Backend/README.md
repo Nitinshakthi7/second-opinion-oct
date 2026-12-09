@@ -30,8 +30,8 @@ Shared helpers live in `src/utils.py`. Self-check: `python -m src.utils`.
 | Member | GitHub | Parts |
 |---|---|---|
 | Nitin M | Nitinshakthi7 | D |
-| Rohan | username TBD | TBD |
-| Manoj | username TBD | TBD |
+| Rohan S | rohans-oss | A |
+| Manoj C | MANOFHATERS | B |
 
 Only Nitin trains models (GPU). Rohan and Manoj write code and run CPU smoke tests only.
 
