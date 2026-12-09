@@ -548,8 +548,6 @@ Pick **at least 5**. These are chosen to span size, colour, class count and imba
 
 Every one is constructed with random initialisation. Fill the parameter counts on Day 2 — the contrast between a 0.09M model of ours and an 11M published one is a good slide, especially if the small one holds its own on the small datasets.
 
-*Filled 2026-12-08 (Manoj, Baton 3): counts measured with `count_parameters()` at the smallest registry shape (1-channel input, 2-class head, the BreastMNIST shape); `notebooks/02_model_registry.ipynb` section 3 re-measures every shape. Only the class-count of the final head changes the numbers across datasets, by a few hundred parameters at most.*
-
 ---
 
 ## Appendix C — results schema and how we compare
