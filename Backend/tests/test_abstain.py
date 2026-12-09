@@ -215,6 +215,12 @@ class TestSelectiveAccuracyAndThresholds(unittest.TestCase):
         self.assertAlmostEqual(
             validation_threshold(scores, target_coverage=0.85), 0.2)
 
+    def test_empty_input_is_refused(self):
+        with self.assertRaises(ValueError):
+            validation_threshold([], target_coverage=0.8)
+        with self.assertRaises(ValueError):
+            apply_threshold([], [], [], threshold=0.5)
+
 
 class TestAbstainReport(unittest.TestCase):
     def test_report_structure_and_operating_points(self):

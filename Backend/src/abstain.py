@@ -24,6 +24,8 @@ def _check(y_true, y_pred, scores):
     y_true = np.asarray(y_true).reshape(-1)
     y_pred = np.asarray(y_pred).reshape(-1)
     scores = np.asarray(scores, dtype=float).reshape(-1)
+    if len(y_true) == 0:
+        raise ValueError("no cases given")
     if not (len(y_true) == len(y_pred) == len(scores)):
         raise ValueError("y_true, y_pred and scores must have the same length")
     return y_true, y_pred, scores
@@ -161,6 +163,8 @@ def validation_threshold(scores_val, target_coverage):
     if not 0 < target_coverage <= 1.0:
         raise ValueError("target_coverage must be in (0, 1]")
     n = len(scores_val)
+    if n == 0:
+        raise ValueError("scores_val is empty: nothing to pick a threshold from")
     k = max(1, min(n, _round_half_up(target_coverage * n)))
     sorted_desc = np.sort(scores_val)[::-1]
     return float(sorted_desc[k - 1])
