@@ -99,8 +99,9 @@ def combined_confidence(model_scores, agreement, weight=0.5):
 
 def _answer_order(y_true, y_pred, scores):
     y_true, y_pred, scores = _check(y_true, y_pred, scores)
-    # 'stable' keeps ties in the original order, so the same scores give the
-    # same curve every time.
+    # 'stable' keeps tied scores in input order, so the same input always
+    # gives the same curve. Within a block of tied scores the curve still
+    # depends on that input order (it is not averaged over the ties).
     return y_true, y_pred, np.argsort(-scores, kind="stable")
 
 
