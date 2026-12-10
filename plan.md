@@ -511,14 +511,16 @@ Pick **at least 5**. These are chosen to span size, colour, class count and imba
 
 | Dataset | Modality | Ch | Classes | Train / Val / Test | Imbalance | Published ResNet-18 (28) AUC / ACC | Epoch budget |
 |---|---|---|---|---|---|---|---|
-| BreastMNIST | Breast ultrasound | 1 | 2 | 546 / 78 / 156 | 2.71 | 0.901 / 0.863 | `___` |
-| RetinaMNIST | Fundus camera | 3 | 5 | 1,080 / 120 / 400 | 7.36 | 0.717 / 0.524 | `___` |
-| PneumoniaMNIST | Chest X-ray | 1 | 2 | 4,708 / 524 / 624 | 2.88 | 0.944 / 0.854 | `___` |
-| DermaMNIST | Dermatoscope | 3 | 7 | 7,007 / 1,003 / 2,005 | 58.66 | 0.917 / 0.735 | `___` |
-| BloodMNIST | Blood cell microscope | 3 | 8 | 11,959 / 1,712 / 3,421 | 2.74 | 0.998 / 0.958 | `___` |
-| OrganAMNIST | Abdominal CT | 1 | 11 | 34,581 / 6,491 / 17,778 | 4.54 | 0.997 / 0.935 | `___` |
-| PathMNIST | Colon pathology | 3 | 9 | 89,996 / 10,004 / 7,180 | 1.63 | 0.983 / 0.907 | `___` |
-| OCTMNIST | Retinal OCT | 1 | 4 | 97,477 / 10,832 / 1,000 | 5.94 | 0.943 / 0.743 | `___` |
+| BreastMNIST | Breast ultrasound | 1 | 2 | 546 / 78 / 156 | 2.71 | 0.901 / 0.863 | 100 |
+| RetinaMNIST | Fundus camera | 3 | 5 | 1,080 / 120 / 400 | 7.36 | 0.717 / 0.524 | 100 |
+| PneumoniaMNIST | Chest X-ray | 1 | 2 | 4,708 / 524 / 624 | 2.88 | 0.944 / 0.854 | 100 |
+| DermaMNIST | Dermatoscope | 3 | 7 | 7,007 / 1,003 / 2,005 | 58.66 | 0.917 / 0.735 | 100 |
+| BloodMNIST | Blood cell microscope | 3 | 8 | 11,959 / 1,712 / 3,421 | 2.74 | 0.998 / 0.958 | 100 |
+| OrganAMNIST | Abdominal CT | 1 | 11 | 34,581 / 6,491 / 17,778 | 4.54 | 0.997 / 0.935 | 100 |
+| PathMNIST | Colon pathology | 3 | 9 | 89,996 / 10,004 / 7,180 | 1.63 | 0.983 / 0.907 | 100 |
+| OCTMNIST | Retinal OCT | 1 | 4 | 97,477 / 10,832 / 1,000 | 5.94 | 0.943 / 0.743 | 100 |
+
+Epoch budget = the most epochs per run, the same for every model and every dataset; early stopping (patience 10) can end a run sooner. Seconds per epoch were measured in the Day 2 timing job on the RTX 3050 laptop for OCTMNIST and PathMNIST only (`Backend/results/epoch_timing.csv`); the other datasets were not measured.
 
 **OCTMNIST is the primary dataset** — it is in the title, the Second Opinion layer is built on it, and it is the one that must be finished no matter what else slips. Everything below it in priority is the generalisation check.
 
