@@ -9,7 +9,8 @@ The team settings (plan, Baton 4):
 - Adam, learning rate 0.001, batch size 128, cross-entropy, no class weights.
 - The learning rate is multiplied by 0.1 at 50% and at 75% of the epoch budget.
 - Early stopping: stop after 10 epochs in a row without a better validation
-  accuracy. The epoch budget is a MAXIMUM.
+  accuracy, counting only the epochs after the first learning-rate drop
+  (budget 100: no run stops before epoch 60). The epoch budget is a MAXIMUM.
 - The weights of the best validation epoch are kept (never the last epoch).
 - The test split is scored ONCE, at the end, with those best weights.
 - Every run adds one row to results/metrics.csv. Ablation runs (a variant name
@@ -215,15 +216,15 @@ def train(model_name, dataset_name, seed, fraction=1.0, epochs=None, size=28,
             best_state = copy.deepcopy(model.state_dict())
             best_val = (val_probs, val_labels)
             epochs_without_gain = 0
-        else:
+        elif epoch > milestones[0]:   # count only after the first lr drop
             epochs_without_gain += 1
         print(f"{tag} epoch {epoch}/{epochs} lr {lr_now:.0e} loss {loss:.4f} "
               f"val_acc {val_acc:.4f}{' *' if better else ''}")
 
         scheduler.step()
         if epochs_without_gain >= PATIENCE:
-            print(f"{tag} early stop at epoch {epoch} "
-                  f"(no val gain for {PATIENCE} epochs)")
+            print(f"{tag} early stop at epoch {epoch} (no val gain for "
+                  f"{PATIENCE} epochs after the first lr drop)")
             break
     train_seconds = time.perf_counter() - start
 

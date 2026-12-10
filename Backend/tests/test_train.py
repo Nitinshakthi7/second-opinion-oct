@@ -214,16 +214,25 @@ class TestTrain(TrainCase):
         for got, want in zip(lrs, expected):
             self.assertTrue(math.isclose(got, want, rel_tol=1e-6), (lrs, expected))
 
-    def test_early_stopping_patience_10(self):
-        # best score at epoch 1, never beaten: 10 epochs without a gain -> stop
+    def test_early_stopping_waits_for_first_lr_drop(self):
+        # best at epoch 1, never beaten. Budget 30: first lr drop after epoch 15,
+        # so only epochs 16-25 count -> stop at 25 (the old rule stopped at 11)
         self.script_predict([0.9] + [0.5] * 29)
         row, history = self.run_train(epochs=30)
-        self.assertEqual(self.calls.count("val"), 11)
-        self.assertEqual(len(history), 11)
+        self.assertEqual(self.calls.count("val"), 25)
+        self.assertEqual(len(history), 25)
         self.assertEqual(row["best_epoch"], 1)
         self.assertEqual(row["epochs"], 30)              # the budget, not the epochs run
-        self.assertIn("early stop at epoch 11 (no val gain for 10 epochs)",
-                      self.output)
+        self.assertIn("early stop at epoch 25 (no val gain for 10 epochs after "
+                      "the first lr drop)", self.output)
+
+    def test_gain_after_lr_drop_restarts_the_count(self):
+        # new best at epoch 18 (after the drop at 15): 10 more epochs -> stop at 28
+        self.script_predict([0.5] * 17 + [0.9] + [0.5] * 12)
+        row, history = self.run_train(epochs=30)
+        self.assertEqual(len(history), 28)
+        self.assertEqual(row["best_epoch"], 18)
+        self.assertIn("early stop at epoch 28", self.output)
 
     def test_assert_no_pretrained_called(self):
         spy = self.start_patch(mock.patch.object(
