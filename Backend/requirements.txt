@@ -10,3 +10,6 @@ medmnist
 matplotlib
 scikit-learn
 pandas
+fastapi
+uvicorn
+pillow

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Second Opinion - research demo</title>
+<style>
+body{font-family:system-ui,"Segoe UI",Arial,sans-serif;margin:0;color:#222;background:#f6f6f4}
+header{background:#234;color:#fff;padding:10px 16px}
+header h1{font-size:20px;margin:0 0 6px}
+nav button{margin-right:6px;padding:6px 12px;border:0;border-radius:4px;cursor:pointer}
+nav button.on{background:#fc6}
+main{padding:12px 16px}
+section{display:none}
+section.on{display:block}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.card{background:#fff;border:1px solid #ddd;border-radius:6px;padding:10px}
+img.px{image-rendering:pixelated;width:112px;height:112px}
+img.big{image-rendering:pixelated;width:224px;height:224px}
+img.thumb{image-rendering:pixelated;width:56px;height:56px;cursor:pointer;border:2px solid transparent;vertical-align:middle}
+img.thumb:hover,.nb:hover{border-color:#fc6}
+.nb{cursor:pointer;border:2px solid transparent;text-align:center;font-size:13px}
+.no{color:#b00}
+.yes{color:#070}
+.banner{padding:10px;border-radius:6px;font-weight:bold;margin:8px 0}
+.auto{background:#dfd}
+.defer{background:#fdd}
+table{border-collapse:collapse;margin-top:6px}
+td,th{border:1px solid #ccc;padding:4px 8px;text-align:center}
+td.cell{cursor:pointer}
+tr.urgent{font-weight:bold}
+tr.aged{background:#ffd27f}
+.note{font-size:13px;color:#555}
+footer{font-size:13px;background:#eee;padding:10px 16px}
+</style>
+</head>
+<body>
+<header>
+<h1>Second Opinion: a research demo on 28×28 MedMNIST images</h1>
+<nav>
+<button data-s="s1" class="on">1. Single case</button>
+<button data-s="s2">2. Triage worklist</button>
+<button data-s="s3">3. Benchmark</button>
+<label>Model: <select id="model"></select></label>
+</nav>
+</header>
+<main>
+<p id="msg" class="no"></p>
+<section id="s1" class="on">
+<p class="note">Pick a test image (the first 12 of the test split, in file order) or upload any image. Uploads are shrunk to 28×28, as the model sees them. AUTO-REPORT and DEFER TO CLINICIAN are the names of the model's own rule; its threshold is provisional until the team sets it.</p>
+<div id="strip"></div>
+<p><input type="file" id="upload" accept="image/*"></p>
+<div id="result"></div>
+</section>
+<section id="s2">
+<p class="note" id="triagenote"></p>
+<button id="play">Play the stream</button>
+<div id="triage"></div>
+</section>
+<section id="s3">
+<div id="grid"></div>
+<div id="matrix"></div>
+</section>
+</main>
+<footer>
+<b>What this is.</b> An educational prototype, trained from scratch on 28×28 MedMNIST images. It is not validated for clinical use, it does not give a diagnosis, and it is not compared with clinicians.
+<b>Limitations.</b> 28×28 images destroy clinically relevant detail. Retrieved cases show similarity, not causation, and do not prove how the model decided. The retrieved "second opinion" uses the model's own backbone, so it is not statistically independent. The softmax confidence is not calibrated. Deferring a case is not a safety guarantee. The triage simulation is synthetic. Results come from the official splits with three seeds, so they describe those splits and not a distribution over splits.
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
