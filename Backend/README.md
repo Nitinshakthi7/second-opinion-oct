@@ -25,6 +25,23 @@ Optional: set the environment variable `DEVICE_LABEL` (for example `RTX3050-lapt
 
 Shared helpers live in `src/utils.py`. Self-check: `python -m src.utils`.
 
+## Training control window
+
+Double-click `control_window.bat` (or run `python -m src.control`). It runs the grid in `grid.json` (same keys as `python -m src.run_grid`: `models`, `datasets`, `seeds`, and optionally `epochs`), for example:
+
+```
+{"models": ["cnn_small", "resnet18"], "datasets": ["octmnist"], "seeds": [0, 1, 2]}
+```
+
+- **Start**: runs every cell that is not in `results/metrics.csv` yet. A paused or cut-off run continues from its last finished epoch, with the same result as if it never stopped.
+- **Pause**: finishes the current epoch (up to about 1.5 min), saves, and ends training. Wait for "paused: safe to close" before shutting the laptop.
+- **Stop**: ends training at once. Only the unfinished epoch is lost.
+- Sleep, hibernate, a crash or a flat battery count as Stop: open the window and press Start again.
+- Training refuses to start without a GPU (on battery the laptop GPU can be off). Plug in the charger, or tick "Allow CPU" for a slow CPU run (its rows say `cpu`).
+- `control_window.bat` sets `DEVICE_LABEL=RTX3050-laptop` (unless it is already set), so GPU rows match the earlier ones. With `python -m src.control`, set it yourself first.
+
+While a run is unfinished, `models/<run>.resume.pt` holds its last finished epoch. It is deleted when the run's row is written. Only the CSV marks a run as done.
+
 ## Team
 
 | Member | GitHub | Parts |

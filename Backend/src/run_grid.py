@@ -3,7 +3,10 @@
 A "cell" is one run: (model, dataset, seed, fraction, size) and, for an
 ablation, a variant. Before a cell runs we look in the results file. If the
 cell is already there it is skipped, so after a crash (or Ctrl+C) you simply
-start the same command again and it continues where it stopped.
+start the same command again and it continues where it stopped; the cut-off
+run itself continues from its last finished epoch (train.py). A Pause from
+the control window (src/control.py) raises train.Paused, which, like Ctrl+C,
+ends the grid and is not counted as a failed run.
 
 Where a cell is looked up:
 - a normal cell        -> results/metrics.csv
@@ -99,8 +102,8 @@ def run_grid(cells, epochs=None):
     return {"ran": ran, "skipped": skipped, "failed": failed}
 
 
-def main(config_path):
-    """Read a JSON config, build the cells, run the grid."""
+def load_config(config_path):
+    """Read a JSON config. Returns (cells, epochs)."""
     with open(config_path, encoding="utf-8") as f:
         config = json.load(f)
     cells = grid_cells(
@@ -109,7 +112,13 @@ def main(config_path):
         fraction=config.get("fraction", 1.0), size=config.get("size", 28))
     for dataset in config.get("ablation_datasets", []):
         cells += to_run_grid_cells(ablation_runs(dataset))
-    return run_grid(cells, epochs=config.get("epochs"))
+    return cells, config.get("epochs")
+
+
+def main(config_path):
+    """Read a JSON config, build the cells, run the grid."""
+    cells, epochs = load_config(config_path)
+    return run_grid(cells, epochs=epochs)
 
 
 if __name__ == "__main__":

@@ -19,9 +19,16 @@ The team settings (plan, Baton 4):
 Files written next to the row (both are git-ignored):
 - models/<stem>.pth       best weights + what is needed to rebuild the model
 - models/<stem>_probs.npz validation and test probabilities (for abstain.py)
+- models/<stem>.resume.pt only while a run is unfinished: the full state after
+  its last finished epoch. The next train() call for the same run continues
+  from it exactly; it is deleted once the row is written. Only the row marks a
+  run as done. If models/pause.flag exists after an epoch, train() deletes the
+  flag and raises Paused (the Pause button of src/control.py).
 """
 import copy
 import csv
+import os
+import random
 import time
 from datetime import datetime
 from pathlib import Path
@@ -47,6 +54,25 @@ LR_DROP_AT = (0.5, 0.75)   # fractions of the epoch budget
 # Ablation rows have their own file: the same 15 columns, with `variant` first.
 ABLATIONS_CSV = RESULTS_DIR / "ablations.csv"
 ABLATIONS_HEADER = ["variant", *METRICS_HEADER]
+
+# Pause and resume (see the module docstring and src/control.py).
+PAUSE_FILE_NAME = "pause.flag"
+
+
+class Paused(BaseException):
+    """Raised after an epoch when models/pause.flag exists. A BaseException,
+    like Ctrl+C, so run_grid stops and does not count it as a failed run."""
+
+
+def _save_resume(path, state):
+    """Write the resume file safely: temp file, flush to disk, then rename."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    with open(tmp, "wb") as f:
+        torch.save(state, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
 
 
 def checkpoint_stem(model_name, dataset_name, seed, fraction, size, variant=None):
@@ -200,9 +226,38 @@ def train(model_name, dataset_name, seed, fraction=1.0, epochs=None, size=28,
     best_score, best_epoch = -1.0, 0
     best_state, best_val = None, None
     epochs_without_gain = 0
+    first_epoch, seconds_before = 1, 0.0
 
-    start = time.perf_counter()
-    for epoch in range(1, epochs + 1):
+    # Resume a paused or cut-off run. Restored last, after set_seed, build_model
+    # and get_loaders, so every state below replaces what they set up.
+    stem = checkpoint_stem(model_name, dataset_name, seed, fraction, size, variant)
+    resume_path = MODELS_DIR / f"{stem}.resume.pt"
+    if resume_path.exists():
+        # weights_only=False: our own file; it holds numpy arrays and RNG states
+        saved = torch.load(resume_path, map_location="cpu", weights_only=False)
+        if saved["epochs"] != epochs:
+            raise ValueError(
+                f"{resume_path.name} was made with a budget of {saved['epochs']} "
+                f"epochs, not {epochs}: delete it to start this run again")
+        model.load_state_dict(saved["model"])
+        optimizer.load_state_dict(saved["optimizer"])
+        scheduler.load_state_dict(saved["scheduler"])
+        history = saved["history"]
+        best_score, best_epoch = saved["best_score"], saved["best_epoch"]
+        best_state, best_val = saved["best_state"], saved["best_val"]
+        epochs_without_gain = saved["epochs_without_gain"]
+        first_epoch, seconds_before = saved["epoch"] + 1, saved["train_seconds"]
+        torch.set_rng_state(saved["rng_torch"])
+        if torch.cuda.is_available() and saved["rng_cuda"]:
+            torch.cuda.set_rng_state_all(saved["rng_cuda"])
+        if train_loader.generator is not None:
+            train_loader.generator.set_state(saved["rng_loader"])
+        np.random.set_state(saved["rng_numpy"])
+        random.setstate(saved["rng_python"])
+        print(f"{tag} resuming after epoch {saved['epoch']} (best epoch {best_epoch})")
+
+    start = time.perf_counter() - seconds_before
+    for epoch in range(first_epoch, epochs + 1):
         lr_now = optimizer.param_groups[0]["lr"]
         loss = _train_one_epoch(model, train_loader, optimizer, loss_fn, device)
         val_probs, val_labels = _predict(model, val_loader, device)
@@ -226,11 +281,31 @@ def train(model_name, dataset_name, seed, fraction=1.0, epochs=None, size=28,
             print(f"{tag} early stop at epoch {epoch} (no val gain for "
                   f"{PATIENCE} epochs after the first lr drop)")
             break
+        _save_resume(resume_path, {
+            "epochs": epochs, "epoch": epoch,
+            "model": model.state_dict(), "optimizer": optimizer.state_dict(),
+            "scheduler": scheduler.state_dict(), "history": history,
+            "best_score": best_score, "best_epoch": best_epoch,
+            "best_state": best_state, "best_val": best_val,
+            "epochs_without_gain": epochs_without_gain,
+            "train_seconds": time.perf_counter() - start,
+            "rng_torch": torch.get_rng_state(),
+            "rng_cuda": (torch.cuda.get_rng_state_all()
+                         if torch.cuda.is_available() else []),
+            "rng_loader": (train_loader.generator.get_state()
+                           if train_loader.generator is not None else None),
+            "rng_numpy": np.random.get_state(),
+            "rng_python": random.getstate(),
+        })
+        pause_file = MODELS_DIR / PAUSE_FILE_NAME
+        if pause_file.exists():
+            pause_file.unlink()
+            print(f"{tag} paused after epoch {epoch}: start again to continue")
+            raise Paused(epoch)
     train_seconds = time.perf_counter() - start
 
     # Back to the best epoch, and save it right away.
     model.load_state_dict(best_state)
-    stem = checkpoint_stem(model_name, dataset_name, seed, fraction, size, variant)
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     torch.save({
         "state_dict": {k: v.detach().cpu() for k, v in best_state.items()},
@@ -267,6 +342,7 @@ def train(model_name, dataset_name, seed, fraction=1.0, epochs=None, size=28,
     else:
         _append_ablation_row(row, variant, ABLATIONS_CSV)
         results_file = ABLATIONS_CSV
+    resume_path.unlink(missing_ok=True)   # the row is written: the run is done
 
     print(f"{tag} best epoch {best_epoch} | test acc {scores['acc']:.4f} "
           f"auc {scores['auc']:.4f} macro_f1 {scores['macro_f1']:.4f} "
