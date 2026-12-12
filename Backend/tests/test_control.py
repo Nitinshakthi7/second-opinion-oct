@@ -51,9 +51,9 @@ class TestStatus(unittest.TestCase):
         self.assertEqual((s["epoch"], s["max_epoch"], s["best_epoch"]), (20, 100, 19))
         self.assertEqual((s["lr"], s["val_acc"], s["sec_per_epoch"]), ("1e-03", "0.6500", 90))
         self.assertEqual(s["no_gain"], 0)          # not counted before the first lr drop
-        eta = control.eta_text(s, 3)
-        self.assertIn("this run at most 2.0 h", eta)     # 80 epochs x 90 s
-        self.assertIn("grid about 7 h", eta)             # + 2 runs x 100 x 90 s
+        eta = control.eta_text(s, (7 * 3600, 0))
+        self.assertIn("this run at most 2.0 h (90 s per epoch)", eta)    # 80 epochs x 90 s
+        self.assertIn("grid about 7.0 h", eta)          # the grid figure comes from grid_left()
         # a resumed run after the first lr drop
         control.update_status(s, "[1/108] run  cnn_small octmnist seed 0 frac 1.0 size 28", 1000)
         control.update_status(s, "[cnn_small octmnist s0] resuming after epoch 57 "
@@ -62,6 +62,7 @@ class TestStatus(unittest.TestCase):
                                  "loss 0.1000 val_acc 0.9000", 1016)
         self.assertEqual((s["run"], s["epoch"], s["best_epoch"], s["no_gain"]),
                          ("cnn_small octmnist seed 0", 58, 52, 6))
+        self.assertIsNone(s["sec_per_epoch"])      # its first epoch includes loading
         control.update_status(s, "[cnn_small octmnist s0] paused after epoch 58: "
                                  "start again to continue", 1017)
         self.assertTrue(s["state"].startswith("paused"))
@@ -75,6 +76,27 @@ class TestStatus(unittest.TestCase):
                 self.assertEqual(control.count_done(cells), 0)
                 append_result(ROW, metrics)
                 self.assertEqual(control.count_done(cells), 1)
+
+    def test_grid_left_uses_finished_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            metrics = Path(tmp) / "metrics.csv"
+            with mock.patch.object(engine, "METRICS_CSV", metrics), \
+                    mock.patch.object(engine, "ABLATIONS_CSV", Path(tmp) / "ablations.csv"):
+                cells = grid_cells(["cnn_small", "resnet18"], ["octmnist", "breastmnist"],
+                                   seeds=[0, 1])
+                self.assertEqual(control.grid_left(cells), (0.0, 8))      # no history at all
+                self.assertIn("grid: shown after the first finished run",
+                              control.eta_text(control.new_status(), (0.0, 8)))
+                append_result({**ROW, "dataset": "octmnist", "train_seconds": 1949.54}, metrics)
+                append_result({**ROW, "seed": 1, "train_seconds": 54.6}, metrics)   # tiny run
+                seconds, untimed = control.grid_left(cells)
+                # cells left: cnn_small octmnist s1 + breastmnist s0, the same images as
+                # the two finished runs, so the same seconds (weighted by images)
+                self.assertAlmostEqual(seconds, 1949.54 + 54.6, places=3)
+                self.assertEqual(untimed, 4)                 # resnet18 has no finished run yet
+                eta = control.eta_text(control.new_status(), (seconds, untimed))
+                self.assertIn("this run: shown after two epochs", eta)
+                self.assertIn("grid about 0.6 h + 4 runs not timed yet", eta)
 
 
 class TestWorker(unittest.TestCase):

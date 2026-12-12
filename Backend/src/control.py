@@ -14,6 +14,7 @@ process's output. Default file: Backend/grid.json.
 - Sleep, hibernate, a crash or a flat battery count as Stop.
 Training refuses to start without a GPU unless "Allow CPU" is ticked.
 """
+import csv
 import os
 import queue
 import re
@@ -27,6 +28,7 @@ from tkinter import filedialog, messagebox, ttk
 import torch
 
 from src import train as engine
+from src.datasets import DATASETS
 from src.run_grid import cell_key, done_keys, load_config, run_grid
 from src.utils import REPO_DIR, get_device
 
@@ -52,7 +54,8 @@ def update_status(status, line, now):
         status["state"] = "paused: safe to close; press Start to continue"
     elif match := RUN_LINE.match(line):
         status.update(run=f"{match[3]} {match[4]} seed {match[5]}", epoch=0,
-                      max_epoch=0, best_epoch=0, no_gain=0, last_time=now)
+                      max_epoch=0, best_epoch=0, no_gain=0, last_time=None,
+                      sec_per_epoch=None)   # the first epoch includes loading
     elif match := RESUME_LINE.search(line):
         status.update(epoch=int(match[1]), best_epoch=int(match[2]))
     elif match := EPOCH_LINE.search(line):
@@ -68,17 +71,58 @@ def update_status(status, line, now):
                       no_gain=max(0, epoch - max(status["best_epoch"], first_drop)))
 
 
-def eta_text(status, runs_left):
-    """Time left: this run if it uses its whole budget, and a rough grid total."""
+def grid_left(cells):
+    """(seconds, untimed) still needed by the cells not done yet.
+
+    A model's speed is the train_seconds of its finished runs in metrics.csv
+    over the training images of those runs, so early stops, pauses and
+    start-up are already in it and a tiny dataset barely counts. A cell left
+    takes that speed times its own training images. `untimed` counts the
+    cells whose model (at that image size) has no finished run yet.
+    """
+    # ponytail: one speed per model for every dataset, and the current run
+    # counts in full; use a per-dataset speed if the figure turns out off.
+    seconds, images = {}, {}
+    if os.path.exists(engine.METRICS_CSV):
+        with open(engine.METRICS_CSV, newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                try:
+                    key = (row["model"], int(row["size"]))
+                    n = DATASETS[row["dataset"]]["sizes"]["train"] * float(row["fraction"])
+                    run_seconds = float(row["train_seconds"])
+                except (KeyError, TypeError, ValueError):
+                    continue            # a half-written row or an unknown dataset
+                seconds[key] = seconds.get(key, 0.0) + run_seconds
+                images[key] = images.get(key, 0.0) + n
+    done = done_keys(engine.METRICS_CSV) | done_keys(engine.ABLATIONS_CSV)
+    total, untimed = 0.0, 0
+    for cell in cells:
+        if cell_key(cell) in done:
+            continue
+        key = (cell["model"], int(cell.get("size", 28)))
+        if images.get(key) and cell["dataset"] in DATASETS:
+            n = DATASETS[cell["dataset"]]["sizes"]["train"] * float(cell.get("fraction", 1.0))
+            total += seconds[key] / images[key] * n
+        else:
+            untimed += 1
+    return total, untimed
+
+
+def eta_text(status, left):
+    """Time left: this run if it uses its whole budget, and the grid from
+    grid_left() (seconds, cells with no timed run of their model yet)."""
     sec, total = status["sec_per_epoch"], status["max_epoch"]
-    if not sec or not total:
-        return "Time left: shown after the first epoch"
-    run_left = sec * (total - status["epoch"])
-    # Rough on purpose: every run left is taken to be as slow as this one and
-    # to use its whole budget (early stopping makes most runs shorter).
-    grid_left = run_left + max(0, runs_left - 1) * sec * total
-    return (f"Time left: this run at most {run_left / 3600:.1f} h, grid about "
-            f"{grid_left / 3600:.0f} h at this speed ({sec:.0f} s per epoch)")
+    run = "this run: shown after two epochs"
+    if sec and total:
+        run = (f"this run at most {sec * (total - status['epoch']) / 3600:.1f} h "
+               f"({sec:.0f} s per epoch)")
+    seconds, untimed = left
+    if untimed and not seconds:
+        return f"Time left: {run}, grid: shown after the first finished run"
+    grid = f"grid about {seconds / 3600:.1f} h"
+    if untimed:
+        grid += f" + {untimed} runs not timed yet"
+    return f"Time left: {run}, {grid}"
 
 
 def count_done(cells):
@@ -158,10 +202,10 @@ class Window:
         try:
             self.cells, _ = load_config(self.config.get())
         except (OSError, ValueError, KeyError) as error:
-            self.cells, self.done = [], 0
+            self.cells, self.done, self.left = [], 0, (0.0, 0)
             self.status["state"] = f"cannot read grid file: {error}"
             return False
-        self.done = count_done(self.cells)
+        self.done, self.left = count_done(self.cells), grid_left(self.cells)
         return True
 
     def set_running(self, running):
@@ -219,7 +263,7 @@ class Window:
         self.proc = None
         self.set_running(False)
         (engine.MODELS_DIR / engine.PAUSE_FILE_NAME).unlink(missing_ok=True)
-        self.done = count_done(self.cells)
+        self.done, self.left = count_done(self.cells), grid_left(self.cells)
         if self.status["state"].startswith(("running", "pausing")):
             self.status["state"] = f"stopped (exit code {code}): press Start to continue"
 
@@ -239,7 +283,7 @@ class Window:
             self.log.see("end")
             self.log.config(state="disabled")
             if RUN_LINE.match(line):
-                self.done = count_done(self.cells)
+                self.done, self.left = count_done(self.cells), grid_left(self.cells)
         self.show()
         self.root.after(500, self.poll)
 
@@ -251,7 +295,7 @@ class Window:
             f"Epoch {s['epoch']} of {s['max_epoch']} (maximum)   "
             f"lr {s['lr'] or '-'}   val acc {s['val_acc'] or '-'}",
             f"Best epoch {s['best_epoch']}   epochs without gain {s['no_gain']}",
-            eta_text(s, total - self.done),
+            eta_text(s, self.left),
             f"Device: {s['device'] or 'shown after Start'}",
             f"State: {s['state']}"]))
         self.bar.config(maximum=max(1, total), value=self.done)
