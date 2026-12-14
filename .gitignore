@@ -8,3 +8,4 @@ Backend/models/
 __pycache__/
 .ipynb_checkpoints/
 Backend/.venv/
+video/node_modules/

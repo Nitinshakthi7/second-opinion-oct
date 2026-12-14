@@ -1,0 +1,16 @@
+{
+  "name": "second-opinion-film",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx Explainer ../frontend/media/explainer.mp4 --codec=h264 --crf=20 --muted",
+    "poster": "remotion still src/index.jsx Explainer ../frontend/media/explainer-poster.jpg --frame=300 --image-format=jpeg"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  }
+}

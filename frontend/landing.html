@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3eb">
+  <title>Second Opinion · Retinal OCT research</title>
+  <link rel="icon" href="media/mark.svg">
+  <link rel="preload" href="vendor/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=atlas2">
+  <link rel="stylesheet" href="vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="landing.css?v=atlas2">
+  <script src="vendor/gsap/gsap.min.js" defer></script>
+  <script src="vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="vendor/lenis/lenis.min.js" defer></script>
+  <script type="module" src="motion.js?v=atlas2"></script>
+  <script src="landing.js?v=atlas2" type="module"></script>
+</head>
+<body class="cine">
+  <header class="site-bar">
+    <a class="skip-link" href="#content">Skip to content</a>
+    <div class="wrap">
+      <a class="brand" href="#top"><img alt="" src="media/mark.svg" width="39" height="39">Second Opinion</a>
+      <nav class="anchors" aria-label="Sections">
+        <a href="#top">Overview</a><a href="#method">Method</a><a href="#film">Film</a><a href="#rigour">Research</a><a href="#team">Team</a>
+      </nav>
+      <a class="cta outline" href="./#single">Open the demo</a>
+      <button class="menu" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+    </div>
+    <div class="progress"></div>
+  </header>
+  <main id="content" class="landing">
+    <div id="top" class="journey">
+      <figure class="visual" aria-label="Illustrated journey from the iris to a model input">
+        <div class="instrument" tabindex="0" role="group" aria-label="Illustrated eye. Drag or use arrow keys to rotate. Press Home to reset.">
+          <div id="optics" aria-hidden="true"></div>
+          <svg class="reticle" viewBox="-260 -260 520 520" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle r="222" stroke-width=".65"/>
+            <circle r="225" stroke-dasharray=".8 10.981" stroke-width="5"/>
+            <circle r="228" stroke-dasharray="1 118.38" stroke-width="12"/>
+            <path stroke="#ae3d20" stroke-width="1.1" d="M121 -123l65 -66h66"/>
+            <circle cx="121" cy="-123" r="5" stroke="#ae3d20" stroke-width="2" fill="#fffdf8"/>
+            <text x="252" y="-198" text-anchor="end" fill="#ae3d20" stroke="none" font-family="Plex,monospace" font-size="12">01 &nbsp; IRIS</text>
+          </svg>
+          <div class="beam"></div>
+          <div class="sample"><img class="oct" width="28" height="28" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACNElEQVR4nC2S3XLURhCFT/e0hGQtizexgaIooICCizwBj5lXS3KRm9w4FLYXe1e7K3mkmenulLbSt+f0V6d/6EtwDQ2X8kxVSq4rgAB3grmYVOauFuHmijAEIXPQWQQLjIi61grc0MFygQR1d2kon0EpONUhswFSuVtYRE6Z6lpoFTLqOSZSqmpK6cLhEjV061XXbCSjLaPv+p9DFHlmcAi3l5uLulvdtiAJL7rX/Y/bvpDkJfG39dUqx9B9q8aH0+CrqabT3V2fasDls+d77a5fUrXZhMTru4s/+g/Xf8WctJZ51Kt3V5jvG2KeysXuzQfbht+G3TCq5BxWL9fb7+hE+BTrw+2n9T94W//6NJnctFdh0Lm6s85K/9SUP3cf2+1NqJVa+WVziVvAMgTzEKny789f4bFKSkG+VrkfzEpTZj0eJj/JdH/9fh2OKbs8+ni0hlMJg8Vhsl2tD/++aqt3xSAnjMfScKoLk6fEm4ciN/vLdotQSUyz0+QAKk9ahxNLzpY5ay4ylKxOjqmIq1ICXKc+Mi+LP5iB2B2aCO4pmGmJ8JpDkNHBgdzhHphUAYDIkVlYimMhmJkHIc3VWQxsVkhs6SFbzgeHn5/LmcjcXNycnNyJiAEKmdjNYYtHzJzAoMTsBMckck4AEMsCWGiNqhET2EoIZNmZlH6P/W6/P8ap5Kyq9mLxwGyQisnhKc8pH+Lh8eFx/3QzjXGeYlppASl4Ge3/Mq3Gw+HY74e/99vTf2Avkmpsl1f4AAAAAElFTkSuQmCC" alt="Example retinal OCT image from the OCTMNIST test split"></div>
+        </div>
+        <figcaption>
+          <div class="views" role="group" aria-label="Explore the model">
+            <button data-view="0" aria-pressed="true">Rotate</button><button data-view="1">Cutaway</button><button data-view="2">Scan</button>
+            <button class="reset" aria-label="Reset model view" title="Reset view">↺</button>
+          </div>
+          <span class="caption">Illustration · Drag to rotate</span>
+        </figcaption>
+      </figure>
+      <div class="chapters">
+        <section class="opening chapter" aria-labelledby="hero-title">
+          <p class="kicker">01 &nbsp; / &nbsp; Retinal OCT research</p>
+          <h1 id="hero-title">Second<br><em>Opinion</em></h1>
+          <h3>When should AI hold back?</h3>
+          <p class="intro">Explore a retinal scan, compare five cases and see when the model hands the decision back.</p>
+          <div class="actions">
+            <a class="cta" href="#inside">Explore the eye <span aria-hidden="true">↓</span></a>
+            <a class="watch" href="#film"><span aria-hidden="true">▶</span> Watch the film <small>1:26</small></a>
+          </div>
+          <p class="note disclaimer">Research and teaching prototype. Not a diagnostic tool.</p>
+        </section>
+        <section class="chapter" id="inside">
+          <p class="kicker">02 &nbsp; / &nbsp; Anatomy</p>
+          <h2>Inside the eye</h2>
+          <p>The retina lines the back of the eye. Rotate the cutaway to see where it sits, then follow the scan across the retinal surface.</p>
+          <p class="note">Schematic anatomy · The inner amber layer represents the retina.</p>
+        </section>
+        <section class="chapter" id="slice">
+          <p class="kicker">03 &nbsp; / &nbsp; Imaging</p>
+          <h2>A slice of the retina</h2>
+          <p>Optical coherence tomography (OCT) uses light to map layers of tissue. Each slice shows a side view, much like the cut edge of a book.</p>
+          <p class="note">Illustrative layers. The next image is a dataset example.</p>
+        </section>
+        <section class="chapter" id="pixels">
+          <p class="kicker">04 &nbsp; / &nbsp; Input</p>
+          <h2>Just 784 pixels</h2>
+          <p>The classifier receives a 28 × 28 grid of grey values. At that scale, fine details disappear.</p>
+          <p class="note">28×28 greyscale, enlarged for display. First CNV test scan in file order. OCTMNIST · Yang et al., MedMNIST v2 · CC BY 4.0</p>
+        </section>
+        <section class="chapter" id="method">
+          <p class="kicker">05 &nbsp; / &nbsp; Method</p>
+          <h2>One scan.<br>Four scores.</h2>
+          <p>The planned network represents the image as a set of features. Those features feed a four-class prediction and a search for similar training cases.</p>
+          <p class="note">Retinal OCT image classification with case-based explanation and selective abstention</p>
+        </section>
+      </div>
+    </div>
+    <section class="sec" id="decision">
+      <div class="wrap">
+        <p class="kicker">06 &nbsp; / &nbsp; Illustrated example</p>
+        <h2>Would you trust this prediction?</h2>
+        <div class="experiment">
+          <div>
+            <h3>Retrieve five cases</h3>
+            <p>Compare the predicted class with the labels of the five closest training examples.</p>
+            <div class="matches"></div>
+            <p class="note">Synthetic grids and illustrative scores. These are simulated examples.</p>
+          </div>
+          <div>
+            <h3>Predict a class</h3>
+            <ul class="scores"><li>CNV<i style="--score:62%"></i></li><li>DME<i style="--score:10%"></i></li><li>DRUSEN<i style="--score:6%"></i></li><li>NORMAL<i style="--score:22%"></i></li></ul>
+            <p class="note">CNV leads. Model confidence is uncalibrated.</p>
+          </div>
+        </div>
+        <div class="switch" role="group" aria-label="Compare agreement scenarios">
+          <button aria-pressed="true">2 of 5 agree</button><button aria-pressed="false">4 of 5 agree</button>
+        </div>
+        <a id="continue" class="cta" href="./?example=2#single">Inspect this example <span aria-hidden="true">↗</span></a>
+        <div class="outcome" aria-live="polite"><h3>DEFER TO CLINICIAN</h3><p>Only two cases agree. The rule requires a clear lead and at least three matches.</p></div>
+        <p class="note">Research and teaching prototype. Not a diagnostic tool.</p>
+      </div>
+    </section>
+    <section id="demo" class="sec" aria-labelledby="demo-h">
+      <div class="wrap">
+        <h2 id="demo-h" class="reveal">Try the demo</h2>
+        <ul class="cards stagger">
+          <li class="card"><div class="preview" aria-hidden="true"></div><h3><a href="./#single">Single case</a></h3><p>Vote on a prediction. Inspect the five cases and test how the decision changes.</p></li>
+          <li class="card"><div class="preview" aria-hidden="true"></div><h3><a href="./#triage">Triage</a></h3><p>Follow a case through two queues. Rewind to a promotion and compare waits.</p></li>
+          <li class="card"><div class="preview" aria-hidden="true"></div><h3><a href="./#bench">Benchmark</a></h3><p>Compare models, inspect classification errors and explore risk and coverage.</p></li>
+        </ul>
+        <p class="note reveal">Predictions and queues are simulated. Benchmark separates practice data from saved results.</p>
+        <p class="reveal"><a class="cta" href="./#single">Open the demo</a></p>
+      </div>
+    </section>
+
+    <!-- Film -->
+    <section id="film" class="sec" aria-labelledby="film-h">
+      <div class="wrap">
+        <h2 id="film-h" class="reveal">The project in 86 seconds</h2>
+        <p class="reveal">A silent walkthrough of the model, its limitations and the three demo screens.</p>
+        <div class="frame">
+          <video controls preload="none" playsinline width="1920" height="1080" poster="media/explainer-poster.jpg" aria-label="Second Opinion explainer film, 86 seconds, no sound"><source src="media/explainer.mp4" type="video/mp4">Your browser cannot play this video. The film is described as text below.</video>
+        </div>
+        <details class="film-text">
+          <summary>Read the film as text</summary>
+          <ol>
+            <li>Cold open: a dot glows, then the line “When should a model hold back?”</li>
+            <li>Title: Second Opinion. Retinal OCT image classification with case-based explanation and selective abstention.</li>
+            <li>Problem: always answers; heat maps often wrong; every case equally urgent.</li>
+            <li>Into the eye: light enters through the pupil; OCT images the retina in cross-section. Diagram, not a scan.</li>
+            <li>Input: one scan, four classes (CNV, DME, DRUSEN, NORMAL). Each OCT image becomes a grid of 28 × 28 greyscale pixels.</li>
+            <li>Retrieve: do the neighbours agree? Five tiles with true labels. Made-up grids, not retinal scans. Similarity, not proof of the model’s reasoning.</li>
+            <li>Predict: four schematic bars, no numbers. Model confidence (not calibrated).</li>
+            <li>Abstain: DEFER TO CLINICIAN. Only 2 of 5 similar training cases are also CNV; at least 3 are needed. AUTO-REPORT only when the top class leads clearly and at least 3 of 5 neighbours agree.</li>
+            <li>One backbone: two outputs, class scores and similar cases, from the same image features. Agreement is not independent confirmation.</li>
+            <li>Triage: who gets read first? FIFO beside priority order. Case 17 promoted after 40 steps. Synthetic triage simulation.</li>
+            <li>Results: no results yet. Official split, three seeds, mean score per model. Macro F1 X.XX ± X.XX.</li>
+            <li>Takeaway: see the scan, check the evidence, know when to defer.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <section class="sec" id="problem">
+      <div class="wrap">
+        <p class="kicker">Motivation</p>
+        <h2 class="reveal">Why ask for a second opinion?</h2>
+        <ul class="clean stagger">
+          <li><strong>A forced choice</strong> Even a blank square can receive a top class. Open the <a href="./#single">single case demo</a> and try the blank example.</li>
+          <li><strong>Misleading heat maps</strong> Saliency maps can fail localisation checks.¹ Retrieved examples offer another way to inspect a prediction.</li>
+          <li><strong>A single queue</strong> Arrival order ignores urgency.² Compare the two simulated queues in <a href="./#triage">Triage</a>.</li>
+        </ul>
+        <p class="note">¹ Saporta et al. and Arun et al. on chest X-rays and general imaging. ² Baltruschat et al. (2021) on chest X-ray worklists. These studies concern other imaging tasks.</p>
+      </div>
+    </section>
+    <section id="rigour" class="sec" aria-labelledby="rigour-h">
+      <div class="wrap">
+        <h2 id="rigour-h" class="reveal">Research design</h2>
+        <p class="reveal">The study plan below describes how the models will be trained and compared. The interactive examples use simulated predictions.</p>
+        <ol class="cards stagger">
+          <li class="card"><p class="mono" aria-hidden="true">01</p><h3>Trained from scratch</h3><p>No pretrained weights.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">02</p><h3>No leakage</h3><p>Official splits; train-only statistics.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">03</p><h3>Residual block</h3><p>Two convs plus a skip.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">04</p><h3>Low-res stem</h3><p>Stride-1 first layer for 28×28.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">05</p><h3>Grad-CAM check</h3><p>Hide the hot region; confidence should drop.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">06</p><h3>Selective classification</h3><p>Accuracy versus coverage.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">07</p><h3>Vantage-point tree</h3><p>Check exact kNN against brute force.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">08</p><h3>Fair comparison</h3><p>3 seeds · Friedman + Nemenyi ranks.</p></li>
+        </ol>
+        <p class="mono note reveal">Official splits only · normalisation from train · test scored once per run</p>
+        <h3 class="reveal">Beyond accuracy</h3>
+        <p class="reveal">OCTMNIST: train skewed toward normal and CNV, test balanced, so accuracy alone misleads. We report Macro F1 and balanced accuracy.</p>
+        <p class="reveal">Do not average accuracy across datasets: the datasets have different numbers of classes and different difficulty, so an average is meaningless.</p>
+        <p class="reveal">The threshold is picked on validation, and we report selective accuracy at 80, 85 and 90% coverage.</p>
+      </div>
+    </section>
+
+    <section id="failures" class="sec" aria-labelledby="failures-h">
+      <div class="wrap">
+        <h2 id="failures-h" class="reveal">Where it breaks down</h2>
+        <ul class="clean stagger">
+          <li><strong>Neighbour disagreement</strong> The predicted class can differ from most of the retrieved cases’ true labels.</li>
+          <li><strong>Out-of-distribution input</strong> A blank square or seeded noise can still get a class prediction.</li>
+          <li><strong>A narrow score gap</strong> The top two class scores can be too close for the system to report its prediction.</li>
+          <li><strong>Dataset difficulty</strong> A dataset where all models struggle will be identified once benchmark results are available.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="limits" class="sec" aria-labelledby="limits-h">
+      <div class="wrap">
+        <h2 id="limits-h" class="reveal">Limitations</h2>
+        <div class="split">
+          <div class="card reveal">
+            <ul>
+              <li>28×28 destroys clinically relevant detail.</li>
+              <li>These are educational prototypes, not validated for clinical use.</li>
+              <li>Retrieved neighbours show similarity, not causation.</li>
+              <li>The neighbour “second opinion” shares the model’s own backbone, so it is not statistically independent.</li>
+              <li>Softmax confidence is not calibrated.</li>
+              <li>The triage simulation is synthetic.</li>
+              <li>The study uses three seeds on the official splits. Results will describe those splits only.</li>
+            </ul>
+          </div>
+          <div class="card claims reveal">
+            <h3>Claims we never make</h3>
+            <p>We make claims about the prototype and its test splits only. Clinical judgement, suitability for care, patient safety and causal interpretations are outside the scope of the demo.</p>
+            <ul>
+              <li>That the system makes a diagnosis, finds disease, or works as a screening tool.</li>
+              <li>That it outperforms a clinician.</li>
+              <li>That it is fit for use in a clinic.</li>
+              <li>That the retrieved cases show the model’s reasoning.</li>
+              <li>That abstention makes it safe.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="sec" aria-labelledby="results-h">
+      <div class="wrap">
+        <h2 id="results-h" class="reveal">Results</h2>
+        <div class="card reveal">
+          <p id="run-state" class="mono">Awaiting saved runs</p>
+          <p>The benchmark compares models within each dataset. Use the practice controls to explore the charts before results arrive.</p>
+          <p><a href="./#bench">Open Benchmark ↗</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="team" class="sec" aria-labelledby="team-h">
+      <div class="wrap">
+        <h2 id="team-h" class="reveal">Team</h2>
+        <p class="reveal">Nitin M, Rohan S and Manoj C</p>
+        <p class="note reveal"><a href="#ai-disclosure">Read the AI-usage disclosure</a></p>
+        <section id="ai-disclosure" tabindex="-1" aria-labelledby="disclosure-heading" class="reveal">
+          <h3 id="disclosure-heading">AI-usage disclosure</h3>
+          <article class="card"><h4>Interactive demos · 2026-12-13</h4><dl><dt>Tool</dt><dd>OpenAI Codex</dd><dt>Contribution</dt><dd>Designed the eye cutaway, motion and three interactive screens. Added simulation controls, benchmark analysis and a labelled practice dataset.</dd><dt>Verification</dt><dd>Team review pending.</dd></dl></article>
+          <article class="card"><h4>Website redesign · 2026-12-12</h4><dl><dt>Tool</dt><dd>OpenAI Codex</dd><dt>Contribution</dt><dd>Redesigned the frontend, created procedural eye and retina illustrations, and added interactive explanations and demo controls. The model and simulation remain unchanged.</dd><dt>Verification</dt><dd>Automated website self-check and local browser review by Codex. Team review pending.</dd></dl></article>
+          <article class="card"><h4>Nitin M · 2026-12-07</h4><dl><dt>Tool</dt><dd>Claude Code (Claude models, Sonnet 5.5 as main model)</dd><dt>Contribution</dt><dd>[written by the AI] drafted utils.py, check_setup.py, README, requirements, .gitignore and the log skeleton</dd><dt>Verification recorded by the team</dt><dd>NOT CHECKED YET (the AI itself ran the utils self-check and check_setup.py; the student has not yet said what they ran or read)</dd></dl></article>
+          <article class="card"><h4>Nitin M · 2026-12-08</h4><dl><dt>Tool</dt><dd>Claude Code (Claude models, Sonnet 5.5 as main model; planner and context sub-agents were also used, their exact models are not confirmed here)</dd><dt>Contribution</dt><dd>[written by the AI] built the website skeleton on branch <code>b-website-nitin</code>: <code>Backend/app/predict.py</code>, <code>triage_stub.py</code>, <code>main.py</code>, <code>test_website.py</code>, <code>frontend/index.html</code>, <code>style.css</code>, <code>app.js</code>, plus requirements.txt and README edits. The model, neighbours, Grad-CAM and triage are stubs (fake numbers, marked STUB)</dd><dt>Verification recorded by the team</dt><dd>NOT CHECKED YET (the AI itself ran <code>python -m app.test_website</code>, <code>python -m src.utils</code>, the server with its API routes, and the three screens in the built-in browser; NOT RUN by the AI: loading the real OCTMNIST npz file, a Wi-Fi-off run, a fresh-clone README check; the student has not yet said what they ran or read)</dd></dl></article>
+          <article class="card"><h4>Nitin M · 2026-12-12</h4><dl><dt>Tool</dt><dd>Claude Code (Claude models, Sonnet 5.5 as main model; planner and context sub-agents were also used, their exact models are not confirmed here)</dd><dt>Contribution</dt><dd>[written by the AI] rewrote this landing page (<code>frontend/landing.html</code>, <code>landing.css</code>, <code>landing.js</code>) as a scroll film, vendored GSAP 3.15.1 and Lenis 1.3.30 under <code>frontend/vendor/</code>, and built the explainer film from a Remotion project in <code>video/</code> into <code>frontend/media/</code>. The eye, retina and OCT cross-section are drawn by code and labelled as diagrams</dd><dt>Verification recorded by the team</dt><dd>NOT CHECKED YET (the AI itself ran the self-check and looked at the page in the built-in browser; the student has not yet said what they ran or read)</dd></dl></article>
+          <p><a href="#team-h">Back to team</a></p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="wrap">
+      <p>Research and teaching prototype. Not a diagnostic tool.</p>
+      <p class="note">Built with FastAPI and plain HTML, CSS and JavaScript. Runs offline on a CPU.</p>
+      <p class="note">OCTMNIST preview unmodified apart from display enlargement · Yang et al., MedMNIST v2 (2023) · CC BY 4.0; DermaMNIST: CC BY-NC 4.0.</p>
+      <p class="note">Bundled scripts: GSAP 3.15.1 (standard no-charge licence) and Lenis 1.3.30 (MIT), Three.js (MIT), Manrope and IBM Plex Mono (OFL). Licences are included in frontend/vendor/.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

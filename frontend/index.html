@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Second Opinion</title>
+  <link rel="stylesheet" href="style.css?v=atlas2">
+  <link rel="icon" href="media/mark.svg">
+  <link rel="stylesheet" href="workspace.css?v=atlas2">
+</head>
+<body class="lab">
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <header>
+    <div class="page-head">
+      <a href="landing.html" class="home"><img width="38" height="38" src="media/mark.svg" alt="">Second Opinion</a>
+      <nav class="tabs" role="tablist" aria-label="Screens">
+        <button type="button" id="nav-single" role="tab" aria-controls="tab-single" aria-selected="true">Single case</button>
+        <button type="button" id="nav-triage" role="tab" aria-controls="tab-triage" aria-selected="false">Triage</button>
+        <button type="button" id="nav-bench" role="tab" aria-controls="tab-bench" aria-selected="false">Benchmark</button>
+      </nav>
+      <a class="about" href="landing.html">About the project ↗</a>
+    </div>
+  </header>
+  <main id="workspace">
+    <div class="heading">
+      <div><p class="overline">Retinal OCT &nbsp; / &nbsp; Research demo</p><h1>Single case</h1></div>
+      <p class="badge-stub" hidden>STUB DATA: not a model output.</p>
+    </div>
+    <section role="tabpanel" tabindex="0" id="tab-single" aria-labelledby="nav-single">
+      <div class="case-picker card">
+        <div class="row">
+          <h2>Select an OCT image</h2>
+          <label class="toggle"><input type="checkbox" id="blind" checked> Hide labels until reveal</label>
+        </div>
+        <p class="note" id="source">Loading the image gallery…</p>
+        <div id="thumbs" class="strip"></div>
+        <label class="upload"><span><strong>↑ &nbsp; Upload an image</strong> or drop it here</span>
+          <input type="file" id="upload" accept="image/*">
+          <span class="note">Up to 5 MB · Converted to 28×28 greyscale</span>
+        </label>
+        <div class="examples"><span class="mono">Guided examples</span>
+          <button class="pill" id="disagree">Disagreement</button>
+          <button class="pill" id="agree">Agreement</button>
+          <span class="note">Illustrative scores and grids</span>
+        </div>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="result" hidden></div>
+    </section>
+    <section role="tabpanel" tabindex="0" id="tab-triage" aria-labelledby="nav-triage" hidden>
+      <p id="triage-info" class="muted">Loading simulation…</p>
+      <div id="player" hidden>
+        <div class="controls">
+          <button id="triage-go">Start</button>
+          <button id="prev">← Step</button><button id="next">Step →</button>
+          <label>Speed <select id="speed"><option value="600">0.5×</option><option value="300" selected>1×</option><option value="150">2×</option><option value="75">4×</option></select></label>
+          <button id="triage-reset">Reset</button>
+          <button id="jump">Next promotion ↓</button>
+          <button id="finish">View summary</button>
+        </div>
+        <div class="timeline"><span id="triage-tick"></span><input type="range" id="timeline" aria-label="Simulation tick" value="0" min="0" max="120"></div>
+        <div class="track card">
+          <label>Follow case <select id="follow"></select></label>
+          <div id="trace"></div>
+          <button class="pill" id="promotion-jump">Go to promotion</button>
+        </div>
+        <p id="promotion" role="status"></p>
+        <div class="lanes">
+          <section class="card"><h2>First in, first out</h2><div id="fifo-stats" class="stats"></div><p id="fifo-now" class="served"></p><ol class="queue" id="fifo-list"></ol></section>
+          <section class="card"><h2>Priority queue</h2><div id="prio-stats" class="stats"></div><p id="prio-now" class="served"></p><ol class="queue" id="prio-list"></ol></section>
+        </div>
+        <div id="summary" class="card" hidden></div>
+      </div>
+    </section>
+    <section role="tabpanel" tabindex="0" id="tab-bench" aria-labelledby="nav-bench" hidden>
+      <div class="row">
+        <div class="choices" id="mode"><button aria-pressed="true">Saved runs</button><button aria-pressed="false">Practice data</button></div>
+        <button class="pill" id="refresh">Reload runs ↻</button>
+      </div>
+      <p id="bench-status" role="status"></p>
+      <div id="bench-controls" hidden>
+        <div class="controls">
+          <label>Rank by <select id="metric">
+            <option value="macro_f1">Macro F1</option><option value="balanced_acc">Balanced accuracy</option>
+            <option value="acc">Accuracy</option><option value="auc">AUC</option>
+          </select></label>
+          <label>Dataset <select id="dataset"></select></label>
+          <button id="csv">Export CSV ↓</button><button id="json">Export JSON ↓</button>
+        </div>
+        <p class="note">Mean ± sample standard deviation across available seeds. Rank 1 is best within a column. Pin two models to compare them.</p>
+        <div id="bench-body"></div>
+        <div class="card" id="comparison"></div>
+        <div id="confusion" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="page-foot">Research and teaching prototype. Not a diagnostic tool.</footer>
+  <dialog id="viewer" aria-label="Scan comparison"></dialog>
+  <script type="module" src="motion.js?v=atlas2"></script>
+  <script type="module" src="app.js?v=atlas2"></script>
+</body>
+</html>

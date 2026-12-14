@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single case · Second Opinion</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHJ4PSI1IiBmaWxsPSIjMEIyNTQ1Ii8+PHBhdGggZD0iTTUgOC41aDIyTTUgMTZoN2w0LTQgNCA4IDQtNGgzTTUgMjMuNWgyMiIgc3Ryb2tlPSIjN0ZEMUQ4IiBzdHJva2Utd2lkdGg9IjEuNzUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg0K">
+<style>
+/* Second Opinion visual design reference */
+:root{
+  color-scheme:light;
+  --navy:#0B2545;--navy2:#13315C;--paper:#F7FAFC;--white:#FFFFFF;--muted:#51606F;
+  --border:#C3CBD9;--rule:#748497;--quiet:#EDF3F7;--teal:#0E7C86;--teal-hover:#0B6570;
+  --teal-dark:#7FD1D8;--teal-soft:#E3F3F4;--dark-muted:#D3E0EE;--amber:#F2A541;--focus:#B45309;
+  --auto-bg:#E2F4E8;--auto:#196633;--defer-bg:#FDE7E3;--defer:#A6271D;--error:#8F1D16;
+  --stub-bg:#FFF3BF;--stub:#5C4500;
+  --rank-a:#31688E;--rank-b:#20777C;--rank-c:#35B779;--rank-d:#90D743;--rank-e:#FDE725;
+  --radius:4px;--dialog-radius:8px;--duration:180ms;--ease:ease-out;
+  --sans:system-ui,"Segoe UI",sans-serif;--mono:"Cascadia Mono",Consolas,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-block:16px}
+body{margin:0;min-height:100vh;background:var(--paper);color:var(--navy);font:400 15px/1.5 var(--sans)}
+button,input,select{font:inherit}button,select{color:inherit}button{cursor:pointer}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.025em}
+h1{font-size:36px;font-weight:730}h2{font-size:23px;font-weight:720}h3{font-size:17px;font-weight:700}
+a{color:var(--teal-hover);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+[hidden]{display:none!important}
+:where(a,button,input,select,[tabindex]):focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.dark :where(a,button,[tabindex]):focus-visible{outline-color:var(--teal-dark)}
+:where(button,select):disabled,.button[aria-disabled=true]{cursor:default;background:var(--quiet);color:var(--muted);border-color:var(--border);box-shadow:none}
+img{display:block;max-inline-size:100%}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.icon-store{position:absolute;inline-size:0;block-size:0;overflow:hidden}
+.wrap{width:min(calc(100% - 48px),1440px);margin-inline:auto}
+.page{display:flex;flex-direction:column;min-height:100vh}.page>main{flex:1}
+.dark{color:var(--white);background:var(--navy)}.dark a{color:var(--white)}
+.dark .muted{color:var(--dark-muted)}
+.brand{display:inline-flex;align-items:center;gap:10px;width:max-content;font-size:17px;font-weight:730;letter-spacing:-.025em;text-decoration:none}
+.brand svg{flex:none}
+.brand:hover{text-decoration:underline}
+.masthead .wrap{min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mast-right{display:flex;gap:14px;align-items:center}.mast-link{font-size:14px;font-weight:650}
+.mast-context{padding-inline-start:14px;border-inline-start:1px solid var(--teal-dark);font-size:13px;color:var(--dark-muted)}
+.skip{position:absolute;top:5px;left:5px;z-index:5;background:var(--white);color:var(--navy)!important;padding:9px 12px;border-radius:4px;transform:translateY(-150%)}
+.skip:focus{transform:none;outline-color:var(--focus)!important}
+.tabrail{background:var(--white);border-bottom:1px solid var(--border)}
+.tablist{display:flex;gap:18px;min-height:48px;align-items:stretch}
+.tab{display:flex;align-items:center;gap:8px;position:relative;color:var(--muted);padding:8px 16px;font-weight:660;text-decoration:none;border-bottom:3px solid transparent;outline-offset:-4px}
+.tab[aria-selected=true]{color:var(--navy);background:var(--teal-soft);border-bottom-color:var(--teal)}
+.tab:hover,.tab:active{color:var(--navy);background:var(--quiet)}
+.tab[aria-selected=true]:hover{background:var(--teal-soft)}
+.tab .icon{width:16px;height:16px}
+.screen{padding-block:24px 32px}.screen-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:18px}
+.screen-head p{margin-top:5px}.screen-head aside{align-self:center}
+.muted{color:var(--muted)}.small{font-size:13px;line-height:1.4}.numbers{font-variant-numeric:tabular-nums}.mono{font:600 13px/1.45 var(--mono);font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;min-height:25px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:750;letter-spacing:.025em;white-space:nowrap}
+.stub{background:var(--stub-bg);color:var(--stub);border:1px solid var(--stub)}
+.soft{background:var(--quiet);color:var(--muted);border:1px solid var(--rule)}
+.card{background:var(--white);border:1px solid var(--rule);border-radius:var(--radius);padding:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.card h2,.card-head h2{font-size:19px}
+.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--white);color:var(--navy);padding:7px 13px;text-decoration:none;font-size:14px;font-weight:670;white-space:nowrap;transition:background-color var(--duration) var(--ease),border-color var(--duration) var(--ease),color var(--duration) var(--ease)}
+.button .icon{width:17px;height:17px}
+.button:hover,.secondary:hover{background:var(--teal-soft);border-color:var(--teal)}
+.button:active,.secondary:active{background:var(--quiet);border-color:var(--navy)}
+.primary,.dark .primary{background:var(--teal);color:var(--white);border-color:var(--teal)}
+.primary:hover,.primary:active,.dark .primary:hover,.dark .primary:active{background:var(--teal-hover);border-color:var(--teal-hover)}
+.dark .hero-primary{background:var(--teal-dark);color:var(--navy);border-color:var(--teal-dark)}
+.dark .hero-primary:hover,.dark .hero-primary:active{background:var(--white);border-color:var(--white)}
+.dark .hero-secondary{background:var(--navy);border-color:var(--teal-dark)}
+.dark .hero-secondary:hover,.dark .hero-secondary:active{background:var(--navy2)}
+.buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.screen-stack{display:grid;gap:12px}
+.examples{padding-block:12px}
+.example-row{display:flex;gap:7px;overflow-x:auto;padding:4px;margin:-4px;scroll-padding-inline:8px}
+.example{border:1px solid var(--rule);border-radius:4px;background:var(--paper);padding:4px 7px;min-height:44px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:660;flex:none;white-space:nowrap}
+.example img{width:29px;height:29px;flex:none}.example:hover,.neighbour:hover{background:var(--teal-soft);border-color:var(--teal)}
+.example[aria-pressed=true],.example:active,.neighbour:active{background:var(--teal-soft);border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.example:disabled:hover{background:var(--quiet);border-color:var(--border)}
+.oct{image-rendering:pixelated;aspect-ratio:1;object-fit:contain;background:var(--navy)}
+.source-note{margin-top:7px}
+.verdict{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid currentColor;border-left-width:4px;border-radius:4px}
+.verdict .icon{margin-top:1px}.verdict strong{display:block;font-size:16px;letter-spacing:.025em}.verdict p{margin-top:2px;color:var(--navy)}
+.verdict.auto{background:var(--auto-bg);color:var(--auto)}.verdict.defer{background:var(--defer-bg);color:var(--defer)}
+.verdict .verdict-disclaimer{font-size:12px;margin-top:4px}
+.result-grid{display:grid;grid-template-columns:1fr 1.7fr;gap:12px}
+.selected-image{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;padding-top:8px}
+.selected-image img{width:112px;border:1px solid var(--rule)}
+.selected-image strong{display:block;font-size:17px}.selected-image figcaption p{margin-top:4px}
+.prediction-body{display:grid;grid-template-columns:1fr 1.65fr;align-items:center;gap:18px;margin-top:8px}
+.prediction-value{font-size:36px;line-height:1;font-weight:750;letter-spacing:-.04em;overflow-wrap:anywhere}
+.prediction-confidence{margin-top:6px;font-weight:670}
+.probabilities{display:grid;gap:6px}.prob-row{display:grid;grid-template-columns:58px 1fr 56px;align-items:center;gap:7px;font-size:13px}
+.prob-row span:last-child{text-align:right}
+.track{height:10px;border-radius:2px;background:var(--quiet);outline:1px solid var(--rule);overflow:hidden}
+.fill{height:100%;display:block;background:var(--teal);min-inline-size:0}
+.evidence{display:grid;grid-template-columns:2fr 1fr;gap:12px;align-items:stretch}
+.neighbours{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-block:8px 10px}
+.neighbour{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:6px;min-width:0;min-height:44px}
+.neighbour img{width:100%;max-width:104px}.neighbour strong{font-size:13px}
+.different{display:block;font-size:12px;font-weight:720;line-height:1.25;color:var(--defer)}
+.disagreement{margin-top:7px;padding:6px 8px;border-left:3px solid var(--defer);background:var(--defer-bg);color:var(--navy);font-weight:650}
+.grad-null,.empty{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:var(--quiet);color:var(--navy);border:1px dashed var(--rule);border-radius:4px;padding:12px}
+.grad-null{min-height:51px;flex-direction:row;align-items:center;gap:8px;margin-block:8px}.grad-null .icon{color:var(--muted)}
+.occlusion{margin-top:11px;padding-top:8px;border-top:1px solid var(--border);display:flex;gap:7px;flex-wrap:wrap;justify-content:space-between}
+.occlusion dd{color:var(--muted);font-size:13px}
+.notice{padding:21px 22px;display:grid;align-content:start;justify-items:start;gap:9px}.notice code{white-space:normal;overflow-wrap:anywhere}
+.notice.error{background:var(--defer-bg);color:var(--error);border-color:var(--error)}
+.notice.error p,.notice.error code{color:var(--navy)}
+.notice.loading{background:var(--quiet)}
+.dialog{width:min(580px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--white);color:var(--navy);border:1px solid var(--rule);border-radius:8px;padding:22px;box-shadow:0 8px 24px #0B254526}
+.dialog::backdrop{background:#0B2545A6}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px}
+.dialog-body{display:grid;grid-template-columns:168px 1fr;gap:20px;align-items:start}
+.dialog-body dl{display:grid;gap:9px}
+.dialog-body dt{font-size:13px;color:var(--muted)}.dialog-body dd{font-weight:700}
+.dialog-body img{width:168px}.dialog-foot{border-top:1px solid var(--border);margin-top:14px;padding-top:12px}
+.queue-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.queue-status{display:flex;align-items:center;gap:10px}
+.lanes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lane{padding:0;min-width:0}
+.lane-head{padding:14px 16px 11px;background:var(--quiet);border-bottom:1px solid var(--rule);border-radius:3px 3px 0 0}
+.lane-head h2{font-size:22px}.lane-head p{margin-top:3px}
+.lane-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0;padding:12px 16px;border-bottom:1px solid var(--border)}
+.lane-stats dt{font-size:14px;color:var(--muted)}.lane-stats dd{margin-top:3px;font-size:20px;font-weight:750}
+.lane-now{margin:10px 16px;padding:8px 10px;background:var(--teal-soft);color:var(--navy);border-left:3px solid var(--teal);font-weight:680}
+.queue-body{padding:0 16px 14px}
+.queue-items{list-style:none;padding:0;display:grid;gap:5px;max-height:233px;overflow:auto;padding-inline-end:4px;scrollbar-gutter:stable}
+.queue-item{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;min-height:40px;padding:5px 7px;border:1px solid var(--rule);border-radius:4px;background:var(--white);font-size:14px}
+.queue-item strong{font-size:15px}.queue-item.promoted{background:var(--stub-bg);color:var(--stub);border:2px solid var(--stub);font-weight:750}
+.queue-item .flags{font-size:12px;text-align:right}.queue-item .id{font-family:var(--mono)}
+.event{background:var(--teal-soft);border-color:var(--teal);color:var(--navy);display:flex;gap:9px;align-items:center;padding:10px 13px}
+.event.promoted{background:var(--stub-bg);color:var(--stub);border-color:var(--stub);font-weight:720}
+.event .icon{flex:none}
+.step-in{animation:queue-in var(--duration) var(--ease) both}@keyframes queue-in{from{transform:translateY(4px)}to{transform:translateY(0)}}
+.bench-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:11px}
+.metric-control,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select{min-height:40px;border:1px solid var(--rule);border-radius:4px;background:var(--white);padding:5px 9px;font-weight:680}
+.legend{font-size:13px}.ramp{display:flex;height:14px;gap:2px}.ramp i{width:18px;border:1px solid var(--navy)}
+.rank-a{--heat:var(--rank-a);--on-heat:var(--white)}
+.rank-b{--heat:var(--rank-b);--on-heat:var(--white)}
+.rank-c{--heat:var(--rank-c);--on-heat:var(--navy)}
+.rank-d{--heat:var(--rank-d);--on-heat:var(--navy)}
+.rank-e{--heat:var(--rank-e);--on-heat:var(--navy)}
+.ramp i,.matrix-cell{background:var(--heat);color:var(--on-heat)}
+.table-scroll{overflow-x:auto;padding:4px;margin:-4px;scroll-padding-inline:8px}
+.data-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;text-align:left}
+.data-table caption{text-align:left;padding:0 3px 8px}.data-table th{font-size:13px;font-weight:720;overflow-wrap:anywhere}
+.data-table th[scope=row]{padding-inline:5px}.data-table th[scope=col]{padding-inline:5px}
+.data-table td{padding:0}.data-table .model-col{width:138px}
+.cell{position:relative;width:100%;min-height:52px;padding:5px 5px;display:grid;justify-items:start;align-content:center;line-height:1.28;gap:2px;background:var(--heat);color:var(--on-heat);border:1px solid var(--navy);border-radius:4px}
+.cell strong{font-size:15px;font-variant-numeric:tabular-nums}.cell span{font-size:12px;font-weight:700}
+.cell:hover span,.cell:active span{text-decoration:underline}
+.cell[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--on-heat)}
+.cell:focus-visible{outline-offset:0;outline:2px solid var(--on-heat);box-shadow:inset 0 0 0 4px var(--heat),inset 0 0 0 6px var(--on-heat)}
+.bench-grid figcaption,.matrix figcaption{padding-top:9px;margin-top:6px;border-top:1px solid var(--border);color:var(--muted)}
+.matrix-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.matrix-table{width:min(100%,600px)}
+.matrix-cell{border:1px solid var(--navy);border-radius:4px;text-align:center;height:42px;font-weight:720}
+.cd-slot{padding-block:13px}
+.foot{border-top:1px solid var(--border);background:var(--white)}
+.foot .wrap{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;padding-block:13px;font-size:13px}
+.foot.dark{background:var(--navy);border:0}
+.landing .wrap{max-width:1280px}
+.landing-nav{display:flex;gap:16px;align-items:center}
+.landing-nav a{font-size:14px;font-weight:660}
+.hero{border-bottom:3px solid var(--teal)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:44px;padding-block:52px 54px;align-items:center}
+.hero h1{font-size:clamp(36px,5.1vw,66px);max-width:16ch;letter-spacing:-.055em;line-height:1.025}
+.hero h1 span{display:block;color:var(--teal-dark);font-size:clamp(23px,2.8vw,37px);line-height:1.14;letter-spacing:-.025em;margin-top:10px;font-weight:620;max-width:24ch}
+.hero .lead{color:var(--dark-muted);font-size:18px;line-height:1.5;max-width:58ch;margin-top:22px}
+.hero .buttons{margin-top:24px;gap:10px}.hero .button{min-height:44px}
+.hero-figure{border:1px solid var(--teal-dark);border-radius:4px;background:var(--navy2);padding:16px}
+.hero-figure .figure-label{font-size:16px;font-weight:730;border-bottom:1px solid var(--teal-dark);padding-bottom:10px}
+.hero-figure .hero-oct{display:flex;align-items:center;gap:15px;margin-block:12px}
+.hero-figure .hero-oct img{width:112px;border:1px solid var(--teal-dark)}
+.hero-figure figcaption{border-top:1px solid var(--teal-dark);padding-top:9px}
+.band{border-bottom:1px solid var(--border)}
+.band>.wrap{padding-block:28px;display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,3.3fr);gap:22px}
+.band h2{font-size:26px}.band h3{margin-bottom:4px}.band .band-content{min-width:0}
+.problem-grid,.summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.problem-grid article,.summary-grid div{border-top:2px solid var(--teal);background:var(--white);padding:11px 12px}
+.method-flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.method-flow li{position:relative;padding:12px;background:var(--white);border:1px solid var(--rule);border-radius:4px}
+.method-flow li>.icon{position:absolute;left:calc(100% + 3px);top:calc(50% - 9px);color:var(--teal);width:16px;height:16px}
+.method-figure figcaption{margin-top:7px}
+.clean-list{padding-inline-start:19px;display:grid;gap:5px}
+.claims{border-left:4px solid var(--teal)}
+.measure{display:block;font-size:23px;font-weight:750;font-variant-numeric:tabular-nums}
+.screen-reader{width:1px;height:1px;position:absolute;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:480px){.hero .buttons{flex-wrap:nowrap}}
+@media(max-width:719px){
+  .wrap{width:calc(100% - 32px)}.landing-nav a:not(.button){display:none}
+  .mast-context{display:none}.hero .wrap{grid-template-columns:1fr;gap:22px;padding-block:30px}
+  .hero h1{font-size:42px}.hero .lead{font-size:16px;margin-top:15px}.hero .buttons{margin-top:17px}
+  .hero-figure .hero-oct img{width:84px}
+  .band>.wrap{grid-template-columns:1fr;gap:10px;padding-block:22px}
+  .problem-grid,.summary-grid{grid-template-columns:1fr;gap:6px}
+  .method-flow{grid-template-columns:1fr;gap:18px}
+  .method-flow li>.icon{top:calc(100% + 1px);left:calc(50% - 8px);transform:rotate(90deg)}
+}
+@media(max-width:479px){.hero h1{font-size:36px}.hero .hero-secondary{padding-inline:9px}.hero .button{font-size:13px}}
+@media(max-width:1023px){
+  .screen-head{gap:10px}.tablist{gap:8px}.tab{padding-inline:13px}.app .wrap{width:calc(100% - 32px)}
+  .card{padding:12px}.lane{padding:0}.result-grid{grid-template-columns:1fr 1.5fr}
+  .selected-image{grid-template-columns:84px 1fr;gap:9px}.selected-image img{width:84px}
+  .prediction-body{gap:12px}.prediction-value{font-size:29px}
+  .evidence{grid-template-columns:2fr 1fr}.neighbours{gap:5px}.neighbour{padding:5px}
+  .data-table .model-col{width:98px}.cell strong,.data-table th{font-size:12px}.cell span{font-size:11px}
+}
+@media(min-width:1280px){
+  .wrap{width:min(calc(100% - 80px),1440px)}.screen-head h1{font-size:40px}
+  .triage .screen-head p,.benchmark .screen-head p{font-size:17px}
+  .lane-stats dd{font-size:24px}.queue-item strong{font-size:17px}.lane-head h2{font-size:25px}
+  .cell strong{font-size:17px}.data-table th{font-size:15px}.cell span{font-size:13px}
+}
+@media(min-width:1536px){
+  .screen{padding-top:30px}.screen-stack,.result-grid,.evidence,.lanes{gap:16px}
+  .screen-head h1{font-size:44px}.triage .screen-head h1,.benchmark .screen-head h1{font-size:46px}
+  .cell{min-height:57px}.lane-stats dd{font-size:26px}.card h2{font-size:21px}.lane-head h2{font-size:27px}
+  .hero .wrap{padding-block:65px}.band>.wrap{padding-block:33px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;scroll-behavior:auto!important}
+}
+@media(forced-colors:active){
+  .cell:focus-visible{outline:3px solid Highlight;box-shadow:none}.track{outline:1px solid CanvasText}.fill{background:Highlight;forced-color-adjust:none}
+  .tab[aria-selected=true],.example[aria-pressed=true],.cell[aria-pressed=true]{border:2px solid Highlight}
+}
+
+.button:disabled,.button:disabled:hover,select:disabled{cursor:default;background:var(--quiet);color:var(--muted);border-color:var(--border);box-shadow:none}.landing-error div{border-color:var(--error);background:var(--defer-bg);color:var(--error)}
+.screen-stack{grid-template-columns:minmax(0,1fr)}.examples{min-width:0}
+.grad-featured{background:var(--teal-soft);border:1px solid var(--teal)}.bench-stub{text-align:right}
+
+
+/* Shared typography and instrument controls. */
+:root{--display:Georgia,"Times New Roman",serif}
+.brand{font-family:var(--display);font-size:23px;font-weight:normal;letter-spacing:-.045em}
+.masthead{border-bottom:1px solid var(--rule)}
+.mast-context,.figure-label,.lane-stats dt,.source-note,.legend,.tab,.metric-control label{font-family:var(--mono)}
+.tab{font-size:14px}
+.tab[aria-selected=true]{background:transparent}
+.screen-head h1,.hero h1,.band h2,.lane-head h2{font-family:var(--display);font-weight:400;letter-spacing:-.055em}
+.screen-head{padding-bottom:14px;border-bottom:1px solid var(--rule)}
+.screen-head h1{font-size:clamp(38px,3.8vw,60px);line-height:1.05}
+.lane-head{background:var(--navy);color:var(--white)}
+.lane-head .muted{color:var(--dark-muted)}
+.lane-head h2{font-size:29px}
+.lane:nth-child(2) .lane-head{border-top:3px solid var(--teal-dark);padding-top:11px}
+.lane-stats dd,.prediction-value,.measure{font-family:var(--display);font-weight:400}
+.cell,.matrix-cell{border-radius:2px}
+.example,.neighbour{transition:background-color 180ms ease-out,border-color 180ms ease-out}
+.bench-toolbar{border-block:1px solid var(--rule)}
+@keyframes plate-enter{from{opacity:.7;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes reading-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:no-preference){
+  .hero h1,.app .screen-head,.dialog[open]{animation:plate-enter 220ms ease-out}
+  .fill{transform-origin:left;animation:reading-fill 220ms ease-out}
+  .button .icon{transition:transform 180ms ease-out}
+  .hero-primary:hover .icon,.hero-primary:focus-visible .icon{transform:translateX(3px)}
+}
+@keyframes plate-trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){
+  .band.in-view h2,.band.in-view .band-content{animation:plate-enter 220ms ease-out}
+  .specimen-drawing ellipse{stroke-dasharray:1;animation:plate-trace 240ms ease-out both}
+  .matrix{animation:plate-enter 200ms ease-out}
+}
+@media print{.specimen-drawing ellipse{animation:none!important}}
+</style>
+<style>
+/* Shared optical plates. Keep text, controls and status flags in their own columns. */
+.app .masthead{background:#031923}
+.app .screen{padding-top:18px}
+.app .screen-head{display:grid;grid-template-columns:minmax(240px,1fr) minmax(130px,.52fr) auto;gap:18px;align-items:center;background:#031923;color:white;padding:clamp(16px,1.65vw,29px) clamp(20px,2.2vw,36px);border:0;border-radius:4px;margin-bottom:16px;position:relative}
+.app .screen-head h1{font:normal clamp(42px,4.6vw,79px)/.99 Georgia,serif;letter-spacing:-.065em}
+.app .screen-head .muted{color:#d3e0ee}
+.app .chapter-art{display:block;width:100%;max-width:290px;height:clamp(63px,6.1vw,105px);justify-self:end;object-fit:contain}
+.app .screen-head aside{text-align:right}
+.app .screen-head .bench-stub{margin:0}
+.app .card-head h2,.app .result-grid h2,.app .evidence h2,.app .matrix-head h2,.app .notice h2{font:normal clamp(22px,2vw,34px)/1.08 Georgia,serif;letter-spacing:-.045em}
+.app .example{border-radius:3px}
+.app .example[aria-pressed=true]{outline:2px solid #0b6570;outline-offset:-2px}
+.app .example:focus-visible{outline:3px solid #b45309;outline-offset:2px}
+.app .result-grid>.card:first-child{background:#0b2545;color:white;border-color:#0b2545}
+.app .result-grid>.card:first-child .muted{color:#d3e0ee}
+.app .selected-image{grid-template-columns:minmax(84px,37%) 1fr}
+.app .selected-image img{width:100%;max-width:150px;aspect-ratio:1;border:1px solid #7fd1d8}
+.app .prediction-value{font:normal clamp(37px,3.4vw,60px)/1 Georgia,serif;letter-spacing:-.06em}
+.app .neighbour img{max-width:none}
+.app .neighbour,.app .example{transition:border-color 160ms ease-out,background-color 160ms ease-out}
+.app .queue-controls,.app .bench-toolbar{background:#e3f3f4;border-color:#748497}
+.app .lane-head{background:#0b2545;padding:16px 20px}
+.app #priority .lane-head{background:#0b6570;border-top:0}
+.app #priority .lane-head .muted{color:white}
+.app .lane-stats{gap:0;background:#f7fafc;padding-inline:0}
+.app .lane-stats>div{padding-inline:17px}
+.app .lane-stats>div+div{border-left:1px solid #748497}
+.app .lane-stats dd{font:normal clamp(21px,2.05vw,34px)/1.1 Georgia,serif;letter-spacing:-.035em}
+.app .event{border-radius:3px;border-width:1px 1px 1px 5px}
+.app .queue-item{border-radius:2px}
+.app .data-table{border-spacing:3px}
+.app .data-table thead th{padding:8px 4px;border-bottom:2px solid #0b2545}
+.app .data-table th[scope=row]{background:#edf3f7;padding-inline:9px}
+.app .cell{border-radius:2px;min-height:57px}
+.app .cell[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-5px}
+.app .cell:focus-visible{outline:3px dashed currentColor;outline-offset:-5px}
+.app .matrix{border-top:4px solid #0b6570}
+.app .dialog{border-top:4px solid #0b6570}
+@media(min-width:1536px){.app .cell{min-height:67px}}
+@media(max-width:1023px){
+ .app .screen-head{grid-template-columns:minmax(240px,1fr) minmax(100px,.37fr) auto;gap:10px}
+ .app .chapter-art{height:63px}
+ .app .selected-image{grid-template-columns:84px 1fr}
+ .app .data-table th[scope=row]{padding-inline:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .app .chapter-art{animation:register-plate 230ms ease-out both}
+ @keyframes register-plate{from{opacity:.55;transform:translateX(7px)}to{opacity:1;transform:translateX(0)}}
+}
+@media(prefers-reduced-motion:reduce){
+ .app .neighbour,.app .example{transition:none}
+}
+
+</style>
+</head>
+<body class="page app" data-view="single">
+<svg class="icon-store" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 15V3m-4 4 4-4 4 4M4 14v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+  <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+  <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M4 10a8 8 0 1 1 .7 7"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="icon-scan" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5m2-3h12"/></symbol>
+  <symbol id="icon-warn" viewBox="0 0 24 24"><path d="M10.3 4.8 3 18a1 1 0 0 0 .9 1.5h16.2A1 1 0 0 0 21 18L13.7 4.8a2 2 0 0 0-3.4 0ZM12 9v4m0 3h.01"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 9h16M4 15h16M9 4v16m6-16v16"/></symbol>
+  <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to main content</a>
+<header class="masthead dark"><div class="wrap"><a class="brand" href="landing.html"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x=".75" y=".75" width="30.5" height="30.5" rx="4" fill="#13315C" stroke="#7FD1D8" stroke-width="1.5"/><path d="M5 8.5h22M5 16h7l4-4 4 8 4-4h3M5 23.5h22" stroke="#7FD1D8" stroke-width="1.75" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span>Second Opinion</span></a><div class="mast-right"><a class="mast-link" href="landing.html">About the project</a><span class="mast-context">Retinal OCT research demo</span></div></div></header>
+<div class="tabrail"><div class="wrap tablist" role="tablist" aria-label="Demo screens"><a class="tab" role="tab" id="tab-single" href="single-case.html#single" aria-controls="panel-single" aria-selected="true" tabindex="0"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-scan"></use></svg>Single case</a><a class="tab" role="tab" id="tab-triage" href="triage-queue.html#triage" aria-controls="panel-triage" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-clock"></use></svg>Triage</a><a class="tab" role="tab" id="tab-bench" href="benchmark.html#bench" aria-controls="panel-bench" aria-selected="false" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-grid"></use></svg>Benchmark</a></div></div>
+<main id="main" class="wrap" tabindex="-1"><section id="panel-single" class="screen single" role="tabpanel" aria-labelledby="tab-single" tabindex="0"></section><section id="panel-triage" class="screen triage" role="tabpanel" aria-labelledby="tab-triage" tabindex="0" hidden></section><section id="panel-bench" class="screen benchmark" role="tabpanel" aria-labelledby="tab-bench" tabindex="0" hidden></section><p id="page-status" class="screen-reader" role="status" aria-live="polite" aria-atomic="true"></p></main>
+<footer class="foot"><div class="wrap"><p>Research and teaching prototype. Not a diagnostic tool.</p><p class="muted">Academic demo · OCTMNIST</p></div></footer>
+<script>
+const DATA = {"thumbs":[{"id":"test-4","true_label":"CNV","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACNElEQVR4nC2S3XLURhCFT/e0hGQtizexgaIooICCizwBj5lXS3KRm9w4FLYXe1e7K3mkmenulLbSt+f0V6d/6EtwDQ2X8kxVSq4rgAB3grmYVOauFuHmijAEIXPQWQQLjIi61grc0MFygQR1d2kon0EpONUhswFSuVtYRE6Z6lpoFTLqOSZSqmpK6cLhEjV061XXbCSjLaPv+p9DFHlmcAi3l5uLulvdtiAJL7rX/Y/bvpDkJfG39dUqx9B9q8aH0+CrqabT3V2fasDls+d77a5fUrXZhMTru4s/+g/Xf8WctJZ51Kt3V5jvG2KeysXuzQfbht+G3TCq5BxWL9fb7+hE+BTrw+2n9T94W//6NJnctFdh0Lm6s85K/9SUP3cf2+1NqJVa+WVziVvAMgTzEKny789f4bFKSkG+VrkfzEpTZj0eJj/JdH/9fh2OKbs8+ni0hlMJg8Vhsl2tD/++aqt3xSAnjMfScKoLk6fEm4ciN/vLdotQSUyz0+QAKk9ahxNLzpY5ay4ylKxOjqmIq1ICXKc+Mi+LP5iB2B2aCO4pmGmJ8JpDkNHBgdzhHphUAYDIkVlYimMhmJkHIc3VWQxsVkhs6SFbzgeHn5/LmcjcXNycnNyJiAEKmdjNYYtHzJzAoMTsBMckck4AEMsCWGiNqhET2EoIZNmZlH6P/W6/P8ap5Kyq9mLxwGyQisnhKc8pH+Lh8eFx/3QzjXGeYlppASl4Ge3/Mq3Gw+HY74e/99vTf2Avkmpsl1f4AAAAAElFTkSuQmCC"},{"id":"test-7","true_label":"CNV","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACEUlEQVR4nCVS4W7UMAy2HTfttdfb2mNDk8ZgEmIvwA9+8ww8MzwF/BgbGmzcaUd36aWxjdJzEsnO5++LLQdvVAwBTB0IeTIwQDRJAICMhAaqBugcoiYHBoDAMxiJyBDBOdTMEjA1IKKcoUCASIaWJvBMCQnEFAQBmAmSKJI6QNBJgAizZsyyIDIJVaX3rCmFZGLkEHKRyBHA1adnJ63TMYQhjGMQQ5MsxOaKRX91fV6nYbMbD4f98zYgCmQmXnY3Z+n0wjlptbz9umrieJhSEs8F85cOH6AJ9yHFRVu+vZuISzIRkimx0+3jSdrcx91TB/0HHRyjilgBaBwfX/r1449QBYvDE3cBTYEqTlXT8tb4hH7fVRspnp27/fitWnbrdVf7aRzx87Iu9r+e6LkuH16fba4vAAklpj+AxFdkf+9edF9aWGjw9wdR53Q8hMIXXG/jy7+4AL89vBl+vtvv9kEZY2zjAPiJdBxGJZeUClbJI8srG+8Rosy+mYpmd8bQzHhHKJMiaB64muDMsiMYCE0NDdXM0BRn6HhYDUABlFQtszKYTee/YmBmYM7M8sUM551lj5DNSnMd85znwDjnZ/dYPGCOsgkgshCb6Fy9GRIqOXL1qum7i57RcnOIyTftcrUsL1fn56/WXeNKD9xXq65fd837atm2y8anMj8pxgCK3wvvvS8gOndsgQDUkCIT/AcGDEZEWkFyQQAAAABJRU5ErkJggg=="},{"id":"test-6","true_label":"DME","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABt0lEQVR4nE1Sy3LTQBDsnh2tJccGV3IjuYQ7B76DA7/OR3CkCigiW6+ZoWZtSPYw0m5Pz7ZazbkIIwCAIACTrICD0G912A99r+0EESUbnMwnn7vd0O/7+rw7nO5Ph3rqaq27gklU+JRTRMsLSaHgWPe56ketVTeEeYhEgkJ+lyKQIqMUURL0oHThbptHR5gF2CNcjQx3cIZQimKWAkWRKSJ0kdQFFCDMgMY0cHBz/TCNc5QiS2EYarfUYoawFUH9Ov789eflsqQa0V13OO7tPJ7nNU35AtFOGet8OS+r+eNdv63oyk6ESsQ6m9k4jbPHZovSyvHY/6CQnykMBM7TFFrCHI46yHbv7vqAWJfF4v0wGbDxuMw4njrrt3XTO+3yr3DyoAr893KJdw+Hsvpm/FRrG6YIEh5eEKK+GgCdLohU7ekQSYsIFpE1HVpTDcFAOg8uCUqRSHBG3thS0MqCBIXylslrFOAIIJxI0G5MycPsC4DOTAw0komgJ9KYDc8SNxDI5haxhuVN/5ltyquqSF8CarmLRmxNAm8a8u2W19d1lXAdnK5dd//A9mlNIDWuQt6gNw1g/AXUvQx4c9s6+gAAAABJRU5ErkJggg=="},{"id":"test-11","true_label":"DME","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABq0lEQVR4nE1SQY4UMQwsO+7uYXaQOHKAD/EUXs0NCXFhZ7XQiV2FkmXRRokUu1KOUxX7ZCJldmShGWlVcjfsomI4AHPvBErkBrfWDKfBAoIo83JHUQCgLCrMPFZo7nSH3FvNUCoDEMPN4K2limWGBGZVOslwQxHmTWSpuolpEA+R0dzdPNqVZGVPq9k7gOYeYz8ebreHA6Tq99Pvu2w7js23bd/tS+yb1cheCOBy7VkWDZwvjAPVx3nmyDLpuH50V6XZo4DIGud59ooUzJjfo2nQ4iYoftUYSQs/vEXs0Y7bw/V62e+Q4gOz4M13jzbvAuv+WD1TUlyqFeH2w02G0f8Q+2VTHRP8xqwqoTnTWp07NJ7doOnKsziHhrG2d+ZyZyKCEu3ztIFSM1ti9WkEgGlAcIIiJJuyWb0Fa4EShDlhb8Fc9k4uNPEp20otcB59IS7aa9mlLVehWdcwX/o6FpMrnluZ1noDYlJm9uXK/w39Y8ps/R2Zr75lzaHuzWIXmaSuXH+h3k+9StwBxVdWZhZ/FouVda9RM4Oa7gNL22BV1UjPMUbv46mf/S+wqVoC8kFQhAAAAABJRU5ErkJggg=="},{"id":"test-1","true_label":"DRUSEN","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABmUlEQVR4nF1SW47bQAwjJdlJGnSLov3qRy/Qvf9Reol+LjZx5iEWctJFUBkwPEORkinxB2luxrCIcOJIcw+3F9BighwEG0kKIgga+Q4wTFACWAApUwYJIA4QQrg/HSgYXgcSVwDRwLquBBaj70zQQMReA8QCaS9Y2pKyQK90EEMJkaycoq4lm/UFwaoNMw4YjEaDMl5ThHq/vm3OnusXO758Ph4Pq7vFz0w4ld7a6IPLdzEwEZsZ4i0nzAxw9A3e/9B8NsYwZ2yqqsT1iC0PNjdbYnZqcip+7Q0mcsFYz7ydYGjvgxdoxm8PVvMucV3UFnlo6/pq7nx1U6oKwTGTTcv5kC3ncljiRo0u80/To190Wsdo6pf2zY1Ril42BOWn2e02bwbEhWTM3XZARuacOcuiTDaQcXuA+6znTCmcY8gK3B6g1S9lJsWZfWIh8CFbI5JSq7JryBrBeGAPUKA0s5OzGtondt+EeqGDLEPr/kPW9qPQ93xpVItnWq3EfZGeYmeK2vftn/xzhLKYqNX9P6pA7hLPcndToL9amQHe5dxw3wAAAABJRU5ErkJggg=="},{"id":"test-5","true_label":"DRUSEN","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABx0lEQVR4nFVSy47UQAx0ud3JTAJoV2K4cVkkvo3/5EM4cGDFaTXaRzrddiFn9kIfkpYfVWVX40GFIygGZQhQSFJECMCcwiAQGiShnRRCAIpYZBJQD0iIREj2gRDSVA4YSB4KkFeoZJElB27hWyorjx9pN/wkOnqPjsxmxAYSRhgHPvJ7CMoa66oHH1MQNRS3STJmdexSioqRogI8F0uiFEALAT0GkAgM/ySM4USF0hyW0vWqpYh7NC3QauWjFTUvZLjgRLqgYp/WdV3Pdc7O78Kx78PR25A61Yd5XebJyiu92zcGxcd4am9N5vN8X4pf+4gOCXsdUabCuIw2xGa7AuEuMttkNlrTir3tiQDFWqbltKyzTrPZ40V+x9fP20upp2U51S9jDxlte2nN8eODbWPSfhfhQcqftvXw3vvewn5xWvi8Ia1OI3XfHEW49U57fMOq27ANZrWaPo0eaiqei2cdL9Uscj2bkCWGByPmCNpf417meL3LxbrzlG4ejwyCi8GhsQ9VqAibFr3ZLmHeRREoIUInWSCeExuS8/YiRj9cBA6EZEizp3eMNXMC8UQPxpJz/XxPWgqA4Jw1ZAo7XuJ/x9+Tef8HzJw48mwZtt8AAAAASUVORK5CYII="},{"id":"test-0","true_label":"NORMAL","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABdklEQVR4nE2SzW4UQQyEq2zPRFqFI1w48w4ceP9H4CUihRtZdsauyO4N2ZZa8/PZ5bK7+QsQZktZVSAJCqckfgWNvaRSQTs7rFcp9n6tTizAzK9m7kY+SxVPqsqSKMF88+/mW7jxAiF+LBH8qSxG+LeuCeAfwajJLF0yE+b2MhaAoDFu7ZSuQ6J5eJh7mPELaQHf9qd982ea7/vuV67UIhk/jcjjljqOs6QqqFJm14a/8yxYmJ1n9jBymjK7gIhrHskNcavUODGINHvrIbwRjvPo0YHW5ijJeKvKeDVj5ZneEJKTM2FTZhwqdfg5sMo7tgCqKv7WWaCzQwzVXpASQ1CkaFUpbwYy2T/Io6d0SOMiwcyeanZHgEOK+0HPg5qZz6qWVR9J1197wgb2kRUGzu68T0i0qW6lRR8Q+ost+3HDVuoDjrl2dzhF/yMhRnVyxCW9VsfF6gpabpbzKdjwscpnWos+wlZdbhtN+Tb0EXwv1WiuON4BFHoOrCGH30YAAAAASUVORK5CYII="},{"id":"test-2","true_label":"NORMAL","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABVUlEQVR4nIVSzW6bMQwjZSXLbj30VmAY0NtOff93Knpa0y+2xEL+4jYIBkwH/9GiaMr8BaJCEqhIp5GSEoCfaRXcMmkEk0kppQKJzFq0DJgBCQpKHCYopCS1ok+loRambdKCNBovQOWFQYLAUuLHkpISATWAk2lKBPw5Rr/0kYyRSVoKiwn+O6P3Hvm2vW8hsNOaH7w9zJq9w39kPMZl2y4j83j6eXLjoNE/eodhjNJ8cKHyWslG0p8iYYpxVmY9fZTQcguS/wGbUwFFREpHlGTiVSm+WHO3qZz1Yq+5GQ+p9L+kGYkPYvcYYkUU7ZkQYOWByrlJUiuCPuqUZjE9K4PKOClp5v1q1bLMbmYf183e8mrZHq3AuMtYDLPZdnd4y7Cwf4avGuvW2s9mr1u3tb7AVeO+5hQ0WA1AfZMdnD8I/K8gq6y6/F1b1wHwK98XWh3YB+AT7ITIlBhfUnIAAAAASUVORK5CYII="},{"id":"blank","true_label":null,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAAGUlEQVR4nGNsYMANmPDIjUqOBgIUjJRkAgDxiwC43KUnUwAAAABJRU5ErkJggg=="},{"id":"noise","true_label":null,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAADN0lEQVR4nAEsA9P8AF+CwtnP6w+jIdfZgvi9EEW46M1OqT19Ch3wQhMBtnEUyTcWjU5MAriefs4kZtPgUT+WMzuT8QrRTwBFmoL4X0nAur9/3KHnASuL7b9WjwfoYO9MNwBHAggtWdhRR/7xqfnXXwn0u9nSGShMGK2HnifZmcECLAz081cjDA8+rwbYWc8RyE+nXTsbthJPu2kP/QDZM52KOBKVFCDruUzx1iZ7zzo1bAyjOmc99T8HAGjKXgFgB9EfqOseAqkKrqu74o6GOjaupTFm3kEA8OCJnWUamcMzsThiGvX+dX0mSf8/xRPOVgYY+wQ9RLc5kkjSFgsVAZHTigUxFih52EFGM+JZE9C5BI+eaNPHjs/WAOlcL/PvL2ET0JXhu18HKBnvFNIBGDbNRZUNauPJ9TolVfOrHcdwUbTO8zwurxQGZgS6p8+Ppx6agv0rIcMQ5NlN7xRL2mfxTxQLvF5AAtFdFMld6x4Q9h2JJs20SapRy2swokYUI55BnQIAGgXp46O6kEMDACc6vALUtlUxiZ/vim0MkQeCFQC8LIxgtyoo1U/unWZRRn/JYO0DUdlQRz0EH6zKAEJFYeBs/EwUklD+Dq7p16uGxAtWuKTakhO3eCYC1F/K/Gd0/V8d+iDXm/8EIOaRhl5wujGpdQbingGaqg28ngw6oAgc29dVWQ/bOocRYa6S3aOAJaTcARsgTRcr3+cEjiDfxaPQHtXITY34UaQspUIc5/IAsnETM+QoHMImUy7xFNZwDCjcd13sgfKiF70BGwTVE4DvdBPl32kf5tIfKlrhx2imfrkNys4ZKmQUAOcKYPQz4hwyCyz5f3DWwQx9yNtssQ4A8gxPxp4AaA+AWQKlvv5D04+aAfnt8mhULgSshMV1HZq/1QGBA3bHAYgHF5kXPyif2pzXBo+BBkutckk00umgBMxy6lKtmEQZVLTR8Wol6rXwTBTu2fYcqbO6ryMCYre321BGH8VIMETV+z/bZWr/z/v6plpCKa3CAQDX2BGrwgLK9+MhC9/aysMDnE6GHleEF90JdRUVACCZL/tD187T8LkL9V8YPlz3ZRUmYD5RhLIz/vg60Xl/bRwnnQAAAABJRU5ErkJggg=="}],"predictions":{"test-4":{"stub":true,"data_source":"octmnist.npz","label":"CNV","label_index":0,"confidence":0.7362,"probs":{"CNV":0.7362,"DME":0.0998,"DRUSEN":0.0241,"NORMAL":0.1398},"neighbours":[{"train_index":8063,"true_label":"CNV","distance":1.67,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB1ElEQVR4nHWSW28TMRCFz4y9l5A0adNSQRES8IbEK///pyAhLlXVpo3UJLvrmTlomzTlAfxiez4fjzT65DX2KzlTk+glVVVOAg79kHmAEQFjuEOELgizOEKPQPEIkpEECDfmOEAh6BGhgTABGcQxKQKQhCAEABGQfGAjJUY2vnkqEHm87Y+CQ/FpE5LHJPfBsdsIn5pkCoIQ1Z5NZSao1aE+NEhJtGmTG0Vz8o3Nlvdaeja11LuS5YJumJzO3l7/2qqGv2my7XZd3y2vLmRRLJ29e39+Pzz8vhnmp58XZ41vHrtPy4tGvlLb2STjZ8vVLS4vtZnOppNpK+vVNn/xCN+ttgstr66qFnVZret60nZeIn8Dg6k+by9nD9fD4uxj5xn9ECeLacl9ncOr+cmsltNloxaoFvMs8n24vcsfKnWpYTd1hlaJD7eYJ4jf2dDnH3WiJhZmRao1YoU1Q3wTFvmuziLi1kigasXKWh6HomHj4EuoChgaxoYoZVDflhTjgHNPikAl3GIoLNYn2XiOgDB3FgpoLgwvhWYloQMsRJCtAOLConA3OErAE10IZHMVYcAqNSpilCoSrWJQps+WPCt6NAMvgh2N+Ov8Xzj+9OLtP5J/AIBzLunYyBCzAAAAAElFTkSuQmCC"},{"train_index":50283,"true_label":"CNV","distance":1.83,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABgUlEQVR4nH1SwY7VMAyccdzX9l1AiOMe4QBfwP/f+BeEWLTb1zaJB7nbJ5CAddrIzbhjx2O+AZSPCQLBQO5Ik0f6Lx+/jw8XcEEUgYLcM4xIlxDdkzOJD1rdGY/lL6FAP3PeaSNz1pP/+BeUJc3xQj4pFCH5kTLjeKQ5cr6P1vbag39VS/knY9TbrX7bll1mSSuR1szMv1sptGl8tz4t67Y3mcEu8/jWjPzMUkoxIiT03i9E0OdxMaN/aPu+t6piXhi1W+/S/hRjgg8SSvHStS+PP9Z16Jxmu91WM/hXG6Z5nvwW9fnx53N1jMM4X7dqBn6BFD10KYUw90Vluk6GIcGPVkqWv5XiPl5HtvW2hXsk7UrSSPaGYWQskW3tTQMk38DDQqitupHqrQVqgvvZtCy67kYnems5GdlvpDqHRqFuKET0rhQ/wVOibJAAM0ZPMRNspwpKM8lpigBb0vZTpBwThVSPNoOS4H8MB0moixmYkyaOd3X/YfYK9jqY9/yv/QJDNfR8Chx9eQAAAABJRU5ErkJggg=="},{"train_index":39591,"true_label":"NORMAL","distance":2.13,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABoElEQVR4nEWSwY4bMQxDSVqZZNM9FD32i/r/X9FjsS2SmbEtFvIGWAODOdCiJerxuzMBUoDrhNNsTQNATJgUNWyDjSBhd7DEsNMTWBUUOwXOzK1EgDIMef1NQmBaAHinRBEny8hu+DxZlW+Ac6RBsh502ZCoS/HTOUbvGXOOejQV0UhcS/xR3WX643zsHdRtu71d41VpO5MR73z/OGPjdduUKSWpODONzJmRaJrJHJJEUIxv5mXj6MIcaJiVBfRK6JdiuwiO49F5abiVE4W/IMLIfz1bXPYjJWFXazX5D5Dxu+F4jO2W1kVj2hFIqD3ZWvxpGAOzn9xi7EP30Pkccb1Rijc4TKlZ7h0tLpXD/b4jHYeEaqHlGNM4Tkrg49FgxymtTWoc3QxV4LChEveXeOlHdzROp9P4jO9ctuQcY1bIWR9qqYWJvcRnRdxTqLpFBL/EAQjFWhFAYFbw49WtX/QtEJ2ouGI6qzmO1YjRipnFUlPMcrK9k1kUHIaqNNAd45MrR4mUaoyFFeDYv4bOCryvhXn5xRPgWjBqviW8ROM/m+s4bnrLaoEAAAAASUVORK5CYII="},{"train_index":40591,"true_label":"NORMAL","distance":4.29,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB00lEQVR4nF2TzW4UQQyEXbZ7/jaQRYqCxAluSIj3fwouvAMCiUAgUTK7220X6smCAB9G7S6Xp8fzNRIiJCD/RQrE+6JLK6BQgEL2PRMhKMJIQdnqSf3LjTh3bMC2yq1kexH8Qxl7lFFkq/rH+cbHcRiH8mLYPd9f7oYrn6Z5cJvUzO9UQahCmL2dlWmZR7dLKwUvt11Rnk8bUJDBClVnUBUZCKpphsHc4PRM8UbAoGrRel/xbFVVcVA1N4EyIyxD1EzW/miRCsATIDMS0tM+rO0I5pDAhZn1MfVxZSbnaDV9GoIMXAPb+Fr/GArqOFm2oArMZzAEMBcGUXzYXz3Dup54PNIPphhtLLu2Pq6h+m65mN2Lf7758gOva7lcdL4ohvtP35+/Gt1QJpcStfn7k05yJI9r6H42+TqOZg9RTz4U/xkWuVbdH+pUeLpblsUR60lPD9WDUJNBx2XeFQzzMs8qcVhvT4+rvyWMLbGI1NtHlm9uFI1Kn4p/TDKTcmr0ySWrsqFoHm0oftOZErJka2n14F10zVLvK64NSYmAe2cnwyXF2Nj/3JVIdz4BJCLRWeoJoJ5d4Zmu30FsDs/NJ3947RcATzynd7474hvmZ7mrPf8FlcoFaTIp3asAAAAASUVORK5CYII="},{"train_index":13431,"true_label":"NORMAL","distance":5.65,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAByklEQVR4nDVSy3IUMQzsljSTsNkEDhQcOMCVr6H4dE78ABcOwMJmZ+ehB6VJ4irbZXW31LbFD6Qgs3QUp9ZaREEGWwDYm8yIInItlxsbFpowc0kS9qcKFKUyiYrMTGFFDCTtriqzEhQZqyLv3Ytq5UXwnZhKZTEBFqWaCBQJ2icdrdPEdVrXEJlv7qy2LbTBrxnrNF1Xn6b5cnH5eHwYY/G6dM3vVRkeJXI8Hk+XfHs82ua0NmE/zMqjGCq+ymtd4iIFqhvC3tuA9XpdZ69tTbNUI6Cit/dmn8UU27xuKA+Ow4FCiurtw73YtygdtLJjsGH4BZKqekAs9tcdIpkupioiWxVFhePjabLT/vCbh6iyqg4NCmo5P6b9VhMkSssDyPIsKjKm2c1YiweGwTPRZbcsEXStUW0GCrUs/Y0AYX1EYQPdAqiqgjVE0nfyvtCWjlDoHSHZ+udJCxD9PbLrAdmhHiw77Fn3eNOQz1Br+eopK7LAthvNaRnwpOxM1vIX2ZN12BdfrtO0+DnDPbqbXnCA2UGPvGzz9DjN/nObzv/O03bydeV+5ardZe8juqGyLuHO6Iu0t30Fsi0/uS3bH6OPLavCsDO6Ncn/BPxOXveiL34AAAAASUVORK5CYII="}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"Only 2 of 5 similar training cases are also CNV; at least 3 are needed."},"test-7":{"stub":true,"data_source":"octmnist.npz","label":"DME","label_index":1,"confidence":0.6152,"probs":{"CNV":0.0442,"DME":0.6152,"DRUSEN":0.3376,"NORMAL":0.003},"neighbours":[{"train_index":57479,"true_label":"DME","distance":1.1,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB10lEQVR4nEWSTY4VMQyEqxynu+cNM0KwQUJizQHgBKy5OuIICIQEDP/vt7tjF8p7M8LK7kuVE7v4Zg7LpVlGi1SkA+yHAPzjImfIhkzQTLowRIfm8CJwTrGQaFAXoXTIIgWkwgQkJSEKPMNV3SnjBlCHvLiynZWmtKLWUriAC+3lsymsah1SkAm653Z+UMmEdN9Q6go+fMVQGCtcmSIkt7NM/bLPgGhmMJ4d58pFbtk7+AsAirXlGnXM3W7alENMtUmSvy3V87Q9nvbzOB0/fX52m3e/1uPhpsN3Pg4llnVMnnbbPy395gk3NX5I6X/Zm3r5Nvm8a4+f3+3hXA2bDkfmab+aY+G6Fq/Lr9P1QB9+KNNfjzb/3jZ+327D8e3Di2OcDkdN1uH7oQLT09uXbf/z65fD9m4Y8OjZyOuxkq+8KMo01VId2WK4uho3m6p9ng6uvv/lyEqjMhNXk1fPNrXDztc+S2UGOkpNaDTG0ixWP2aymDQTpBX+rk6vTNLlUCqNyD55ARWRLSzXrtz2IcJ6fliMXJirihKm8NWMKTF6TAA0Z4LIdKNTPS09V+cdwpDBULNo4XmJS68zbIYwQosh/Oz1nyFI0ojiyIvywbPbFhOrqVTLfyvpTH7jC0x+AAAAAElFTkSuQmCC"},{"train_index":41835,"true_label":"DME","distance":3.19,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABoklEQVR4nJ1Sy24UMRDsl73P7FtBCRIoR478RY58Cx/JZyBxQRAJoWwW7czY3YVmN5kEIS70wXapqqvLsvnjYrfbrNezqaiqEhGYCNGfCm8tJ0vZxstXl7v1Ynqt0+VEzPaTRDbz0vZaU/KClC7I5svN5erNfDHit7WySdQAgtiERFE7UB1nsVnXBXvTXgQl9bYrKTMkabFo7UPTFO+a7svx0II5ryYjb7raEkmymVkFA+8Od1/vDpV9c7Ohw4/7LrHb59K4jEa2T9uUvz3U9/PRQ6Tr14TmwLfunMfZpJZgDqCSMkmCHO/tpjqlnHSPYIF7dIUAtauZNnbllcxMVmJJyT0dm+qw/Gs8VvvkQWrCVXPOQpg0Ta0hqVnOqn0PsKlQK6qmKlQqopDFTw3bA6LCyN6dZCVIUCDzQ9dZAAAjKsErqSLYUCFenawAxIhQIThUxQlw6hfnLT0VExORPCJBhGEgwf071ycpAhYD2TcyxT9IOhs/o8EWvZgxzOzLhonEJ50PtsBAnr/dyeER/kEOqYb9ZSA8t52jv7jn3/X/5G82Y+4zg7W9kgAAAABJRU5ErkJggg=="},{"train_index":13569,"true_label":"DME","distance":3.39,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABzklEQVR4nG2Sz24UMQzGbcfJzOxoCxVI/LkgIU4c4OV4Pl6iJyQkLpygYind3ZnJ2P5QlrKtBF8i+fCzP9tR+O3PKCRSh7wZcx7HbrgYN+PF0GnfqXk4EeGAG7GViwDMhNiEFC3Z2VyqBliZ5KCJnMswV1ddDElT6esaThZczFjFahZOWrJF5eqKYGaR4tg+TbtrQJhf3yJ56hAWQpA8Xz6/zL7GVXVSHbpt2T7Wr3We9jPh/csXvJs2j/zb94k/3IYs0tNg6zKtZZBw0q7P9PnTD11tbyBJ0vUZVJdCsUYeB+Q3qte3exPJRcNimVbMIixprxdHY82laCpdv6Mg50ztTdhmqkcr+u4wIWvX3A6/9rO9mo8uyvRksaQfp8pJJEGSNN3MC3UqSD2pHuYqEsQ9wt0D2UOLuH/hlHQ3LWAQd8QiTGSB1cg8ibDm2hAnCxDgMbpBVOWoSroeLa0kR7rTnpljNUpmpGYGZwT/pc2HiYKItK4OF/F0ZvdSM29ZaJlNTDid5qTRRHyG0hAI0iACAOLck0EN/rENRDjo3PP02+6itjoERbN5OFCLyhHM7Z4HOgvipxd9uMD9wrIZuixt/n8Z6TOeaar4Xy1+AwwJKWrKJQALAAAAAElFTkSuQmCC"},{"train_index":35555,"true_label":"DRUSEN","distance":4.8,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB1UlEQVR4nG2SS2/UQBCEq7p77Nm1k80mCkIivI7cufP//wigCAVI7Ky96+lG4xVIIFojjaofdfmK77Td9v02vU/d5e6ya/aa2rZpJCjgHSgiwoFai9nytttme6Mp8R2BQMQmzpVXFZhE1WZRESIOIAlyqrsIdECYkfDwMKwOcIhSBEcQVpuABusXQBNeSvHoAdoBFBXlDKK+U9UkSkRYD1LUhBHhHtU+fHWDWO76BkyNzdP47YdcWm+l3XG4Hh8Ptk0oajnPtr/pWuw/lKWwSXKjTbaHtstpmdlDmtwyfy6WObCdQdqn8efTYJv2QQefYAtQ5uUEJSk2XbzqOD0dsoz3sjl+7WUamhfXKbXbjR2GL9Ld3l0N+nx1lMf7l7lM/etd6UXAj4zCza7P0vR940uiL8T4eBXu9r1pWA48yZhuN0e94Dgbn4fjPiXyLVVNlWpJRZMdSUYp3ngpNlNUVShmdcNOdejuz1GKORFeyKjoRKVUcuGhdciK1glIEVLopFQ8Hl6sYIWBVCCUVVXocYpwWzkCFdGaCFZy5+jAYr0DiocoI6SKekrCjmdXmAeEcKknBBeSvFnCpKxuf1XV5wid4/On+VuvoYsI/ndYRdQc/+NQ9S+BdOJFPjTEQAAAAABJRU5ErkJggg=="},{"train_index":18459,"true_label":"DME","distance":5.04,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB3UlEQVR4nGVSyW4UMRB9Va7p7iyCSKAghQMS4pQDRw58CH/Kn0QgIbhwICEhw6zt9lJVyJOZCCklH+x6fosXykJuxADMiQjqFAArs3EdhYHdyndNrTUu5/P5Yvwa15EcTvBcNpv7u7vrm8VdGrcxpfqypEJXf2/v/9z8Xt9OUZm1BjMQM6mb04fVFqzFnuVkEuBKcBBRBzdZLWPowLPkgZFVBxA7hRCZIccFTNlQmGEexM2rksyqEMlqWzpuLtBSuO/OCAjD6dEpk8nQUX8ysPtmTKt0dnFJhhA0iU5VPqUpa0m5B9L9QoYfpyctVtG6Wcu3WkFkmo866Y/rJG55LKDZ+fvnMq9V3atpH9SY6pRJ+9dvz1+tr7/LpeZSStVqBf0Rcrp48yLExc/PNUYZiEKQQGHK3GEa4b++LLdjPMnbSB/BYAp8NmpPY9REZTIRJLIqS6DdJt1GHPvWhmnGtSTCNHRM7wLXVMACRxsVD8UVM6lOqgYkeMNAe1CVWDKzVYXXxnMg7EE3hhQmVyPbaTbGQRZEotYe0AigHfqwpaUkl9aGO9qWR6QpOJm4NY552Hseyh0s3lhutgvSvtsBJQ5iOx/mQ5AD6LI+l/+UntQjeDj8oyea59PmfkL0D+ERODei0S3dAAAAAElFTkSuQmCC"}],"gradcam":null,"verdict":"AUTO-REPORT","reason":"The margin 0.28 is at least 0.20 and 4 of 5 similar training cases are also DME."},"test-6":{"stub":true,"data_source":"octmnist.npz","label":"DRUSEN","label_index":2,"confidence":0.7255,"probs":{"CNV":0.1907,"DME":0.0469,"DRUSEN":0.7255,"NORMAL":0.037},"neighbours":[{"train_index":1147,"true_label":"DRUSEN","distance":1.1,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB10lEQVR4nD1Sy44UMQwsP9LTPT0zK5ZdIaQVEuLCJ/BF/CjnvSJx5TKIA2Jn59Wd2EbpbsaxlMjlSsqO6YmYKRDuJImsEOBOKlcAmlABR0KUEuEhIhwlMwJqAYCECuBBrCsrxpJ4CIQSBcDMxhwGUSvFuVBMTA/3ACExO8wtuJEoY25ZWRkCEOHMBBAzYGPIWl8YRB+AKiP6kp2UeWQKau/6R4D0q+fhchnKr/PLuZjF+s27rYD1UErRAxM3lKy30+/9gbvPm3UcTy6HftfpD2JhFc5Bd80QRKeXyyCb7v32fqMPnsfzZcjJjJWj/Fl1j/12tybPe/3CSuV8vF6u19BE/lEkLsfXvzYej/qc2r5BLg95LEFE392t5GyvRKE/LUjZLUTIzaNzyzlbsFe1OVNKFFdWpTDfq8KKQceh6KG42GhFrJAyXGLIY2g6BZQ+Ybba6OoyNyxqz3VcQFlAi9lqjv4HdYIC01TEdA6tf13NMUVQg9VrgvoCTrQAaEZR41oWkBZmBeekwO3ahXtziVrLrZSZEYgpVBXrIiSIMC0WbVaNytvUtRratF3X6H2z3u526/Skbb/p2wRRoW/StO2qkZZYhGtJt2dAeVZYZ7DO/rwj6tz6P57MNROSnvRsAAAAAElFTkSuQmCC"},{"train_index":18306,"true_label":"DRUSEN","distance":2.14,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB3klEQVR4nD1SW44TQQysst0zmSTLRkj7gRAg8c0VEDfgVJyIMy18ILFaxGZnkmnbyIPAH6322y4XE5EUAAgI3If6IpAkuVCUADKxhXRKqZsw610D4z9LBUYkQfLL8eXp5sXt4WDKhMlKkf+Z71sjdBy5P51Op9v96zYdj4edhSmM7t2hJkD0AJqNu2nX9O2w3/NDdQhAEyKCvIJEIoUiNgMiDBd3Ct1lE3CFwxLMAK0n0wnzYGYiAcIkM0mll46q6EECDtAkIiGUCiZALThASmVSMjLyLxgbAoUVN92EmuHutXkZIgM1a5STlII5q9u2ArSqUsu5VvdkYbcNqVWTQEvALltc6VsmZhGtjhckTDMqJ3WNprVVRDampxD2ya+XZX6+cp77JWRolGbiEYKwwW2qGR+X8/m86NjG4+l0HGVuY7OHKsWMcThcn55lvKPI+oicehd+fbi///F7CafEfLV9TatqGmrk57t3r8Zf339+6315vgx7F1LU9I0140fo7ubm0Hrv63zR3Xl3PEzTNJwJt0cPGXajTTqOg0rbm66/l6s/idKeRKIvJg1iioheJKZoj3ArGhatFWLFiI22FF0zwpxwd1BJE3oUMqBK8cG6EHXZTAkgPChICa3b/AHfDwJR/pTOZgAAAABJRU5ErkJggg=="},{"train_index":11614,"true_label":"DME","distance":3.14,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB9ElEQVR4nGWRWU8bQQzHbY93NycQAm0ChVZq1FN96cFLP3a/Sd/aF4oqBShHwiZ7ZOf4V5tASFWPRvL453PMQ2OCh0ZsLcfqLbU/f9wJ37+BEMQ7L3GiyE1LnQNa71/Z88WTD5EyNAETM6Fdhlgd4lF3lhVX7ZMJ3U55FHwAiXSuw5ZLd0efZtPKFZ1jl4xPNRfDAaC7RN08OX59ZfKx2Xanh72QamCIhOB9x856bwfpJdmQFU1NzXwib4YNkJEQg/svj/yv5iyXfErt48N2pV/OfmYUMS/M4KB5mfqzUnL6euK3D8qgPxpD3FXJ035vy1/flFx42Xu+d+6L8UWX3+13o5YgHgNks8m8dfQsyl3SKGk61lupWiHM7F6VpRniwbBr8nQBStkVPOgwNWXBmTCinUEf6c1cdJERRJQY1jOSDuJev1Fd38JWNrgq8qI62m/4sFiYXaJQ/ZnMvcJa1N/GVi+wbSJR/a2UTQtNpCxdFJNlYa9S3ThFiObOEzdcVkWxkvfBGLL8QoSAei8ICABoJQEELc0KSr1d0BrWbmr9GhKW50EArT1qd7s0MIVN+KAGYiLejCOoBzgQCRG4zvlP2kBUw+Xr/t4XIKrTLo286mctSwigrsTu0b4uKli2uxmz0VDNAkH+h6s56zEfx3uABPwFXHlHvw4j8U8AAAAASUVORK5CYII="},{"train_index":21192,"true_label":"DRUSEN","distance":4.82,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB0ElEQVR4nGWSa25UMQyFz/HjPjot0CJAIBbAn26BRbI5NoCEhErVDtOZuZPERrllpEo4P2LFduL4fFxICoEkVmsEuxtIMPtJRloC3RcgMxMGgHtSRIhKrhVnKyTtm9o4jKbXYu5u4qLmpuJiwlekigqDambKQWwNXoqpzZmIyHQU5NoA1xUQWHl+gtrbyJ6UGZmYgDQ5NwBSjTihf42IBKypIJMSjEqVxBppOZ1STbMmRJgBiSU5R4n+8wrC5hS/uJzdS63b+6N4MxC1HSlpt63RB2PDINMU000rZf/we79JqrUUxhFZa0qtgl8+v/mAU/m+3x34xUcTkGNdTqfa8FHMzET48POOXwdvxyXoUo4Yyh4+uI3z9L49PdrracylqF/p4bHarvnoedru7Mfb63e8Ne/qYKw6o/jGQcnD9mlJnW1r1idHrzqy2AVTxs28Af/c76xEsM9SqyyougylwAfF5zoJP4myqyENhiaegJpk+Hw58UaVAMkGYZ+smBsj3A28kjUoErGCNndxAV4I0555ktBIpKLtOo3memeDWScvEhIZUGTrCpVj5hzH4NU/sc+id3U7uZ3Zjutq573f3iHqnP8fXD1CX1Z2+V+m9aS/bgb081c/7C4AAAAASUVORK5CYII="},{"train_index":26703,"true_label":"DME","distance":5.86,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB0ElEQVR4nH1Sy44TMRCsbvd4ZvNOUJAWAcuB8/7/Z3DmxusAySaQSeZluxvZiBuLLVl2V1W71dX0EpbABH+LtYTkYAZyjgNUBUwCMpvAQFUBZkaUT1VRzVGCE1V1FioQoIBXVWbAoIpAThPIFKCsjDFMwuAKY8LNKgOxVxAIBlYiiZEJIcneu3EIBisgAUYs97+uA8l2c2/xdnyauDHN9SISsTx+/XJ1m3dv3BSu2pPMNKkS0Y6ck/jYfHz7UG8+29lWh/H9itLYR662QzvIYbZv1nL4duObX+3qxYnJ4L38oJjEt46exrbb6tTFfvi+1jCFpGbL5Ub2bQhnLBdH6YfkvH0Cez8TenVXJVnydvUz1MODH87DNMSda+aLueek3UU+4HVsL7fTcrXaVw3HCZri1KV+bK9ycccQu7YNp7p2TTURI3RDsBdT39O2Xq7vMHabU6+YNUG92BSMFXGgPYs4MsRsVu4pO+TuJ1OlBYtjAM6AYhAzab6bqeRBUGQlIfsamKFG2X8TRzmYKX/dyAuUzCDFAssO/dklH4oQUuooCTMFppSngQtfSriI89NgVIot6SXlIBE4owUrrPI1zTPrH4tKQc+AOfHz4H+VZvYbfoQwNneuD54AAAAASUVORK5CYII="}],"gradcam":null,"verdict":"AUTO-REPORT","reason":"The margin 0.53 is at least 0.20 and 3 of 5 similar training cases are also DRUSEN."},"test-11":{"stub":true,"data_source":"octmnist.npz","label":"DME","label_index":1,"confidence":0.5813,"probs":{"CNV":0.0299,"DME":0.5813,"DRUSEN":0.0353,"NORMAL":0.3536},"neighbours":[{"train_index":74306,"true_label":"NORMAL","distance":1.53,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABeklEQVR4nK1SzW6UMRCzJ9n9dosoN67lGTjy1jwW4oBUlbZfvoyNJsuBInFjLvnxjGdihx9hgAQtgWTYrlUAurBO2KKBAJ5XbpAAe6s9A68gLPliAyAEortubJwAIBoEVyNsJPvDPPZ9TKXsaL09Ruu9NZ7I6A+ax5zyt2Mf01Mf+nZ3dzm3Dwz2JwOxEZ/m6+uYwru+Xa/bqT0V7YutmsF2XGooas9nshd4rwQDVos81DrHsKBskvpnmS2IbKGp3jWznc9w2uaXG+gtwunWu9S2E+2i/SGbsK8RrrTMRNC6RIu+u7SQXpZgEZIEy5dorf+sK0r7kpErpeQcVSkjAClukvo5ggXPYIFr8uzlTcBn0kqzPOJ9Cb6KblE+Lg9YruD3AcsOn2oa2VnNt9WBGFzJzKIDEYb7e0up9LUqbLfFY9ST+DWPMfaZ33WMMQ49ah7l4VAmV0/ZHUBmujvnnKnDmdwREQAm6yVv403ln1E/8gb+I/5m+k/gL8m+CEhQzdzwAAAAAElFTkSuQmCC"},{"train_index":17889,"true_label":"CNV","distance":1.99,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABu0lEQVR4nE2S4WrbQBCEd3b3JDtxUtNCKP1R+qvQ93+OPkEfoSmJU0uWdHc75RzZrhA60MfsDLeDBxG0twCACOX2wE3QqFxYXQkh4lihC5qs/bspo31FoEIh+R+EeDTFWYR3ekWE6xroYh0Xz2aFlcQZ4zo2ROiXMfU97lm+KuEWDFLdIlSlVmOzi0iNPmgylhoaATewSqPClgX7WgosWQQJBG0Nm1ug7/Pb28wovQpICagJK5ka/IblOBxfD5nBNkG8Q8k5MhT+kuD7j0/HQ55mpu3ma9ejzCWymnthzd39VrbCWuE+1SqlCHbq5j90PpymP7/L/eNdYsnFZyl0f4Wq/4zuscvHYXnefdmM+vhpk58PmqSPqL7U6G37eT8NRFWjpfQBJc8TIzzXGG37lMowUSPk126rm17zjgzPwdmQkqfCJOPfOgzs7pxHCn1AZ5KXiaBRlzHVpZxG46ZdwtFCCqbRa9XepuEgMFfBSQCvAXHJuZ+rz7IUFchSQ7zdkEfNASIvsJjnGM59cZ8Uih0AM4VS0BY5rsvW5hnn4t3gpUPtbNUMaIOESlzhuWCtrm2RTUmJuHSqjf0HoRIQ705dgJEAAAAASUVORK5CYII="},{"train_index":83872,"true_label":"DME","distance":3.48,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB30lEQVR4nD2SS26bMQyEOST9iP3HKfIA0k0P0Vt03XP3DAUCNFm0RRo7tqMHOYXiutJG0KcZkiLxfNwfjvuX/cNh+2f7sjumnJZnJr5Eq6XUPkWIgqn/oGSm/4BkTyx3hLmr9zNjhhehECoTM6UJz0IMpfYON2k7QFVN2xmSdGaaWtChEFU7QyHFGxXZmHMwekLtzATiNJUMog9TMy9nWxG4kEyaJWtCo6YZMlLK5br7TDVbtua1YmnRp17D11frabWa4W42cwVQll52bTUtNnfXk5NX7XWLrwqM4vrKt0+vm7tPGb2L2SHfDn5DCoZ0v8/rjfLBjL3UmE+rjT9mEkKWtzCkXxSBT7e3l/dad/65t16Ph2Kb6aKXxdVivVmjHuv34++ffmnzxVxqe2mLm2Up7G3/+Lw7Rm1vxb8t5vlW4VqqzlFLMKK1CGGmP6lBMumtwdAaJBkR1AF/JWdLbc0zKMxIvH86bcASDLHehk8kpQkweL5DoB9ADr8eADE6MnbSu1m2VE0IgyL6Tnlq9rhKMsf7Ea0N0zE5QxmniaJlQpHMU0jmgHk6S0BlWAiUSdGRsScEJ5tTCcVUCEPA5D8ciZCUDdhbAjpbugtHO0/JD7qfbm7vPt5/uF1v1n8BRldv5yCBuqIAAAAASUVORK5CYII="},{"train_index":27525,"true_label":"DME","distance":4.75,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABxUlEQVR4nGWRzXITQQyEWxqt12vsIoQKpxwgV248Io/JJRcKDoQcEtvr+ZGamrVTgWIOW1p9rW7Nrnx0iilDnUmj+WpAZWLdCsQ8QqkJM1TEBjmCnpLqXlVNwBausgZbCWASUrVVEmJBIIqIq2Bl8EYR5nneSDQrIgqIkBRN7ZTcRUOnoackQXhAkOjzqh7f1UrIairRIYLUwY6DnDxG2+t6Ml2/uSNoTZDGzW5zM87ff+YW26vb252tNxEe8nlzffN+O8hxpY/f7vP6y+5qYikxng5FvtZcWvMYvM5PedptVeopU34P42CPec4uAt8/FTFBpucSKd1t30527wGAMTZdG+o8rXcfNuM4HAzZHgBRegzjzfX1Vl1U2vz8K7Nmt09EGkdLKaGenuZTEdBbC62NNraay0HxnCI7os7RnAASIPYjmoc3F/VCi4JwigiQxO0BjAingyRB9o+pSQOEHfp7sMOOIYxeCDvc94sw0JXsYZcjBCxDFowOQXgPJKl9sopAsIz0B6P/3m59gV26WJ0lvX+OsFj27oZYAiDRtYvElsbL0HmRl5p2qRHnaF7Ei4v9tf0/p/dfYb/3xeV/ePZ71QL4A5zeOrviQa9QAAAAAElFTkSuQmCC"},{"train_index":53816,"true_label":"DME","distance":5.9,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB4ElEQVR4nF1Sy25UMQy1j53HzEBbKC1CReyKxBdUYsH/fwUSC0aiFX1Me9v7so1yO7NhkZz4OMdxbPMFUwRD3EfPxfs6hdCMbCDnC4AiiJnCG3holaF3FglNIhQWNA+80tmx6foxQckA1itgkZR7e7fuHqafDCimMbmFHlN4i5ETrYbdrV3e3zw85bSCm+uvcAskretNv/09rr6cvt3eTRbaEvhBFASV65PNcL2T9dnZ+3i4+bsr4zDxJcDEAsn00gf58cfzjPqm3tz/ueWv4xCq7EpmJDYc5ZMPRyWltfKkn/rn0Wyc1xwBAb2Mbl0thRSzng79MI3DNJBbCKPa9DikUnulWXceKa/Nb9lmZPFni5jV/BE+8DdGUnCwhKMk2pqUkksVWK8dM5iIVgkhAj52ZGXEnfioxtTawl2WoJyIjEBGgvbmC5gBYHKebURzKgipSzzx+b5hQkFETLFHJwqNxQr2WEiOPToFqb8qw/9TNoUuZDBxYzl4idSwKWNRHu62Tx2QYxmgtlqw5jlg2/T13KzXCAdslDb5Qu6zPuDiHEUaQXBvdAiiDRyUIhRMYR5UWiWYYmawsKBrA6Ki3Gr/xCIqwiJJRFWPRKHfU621lvQ5lVpL0U3KOaWkrEn+ATzzIE5ILcSoAAAAAElFTkSuQmCC"}],"gradcam":null,"verdict":"AUTO-REPORT","reason":"The margin 0.23 is at least 0.20 and 3 of 5 similar training cases are also DME."},"test-1":{"stub":true,"data_source":"octmnist.npz","label":"DME","label_index":1,"confidence":0.5365,"probs":{"CNV":0.001,"DME":0.5365,"DRUSEN":0.4513,"NORMAL":0.0112},"neighbours":[{"train_index":21047,"true_label":"DME","distance":1.28,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABoUlEQVR4nG2STW7bQAyF+TiUFNmOnTZAC2TRVU9QoEfKzXqvLhqgBRIjcmxLo5khWciJA8fJ42J+PnJIkAOnc5kD5KwZkk3Vci5tGWMci21hud8P+TGNBbeaS8mp9JpSVvdgOY5eyYWq4saM3M0aIgeArdRVILeemYSIEUCeQXB1v84pMrtdMEMAJQO5E8BCFCkEpuIjEaQxdcCdrEwbTjffv3L38LRJo8oPMwQG8bDpnqL6z8/Xzbi8qodt1ws5hYY1z+WTdH92VX1XL+/jVSfzBUvMo3LTVPdaNXZZY2/7dT+kKE6OX2W//vvvMdbugI45S1sT4JWVgtv56rK2VLpQ+kw5cruPq0Voek1Zfhu3q2UbFjPfxYCc5g82a01qRZDNEHmxasM4C8OI4Pv5Lq6rKDBVfHNIXbEjsBZ1t0p5wRnJ3YUCU0qB3SCs2ZqhcCRHmHr9haZ203Q4qLysFRGJ4pkeh24nTnKANNmzTp1kGsdk59/lACdn+GvAq6aLCb4nL5JjAec5D/A86g08LeBU00vvIt8UdITHnB/CjyL/A45c/4TGWHitAAAAAElFTkSuQmCC"},{"train_index":97396,"true_label":"DME","distance":1.63,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACLUlEQVR4nEWS3U4UQRCF61RV/+wOrrBCADEgWX8SY6KX3voEvoEP4Hv5Ql5qokgIovwjzMzuTFeZYS/si67K6XPOTX9wcgfIsZxEPkwndgMa1UEpABMRzRP9PzjKVbyXqS0ybNYbsXBhEN5PNra2d3am6zkODu90ab1ve8JMlFfG08393e2trdVBLBC5r30J6juDLFQR13c3X2zNdh8MDjNgD8Igp0bFi7NMECe7r9/ubUcQ9t3ATF51nbGAGmFyHeXZ7M1TvOoo0Lywdh1CYOrNwNT1VchB333/8XeUvRgnoMyL5WxtSZVz6fX5rL04PLwqlRtBEhbdX5fgzUoQ12/Iq3tyV39pbm5qYxkxQ7nv6pQIn0+PLqkayUZzdXZ6ft1ifZ0uzjv2mKC2uXpydNHTL2aZwmxnY1PPD49v2U30axxPH9cHB5eGlCYyWeO7apX4d11awqdR8PjwYfp5dnxd0PeUqpWREp3Wty0+qqqmKo2zXx7/uW7HcEM1fTARFHzQqCGP82KcySXwj66p5wX8CHC91iAaRyl0tSOwPyu9ufflxAl4JwJICilFVS5zlZRHUbFmJtoOX4eFIqaYoy/q2M9vNIUzM9ZbVSb2Eud14cglh+CGnJI7tL1/7EPLZOwBzUKYtaOBIbWCYpCuJKVisGjEyvAoQtpbAcFNGocKUIiIwXACKbkvibbhBvVEAPOAN9TYzYkBd3gZtGWyG5JDxAf0h54lsgADQ8M/Bg4TmPEoH6MAAAAASUVORK5CYII="},{"train_index":42667,"true_label":"DRUSEN","distance":2.19,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABoklEQVR4nHWS3W7UQAyFfTxO9q9byoLgtjdICCTegWfnObit4IJqV5styUzGBzmbRqhSnUgTzTdjn/gYn2QOXp8EQOiuIrSFUURAeCwCpbBa7EXMmwInoVD7HzKYQBTxBekhNF8gppdQIStdIctNzNdHhdLdDeoL1EmsUBwETMZELGrByCmMQ7Ck25TUmMBKpJqQ2PFwuvvwdtOumpKY7ZsmCFK6aMldOXdfdvtVzU90jL19ZS1DrvIRfd5vyn4lxzyyaTa3b9b2M3pFyt+G9K7PT2m9u3t32N2zv1gJMRAOm5ttOh3l883h/b7x8aFeTva9erTRH7eq7Viai/LP7/Pj+bxew36ItutW5bYcT+6ykVIcPuSdHzt7cNFGSVuVYp6tVFrLYSiJxXKuYEFj4aMIq2Do3OnZablUZYWWK5Q6+Rc6nNaPjujnKNMITL6SpE7QGT56ndOGEdFkJ91yHI+Bib99tp0ISKtJKqLKfDOsjmmpAV2nMiNnQVNiIMrSQheVVZeckfRaA4dnt18GwGVMXsYYA3b/CmxVBb9egdSk/wDDcROBxZp9mAAAAABJRU5ErkJggg=="},{"train_index":44198,"true_label":"DME","distance":3.07,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABx0lEQVR4nC2SQU8dMQyEx46z+wriqaceuCL1L7T//8f0UFrRBw/YTWxP5YUcokhfnJmMLd8FmWIWM1sTAhCQyaaYpkAX5FgYwkwSIkhyNE2DhxjckxDVKhUBCDa4NZKhfVHJSNKPd2tLTvuzdM1UGwbC1FhVAKYQ9uP8dc2Q9jX//Xq8vo8vzEQCZ07a/c1tD0/Mfnf/be35lOGRib/+Gvb8nFFu2ppvON/IOXx6JB7m9WIhsaNzOrts+zqHz2C4r8LVdo6NJj76KYKQ1NWaZNz69WI/fXtPk4x+Izzf+UIy5z4b3y/26GNSQNVd5vW0L+lz7MPXUw/7HQmQYC7YtO1RAbSmAaQ9BUwqu9llE9krQWm9v71it+tg10RrY7YJ9RPpI0UhvtvLFqYpXTfrU9p8asIIUUpMu0RCRVhpCyAEa6GMWGSAIswDAXpQUFgwkvoJq/qA1ReCltV9RX21fCKOlhUkqn9EFiz2WVOKAO1QABgfkscUHKs0K0oRIj/Jx4wckh+adTqY4Lh0PExSs1YdSJFwBlH2M1VpS/jhSI/864aUv1g0xR5qZBgpTs1JHYqZklPqby/HPHnSEzFTXzVHMOYuvv8HSKmMzYRUQ1UAAAAASUVORK5CYII="},{"train_index":23735,"true_label":"DME","distance":5.9,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABwklEQVR4nHVSy24TQRCsfsz4ldjBsojgwiV8KBd+kA8ACSVCEQnBie1dz0w36t2FC9AaaVZdtTWtqqYPeT7Ps3leis5yTqKsqiIEUaKtqJCoGLGIMCXWnJLSRoR1TeStGQEehQImJqIjE6kNTSC7WzNzhTeHQ8ibVjgIjuLuFiyQMDPVAN0G0DTaxOiDzCHMpPEekTVBlGMWbGaCMGnwJWA4fDjEkpKsWKCMZsaSSqWZtuJl9+b1bk3n55L3egaGAdbn7nzwxeb99duN1oNddSC9nK9fbTernPZ3X2777fVNLredKx9P7Z4+mtVSitUkp4e9XiyS1MPLseyw6vXOam3NsGpUOaF0fZ1d3ewuHos86mc4YvQHT6vldrlsnhZ8+Hb4WvSnsqSck/LlbHPFT9+fHw+nVrri+cxP+o4E3mrp+tLOL8fKxdUqpXusWD9ZreFgPzgQlnsYBbGXpj+sVXPC6JBDA/KIppmezJrFTJN9U4QOc1OzgDD+GdGNobuGSjcuANrw0pDMIFEcrv00g02Rxb6MDEArQBNOcVpcIAqaVopF+A2GAkUnSLFgY01y4z0yjSfsH+X4P+gIQ/58/wX/Ak3TJnQze3aEAAAAAElFTkSuQmCC"}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"The margin 0.09 between the top two classes is below 0.20."},"test-5":{"stub":true,"data_source":"octmnist.npz","label":"DME","label_index":1,"confidence":0.6166,"probs":{"CNV":0.3117,"DME":0.6166,"DRUSEN":0.046,"NORMAL":0.0258},"neighbours":[{"train_index":6591,"true_label":"DME","distance":2.23,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB9UlEQVR4nFVSXW8TMRCc3du7S5q2SVPSJEDhgTdA4oX//2sI6gOhTZtc7+z9QL4gIdYPXnm8M7ZmaAlEWWzGNbu26mB2J3KVwBmtAK4IlQPMDGBSDTJioDAPN3LzQIR79EoqVBCgbFQYqFQA29wH3eJcVUS5EQyKCEQ/aaVoEgByoJwVjXAQx+rjTPxMGUaIiNLCg2v5sL5iMQIV1ULnIFQEh7T1N5FaqGKYg/pZM2gID1Votfj07uHL9kiroY+mqSDHjmetp0nmm+219d8v047mABPc0c4n6cSzmM/rHNPp5+cfO9FJ673KtF3fN7ufs/vjrD69NJv3u18PR1q6u1zeXG0S4uW5ubGn48XbleTnx4MKDIvNbRuUOsu5P3l79+ba9oe2zyp2sbhbymt3qMWTEdebNe33qTr1Xab1cjUZukwqkXFx1W6f9l2w6ZCGTF+FDMKxQNU2GNKjm5o5kqtKkmnTzqZ8UOu7dOrZzdQj1NWkqtCffgOiap77NAkrpka4mbxy+KDubk5Ehc7di30RkCQINTeEj4nJEQUDOyCR1NQ0X7pbQcutYn5hlj4T1S3ySzGbiEuGiqllWhpXN/PEgCPgJRYgQlBAMrNrIGxM4cg4diUXYlHOMeqNjH+rMIhyKIKsJO888q9kfB0X+f8Gx3/+Afj4Ya11nnE7AAAAAElFTkSuQmCC"},{"train_index":22100,"true_label":"DME","distance":2.24,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABwklEQVR4nE1S7W4TQQwcf9xdkkJbRf2FUAX/eGLeD16grZJrsndrD/KVUkba1Uq2xztjy7dZxxBZRRUkRLIuIoyr79YEYFxIIUWCCREgFeLLCg3hKlL5VaxQNb2Y0JfuamROohQAdRLgCk0fDJmiHkJUuzCFQPTLaPQMIt2QosWKGPbTMI7D7YDuOdzcm2kL5NqWyN3+085s8Cdl893t18c92+mcy+tpbvg82tJa5+jofnh8OP1qqrOa3th1ZbDNMe2Hh6O5Pp3X9OWCzIhIRogdDze70fqz76fD/u5OlyWW66WtsWuN4+QS8/OLfD/ee0B4NHeJCL3M14gerbfmhxHX05X624eSzI7sEeWtDfIjE+YqzLVHUvrgXEMMjsWneU43ppero5enPTsijd3P3TQ7JNQUyzUT5aJuI3A55S5TQ6Kj7CMKieykZ2YkEVJT5FvoHV7aM62CW+U7tGhBZjJrD6RYK6VQI9JaiY1tK/qoJEnfgv+S/0MFgeJU5MZXrw/e6vmGaseP/9bXncaQWKYutTlAQERU0It2jdTaLdtyyZFkdHKUhPx8XVw7rG3NkytLOfOFpS7TkdR3fX9VQJH8A6q7WrhjI3rXAAAAAElFTkSuQmCC"},{"train_index":81919,"true_label":"DME","distance":2.8,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABn0lEQVR4nHWSy27bQAxF+Ropksep7QAOkF23/f+v6SqrbtwCebi2HkOy4EhOiwLhRkOd0R0N78UMgA7uDEspAiIiJFOVWIOD0woJKgVGxIC392vV7cFBHGvrN6To0YObqThAgA8YK69/oSZr+4/oKg3kQnEChNQHrJvJAQPW9gZt1UZ3l12m96skk2l2K8BgBoQEMk2Gj5tUeJPsfbMpp9Pc9KUUc4A5NYRfW1RufdxfzmPBftNP10EpyfjrjeWpJXO0eZis6ay8dP3h7q5peHx+vuK3nIVSkub6ejpduy9T3mfRog+EE+5yTkBt+7vf5fH085IxXGib864reEwNmpLQSLtDq0VdjfPD/cBvP3CL0ggikQFi2m6PbeOX81COh+E73iNSDIABiZMwszBo0X1nL2KIYUwdEpuyExOYGk5wwa76vkyMmNFCyM2lpyEsWzxxALMSGyMZMMw8V8vC6vq5IfDiHuqsGjAitLrioLcsVbMX3b+0SriLuYuDx0wgrrmaXs90V1hjErFYs+LLQx0qvOXq//LPoTvUe34C/Q+K29h9XYDkYQAAAABJRU5ErkJggg=="},{"train_index":69435,"true_label":"DME","distance":4.34,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACC0lEQVR4nD2Sy27UUAyGf19OMkmT6W0QCxZsWLLsimdnxQqWvAAIBAKplJY0M5lzs1GqtpYsWf5syZefHA5CDubODCCq4MnUyQnOWIGbeQvUCpajKJM/VlWm5w5/DPV97k7bzdipCLkTF2ZYMe+BSle3YXAdZdef73bn281l2/cbBaIo9HLO81SaVDm0GyWXpt+enp/1b/vtoPNNHYu0pma1WEkLCCSNTt3Y61kXhbzG3sFByRoR1LKA8797ffXDpzCbRuEyM2yTCxMTJ26C/rw7PQtzjUuBNFSz5yrsBLFj1DLNqeeToCmTWUpddQNYzQ36+vs+Jg5mqYpx0+0lSKkcgteqL95sbGQ5fE3HZT5o582gy1ECm7kOre/RbYereLj7dYPhXT82aUEr898/9OHT9O3oXT4psHmWoZG2l1JwWUrVz9cvT3yarqfMkmPNXeJxoJh+s4rOH3cIFxc7g8X74ZBKQ/t5XYlgKmWO5br3sdlstrtG98oGtvJFhRX5GEuKdlx/KKpjEGf1ug2N6poVFpm95uokGuThVEmU1JfM7AIlbp1YFjdyY7RErpyiSmFqmdwcYCNwYKMVyjqYQW6FmZhlERgpGVhI2TI80frFbMQC8wKFQZU1RLGjVMkPsqt1VaEnJs0FSnC4ebUnWfrqjkIE5Yew4km/AK0F5CuktQ/1GT1A2Do0/QcijTaaJwXH8QAAAABJRU5ErkJggg=="},{"train_index":74724,"true_label":"DME","distance":5.97,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB40lEQVR4nE2ST28UMQzF/WxnJjO7LYUWiRtcuCIuSHz/LwI99MAeunS7nb+JjTxbEJGiRPrlPUd+xuF8PJ0efx1/DI+/z4XZ3JzAQOzv81SsjPMb8m0puRNAHPBjLcTCGKRReLFgRICDWY3YqolksjksE8VyrwEXBhu5VQ8JwzZI5OSm7kxsZh7e7l6ATckAq1CUMYMBAYUI5IQ41NwhQo64pCTPYJCbG5yVXNSLdjf35dP7mW5+pqzn4ygy1Qafudu3Kffdqf3AD4+4k4TxXPV+JdVecp+bNteumeeh8jMEpaT8jZtWR6l1VJGSEkplfSGvhVJ7TLlRabp+lxW630mdh3GiMta6rNlL0a+53+13YilnXofTyyq2FMCvUWZ9aBvNTZ2FmdbFcJVgnBM9oSxKtiwTz0Ojna4TmoN64S55orLqOG3hqc0TQPZSHaIT3MlJn8DgaJV7wOq+9dRXItJhExJJQDcjB0c7KxF0xSYkeLTajD2yd6pRayYOoaeLrYk7V3YPkUZWl2wvMMKJXAqzK8c0EVF9tY1HdvksqW1wS/d1PpwidAu4PQklBDGwswjMARV2/SuQiJ+ADKqlgseU0z+I8OOkB2nTru3at/11h/1/VPKu+3J1e/fu9nZ/1e+7P4ZeJrgxAp1oAAAAAElFTkSuQmCC"}],"gradcam":null,"verdict":"AUTO-REPORT","reason":"The margin 0.30 is at least 0.20 and 5 of 5 similar training cases are also DME."},"test-0":{"stub":true,"data_source":"octmnist.npz","label":"CNV","label_index":0,"confidence":0.4374,"probs":{"CNV":0.4374,"DME":0.1788,"DRUSEN":0.3717,"NORMAL":0.0121},"neighbours":[{"train_index":6306,"true_label":"CNV","distance":1.7,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB1klEQVR4nF2S3W4UMQyFjxPPX3dnu/0RFwipF7z/C/EClItS6DI72ST2QRnaCrCiWNbxsaL4k5sYVeCcaC0IkE5CIVC6WBMvpLsDJ+26DuaR2ESATkMzAXdeq4uEVingbKLjTyQ6JWo8CUTR+klurSBq0EBLtkcbCwoBQbsJTu419FdxJF1JSBtHblNljd3ueHu8mkHIbnNtb9nyeLi/n2OtkBBUYoSboV9lrMt4+zmHlDN67/sge3dE7UKyEAzH+8nJUkQRg+iHvBZa8aCxctoNlyGW2A+du7s+5Esuy8vCWHPs5Hw6jIXDECWXoIOOwrycv+JSp+sZ416TdSgjEDVVg8brg+ez3H3c+w0su3gd1QadS8qVffdQOR4mZj8t6MTdVqh+KmnNUO3jbtble7p8e46TuIwpQL/gZr5Kjzp7evr5shSaSe00nENI+ijlPJeT71hKNd+WXeHCEKNSWKuTP1jTsuaqZh5MhBKDZvxK2Z7WAZ7XlL23ShGBSBBdAax8XiewXkpl+2cJbVEiWhCNwWwRWjHHxR0hCAwQPUnOk55KL81EoXvbbTvQCGkEeRa4ORDIjaoAUKZXsBqKrzS8h77VvsHwr/oubq7/nW+8vil/678BzlJP/Gin6IkAAAAASUVORK5CYII="},{"train_index":56175,"true_label":"NORMAL","distance":1.89,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB40lEQVR4nH1TTW8TQQz1sz2zH0nbqKWUI0hc4cCN/8Mv5sIdAYIikTbN7mY3YxtNKlQOCF9mrGe/sZ7f4KM2TdO2uohQjcDTgbep7bu+z69yvzo7W7fnkpucBKOo4IZVRJM+RAS0SX3q1+tVpy+1yXpGUSYnWsVxOYZIQwwG6J5F1IhImDGCOEPEyWAAteELNrUMp2ncjLCwpJRVyK3gGggH88RAgDmFmQdRFxHqQEQQZQpzYjkQgVm4gFmbZSbVKN04S+YgYkG4kwQFLoNVY5nR9GkeTYUigpPsWUU/DHe7YTosv4YdK7ODopiDBZL0Fv1Gycry4+t2Ngg3XaNEdC4p63czyl2n9uzq/ts2X9zkRuEWx/Ci78e77f5hh2i6/OKyW082WAmwNauVflpdPOdlnLe7W4PfU4im3HX5tdtRv7jr+ur6+s0yTfvB9SQPM3+ednu8QxSTrm27dZdSzuV4GIZxLoub64MgDL78VAmvcoR7VaxUcFSFh81x9FKQkhGh7mwJd13MEAGA3F3CowYREgHY4OQWFqp8YD51MigoFOEV88elRi0EM+NAFEqoKcUAiAjoxEtEFdBjAEzuKcKrIfnRmlQHqwVRL1YfMaB2/Ql9SuqMdKL8Nxj/6ax/4G/wN7IJDYkw0LIaAAAAAElFTkSuQmCC"},{"train_index":64969,"true_label":"NORMAL","distance":2.28,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABv0lEQVR4nI2S3W7UMBCF589J9ofd0m5bCdRe7Q3v/zg8QEEIVKFkN4k9c5CzXUBcMbIteT6fke0z/F5EGQC7swribEYerIggS8JCCAKWNXZegpJIIiJriCugOiKAn6xNwjixqFlFEQ4CEERoyjxbk1qDu5XKIqBUMfFkK45SeFZjmykQCGKulHkCS0D0fnPzzhyLgEKYiFgO80jbxw+3x7ZT3tfbLFAiSLTfPj4/3bbcC4ohQpTDIUIeoOPD050O3zNyLnznNQUIgLS/3z9TjMPoDG06bpnrk3SnSVO37foIJ1E5Smq5bddd262bjUrM4+w6jrJ7OGxf8jjzp27TpZTSkM+nKVR1fbNPw7fXzXQa7aMqxzig9xK2XbWH4fVrIdYf7mR58gA81FYpMebPeSpg4QyQ9cWlbTpeR5ThfJ5MhFE82B3WrJvEXvyL5wLWthR4eICBMPcxSs7ehTvIJS9GVHcB68M9gui8fD9Rrlm8waH+rYicFsuAXH1fzAesbupBXzoiUOgtqnIi5tof1bDLsSskspmZmZjLpVYdVyVZ7cGLo1VU9XV3mbz6U2WJeuNr2DX5u9x/w7/L/Bu/ANneTZWlx9E6AAAAAElFTkSuQmCC"},{"train_index":32367,"true_label":"DME","distance":5.17,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABzElEQVR4nFVSW24UQRBzdddkJpvdZLMRkQAJwQm4DifnBnygiAT2MUk/qoxqNggozbRadrX9YctHkgBgFElCT+RycwhVAFAAAWgC9JQT6EaAGmj8SickScOiJCODBCASdKZD0hRLSVMlqVgcJaRplBQWNGKku/rZEgaYyzDsdEispR/iJbG8FQdwsb7dfJJEb82SmwW5sBQMV/fv77zNxSTlOzeTd5YupFGL3rzd5VLX49DnmgYOqelV6QYM44eb2/zrMa+fpknMrR+VVQsu19fr69VG0zyzPXM+yrTdbRrarF8kZyHlvp568nkeLu9221UWsVPVbwvX7es41oNtrtfDaj16aXM77nUvXht7P+jVdvNmmsaX06MnTaU/n/Thcpq2q+R131Y3F+VxL/T6Unv2UvTzaoS30/HB5HCk5GLluXjOxtr0x09NVks70SlwP5Hu7sxurt9TFm+1F+dCksESQro+icCt+x9AiHM3aK4VpNPjgMAZAcSEgJYgwBCEiC8JxecgNRKPzViJcoV45Osg1M6JhU5gYJgK4dGr/urhztdq/g1YTYSOlJAWMM5lAlWAHuZn7b+Torca/me7/ybWdRJadyxW/04j+Rv+jWB+Ux66MwAAAABJRU5ErkJggg=="},{"train_index":61367,"true_label":"CNV","distance":5.42,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACCUlEQVR4nE1TXU8bMRDcLzt3l5BQWhCoUESFqn78/+f+ikqV+tD2gVIBjQhJLrk7e6dyiih+We3sena0HnMiJmZ6OqDHBATGf5wAwJ7l3DOzPAMem0iJyD6LhRBMRruoIiwiQtSxCl+Kqpk+FV+IxRhNz1jFhHLa0o6Gi7COmIWZhkJLANyBhnaBpvCck6OCu4Gk3GAnpqK0LQzG5HCYwp1FOI+6YaQDFwREUCJYH6vc9WJy1lzf9KN6Q5lEkL3MHNjd6/3pwZvp0Zdfg1J21uyuILJJt+bZ6fnhQUdHnfy+H0MEyctiYO8Xy3j8+iDSYtHl8/prYrVMGlOh/bTuqllY3U667Y/88XJ5lbIj627nluIoYnn/QG5xvjq92C5aV+ShSLZvITCctZvXh3nZHa+vEkzcnUC2odT5SPqqUTl5uD7/kO5aVh/cBHbX2CCk6TZWjRr1cf/kZjlU0xGGzspoHzwNucdYeWjH7y62qZ7BN2s7jpLIxL/32/t9MXCHZhbMjjj1tgjKHJQjksWgdjGfb/pg8jMY2x8REAnXdTV+GVDTnq5WLeurEMgCwVMCP0TtklDTjid7qU8eOff8FgwvDxEyVWyTTajHTfDBc7vk0+IJzyAWVRUexMxUuReCZRcGMop/AKH2Xw/lXZGdCA5huHixBzyVtTPDvHyG4mIQ4LzzIAMoRH8BqycpdRLiYcAAAAAASUVORK5CYII="}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"The margin 0.07 between the top two classes is below 0.20. Only 2 of 5 similar training cases are also CNV; at least 3 are needed."},"test-2":{"stub":true,"data_source":"octmnist.npz","label":"CNV","label_index":0,"confidence":0.4933,"probs":{"CNV":0.4933,"DME":0.0614,"DRUSEN":0.0523,"NORMAL":0.393},"neighbours":[{"train_index":82839,"true_label":"CNV","distance":1.83,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABjUlEQVR4nG1S245TMQyccXxurQSLeOB993P2I/hznhBCgECi3aYnFxsl3Z4WhE+kE3tsx8kM3+FiAkdbfPXbX+XVcbB/9j+wEkL+A2Jz2Lpubdter5mAN38DW1x7pAe9Z99muGtrd1XbmbwOBBIk61/TmhVj0IaZU3QQB0qq3gYa50nymuYQKMNunufdsmiKP+PhqB/XmBHII2ouuiwQ91xKfgRFv5qHwddUSsomccjTAKrgi46qmvLKmhKqD/tJfP/wVqoLv9Uc1R26f3gzfTfqwJJP4+n3wafxCaQ+CW09fj6/D1Je4lo/WIw+7adPIQifSTMDwrLY6Qx9aTf3cwxWTX/Am2HYn9ZfR4wyI/rosT2EHjoIX8pgpm5nkyKQ/nJ6bnR0ETAISskeahCxRoCWzobDDRI851CqlYoSemXjxgGh1NRHgyH5pTJfqIMFdTNKYuepxzYlVDcaUA0UuPeMVtk3wSvoZoO7oTramdzdZNE0tpkB3GRyybgo8Gr3YIN4B/qmvqb4ht5A4g9Jl+RQsXbyKAAAAABJRU5ErkJggg=="},{"train_index":67587,"true_label":"CNV","distance":4.3,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABwElEQVR4nHWS24oUQQyGk1S6eo66iifwxgOCV/skvqTPtIsXC4KwMlcK6uz09HRV8kuqd0AWrJtAvpyo/+c37kTkDpqfi5CDubCwWuRhlu8hADiICc6qAAd0il4mFSYLSER6JBIhcwZFis0F1naAlBFhHhidSQTixBxT1B0ggBEQfBKJMq4ioqMbJeHY0TYhbmDmLnWqG0fqssru/tqPSZiIZatd1k/L9VKs2O2v3e3v7Ye3vll1i3VGcSd9DR+mcSwv1o/fOfzukR+KCerGrOpNrZQS48b6pxfHr99eZWXRRF+6LGrTWJlrzYkZ0q+ORQkOPN9erPjzNFabhvGQ/DgxPPebVS9Jvi9Xqtecck7L/EwPu8Pi5RMC+fDn6HtC1StO2mniUy4/hvXp596IpqHK3s35Mn6n6/PdgkfqZUrFUEbkgSXxe0lkBiy8OonKqVOUwlII0DHENcDdnUSkuqEYpXqG5uCoDC1QE5mTeEADyEKU0MuJzFJc4SG+hingkW+SUBQ0LwW0ABBuMFTDXBY16txklrllToe64Q5tM0LB1hamizA7TNsegp1tNNth3qtnMz98bexD2Az7P/hv518IrifCEG/bYwAAAABJRU5ErkJggg=="},{"train_index":86601,"true_label":"NORMAL","distance":5.06,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABiElEQVR4nH1SsY4VMQyccby7xz2gAB20iI6Kj+H/aY4C6STg6Qr2vY09yAlICImLosjKOON4PHxpBoiEFGKzDglCbTrrHkLSLLPLSSAlgfDDiBQomhFA0AhlLgD81qyIeEQGjBZSlShacGtGgXYTkVDkorq2ATpnUZxBd2R21JOoCuBd1UwQx4FmmWnNmJkNgn8yZIRwf374cQS5LeuCuPYA5F+V9blc3rz+fv/A0/tnpw3RdZXkX2CtNSK8bXfP1xeb89p7IIs2pEylNra8RN8PMKvnXZB/hHqE+DMyLjvcq+nm9g6Sf27uzdflbRfzQLvJjEzpmzL5oRlh6/KYdCZ9LV3j6Cdleu+67mHtNtmywy9ia4w4F+1uTLZleZRZP+AUmjOHRHxVh5GXIT+RpSeJVtpGgUn+HvHQWQRLY+8jHGOr+bI8UJQDzPLDSB8TLB/MYRY47ZKTtvygSTJqcmaVaUZUmg5PFTiQyTKzpkFU4GAZTH/AGU0nrH+9+nfZE9jTYLXy3/ULWXcCltU4gp4AAAAASUVORK5CYII="},{"train_index":55442,"true_label":"CNV","distance":5.14,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACGUlEQVR4nCVTyW4UUQws+7m7Z6GDJokY5QACcULcyGfwIXwtt9w4cIkgSiKlZ+n1eUEv+GKpyiqXrDLdAMTMvCDcSRK7WRAnU3PhCHdmBnECCFNhQnNKFYuBmQkwgCncGs1IkthcQxIAM4+1mTEinMQ9p+RSVWKuztVKIjw8CR2bFeVsaNrdhdwO3WG07JkAd+MVZ42q3aa6cbmduqfHp67frdYxDrO2utBmd7kdqprp+6Zd+7nrp7cX6B67eeL15XVLerp+/45+zOcR6209mUy9dHf4cuWY0v4Nk8lH7V+6/ujUfrr49fMp7duE1a69+TNMKsdqu7nqJ1v0xVdXzf7DfptkGdTHbpG79dV+XzNt+9/952/SNn4+a0rT6XRapDsM5m2V7jf5VKFe+HyanMbDwzSo6DL7uFk1DymqfK/13zE1ScaHyVTlkCtamou386NfNqaqz3PQ5YYXW0yGoDnzHP3E3Sh1Px+rWoflmefJZOE81PV5yIsleKpH1qgno3OAxILKVXnOxnBWNTcnVY1wyexumjirI4KWVypMAxFiHm7KBHcPkJE7eZhFICRg4UbEeCUjUMIScABSOhWUQ1EmqHgoFRCn4oigAoXAgl9xQgQkghAU5EUPFKksKHxECCPsPxxgAikimN0qEAmAIlRAQ4Juo2hRiSqoARULBIaRkC9eBOJ1tXwtz0BEVcXOjWAVXFcAbQH8A+75c+u+iBcoAAAAAElFTkSuQmCC"},{"train_index":81062,"true_label":"CNV","distance":5.7,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAByklEQVR4nK2Sy3LbMAxFL0BItiQ7aePJOO0P9Hf69V111S76SiaxE8kUReJ2qD523RU7zCFADs+VWxLwpQyRG86hLyShKgsAuYaoBpXRAknPChEBYCTNRFgyJbRlwtDOJgp48QyILSFACDA5xIFJVISEQGiD50JrmjRzkJRkRzogQpBW5qT7w2GYvt7PkP11k2OMqXiAqHUNdse7m+6xXX7IzZvDMac5zkvpRdXex0j1+8vNcEu7O9iDhk0HYKIX+zjYJdru6qzXQftxevs0WShuLxWOj77t8X26uszUZ5Fjd4qplNxvht7endJue346hacRJbX7z6HdNp0hsRRD1zfnT/c5pktMss8fX1+FkDwuOS32Qbb68CXvL5tXL77bt99az6nEqQmN2VSeNXXax363ZRdSPo+liG4FebGUc/230V8Mfi6FY6a7teIOOwVPbko+otOkXZ69DQtkCRuTI0FRlQRpGsk5sjpTaNXmBFAtiArJVRBAyRVmsCoQqkohKwHgv2CpQ4C6shSHrotEpPxZqyAzHdlF66ysywCrVzjJ4mu0quSKa4xgsjZesyUi9NrXzSvEmpz6Btcg9PAb1JIq9l9lf4/9V/gTaT8t7rsGtmoAAAAASUVORK5CYII="}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"The margin 0.10 between the top two classes is below 0.20."},"blank":{"stub":true,"data_source":"octmnist.npz","label":"DME","label_index":1,"confidence":0.4209,"probs":{"CNV":0.0934,"DME":0.4209,"DRUSEN":0.3809,"NORMAL":0.1047},"neighbours":[{"train_index":30341,"true_label":"DME","distance":1.68,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB3ElEQVR4nHVSXW/TQBCc3Vs7TtOmH6EqCgj+AEh95oEfwD/mtyDBEyqiNG3TOMb23Q5ap490ZUt3N7dzo5mVc1FNKmJw91KYIRJf5e42pEpVgQzSCSQEJih0N01WVUJkgKBTEEUhSVOBFwVqFrgXl+iEQEkYcxFVlTm9FHePzvgV0UknNEnQ0qfziTmDMEAJIfoQSVAJTs9CIUcS2hhCQsShbepSsXpfN6VoFk9lmDWjZBqzzbrV1bmtf2PJsW7e9AXbmyeDq0hS/XCyUNvUHz9f/S1y27XYPN0dZ7ej5cXlmdfY26d8Ofxs+9xrWy3W9fummtUoPuxWl+9skIfNMKv7+by7a+x0sRAOsCZ9+fPjm+1fr22cy/33vm1LU+OXpXR8dnH0dXf/JNer9cxPV/rW99vt42a3XB7r2D5u0W621owP5XY4mS/l4pWdpLrb3Gw75zh4P9p+6L0fbyUlM6GzSCRRfMw52y4pwt0unBKBCuAleyk529g7Im2PRDQpgSkfei5W9YMng8/CUZfDRBR38fCXpZAoEQYxIkJwJ4UQ6/rRJ6YpHGeEfEiNtC47PA4CBJkPaUrcMIcCHnMXIyDwaSEy8YaQA3Co5zGIPfV5/Z9icL6IvQyGGf8AVtsurhWM4lMAAAAASUVORK5CYII="},{"train_index":63150,"true_label":"CNV","distance":1.71,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB+UlEQVR4nE2SSW5cMQxEqyhKf+rJsduZFpkOkIvk/jcIDCMxYHfbPXxJZKB2AoQLLVSkUMUn7lNkNQl4raIAHEQFyB/Lm9vt2+1yHfukqjioipt5AsAv9FI86LDaXl9d36y+9ovFOEYcJSg/CgGqHkVqcVXqMK2uNtP3YbHgB9KtOtQMpMDhkNil+9glvhMRuvlYi7c+CL3U6iuzqjA3IfhAIUXkJcYQg8Osuiar5kJoVMuVnIBiELkYek8xc2m2vLlvYVuUCECnMleQnkkSsEIJIQWeCOqzI0bMOYJwd09ms1PYntHg8Nmrwx3gJbRIUKkO02/luHu2OJ7cnYF0mpeaaW1yoXLaHV2L5ZzzbCKiIuAKQt0NwxCGYgGWjy8v59KvNusxhQGk+v4hu3Zxr12nIZz7bjH1OPve3XU7z56S8q7rmcPghwm/dR0OsFL0jiE0LJ9i4rx7Oty+6R4fnohNs/45dQrG6P1qs9RaHhejHUo/jpYztzFKY9U1jsspnXanlETiT6/Ga6emSB9VwX698PvHNCJjbjk1F/PqdhwnxXxOv04iczZxK5lbs8vqhr4Pxq6rZvV8rhjaxkaNdA/hKEGoUZFPJUSU3qxy1RiyQWuHXHbaqvFVB73xcQdbR0P1nwh4Q9kumvxXFAf08jsaSrxO/RNb9x8COxGhVqbWoQAAAABJRU5ErkJggg=="},{"train_index":14185,"true_label":"DME","distance":1.74,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABzUlEQVR4nE1SQW4bMQwcUpR2bcdOG8BIgcK99gf9Rv9/7q1t4GxjW9ZKIgvajhHuRdgZcgZD0o5gZgYK6MqBEGJKKYYlpaXAzH+hMwlprQs9Zycb0igGDtzLPFbEJCAYfBQETMKtcYxRU6l6BscTmJmYKlSFAw+bz5shl3yc3iy5TjNgiZCEN09P6wgbtZ///p7js6mqmqmFJNvH7Rr5WJIG2WgbnnGtQTnKjsqUNQ3HYoOFuKhwSwA6Vdl3VaBMi7mehMvbCiSBeitxEKEoUUh1grU5SNxzCBKH5ffFapQfxiEKWZwPr/tDta9xTOP60yoHYdmXU4VEeYzDlx0TFGZK9d+xlSKnfDz3IDyBUkSdt92I6imnVpu89E6CZn/mHhYJ+oviw5rPeQIHeTEQwTRSs6qEZq1nlHkEm+TWOjGhByGPbQaFwEBWMH0DeYFvyfiyAPLYR+kXEKQ30BfmQqrUpcOf/l2LvNXJiuadHyCA7TKWVEnFn0bXrO+iZKRmdgHdw3uvvo81886rv3e31435SarJzaXdVW+afhCSuprznKxu5M4wk4MZBYZlbyWmDxNMHrpeWKvL3QP3MBz8WUuZ57m99lpbb9rvmOp/bLYpJRx6sEcAAAAASUVORK5CYII="},{"train_index":9877,"true_label":"DME","distance":2.04,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACCUlEQVR4nEVSXWsTURQ8596zm8R8YFItlNZWEEtF8B/46qO/XH3yRQgVa4WqbUyTdDf345yRu2n1slx2dmYOh53haVU7GHOICZUnA7NnUvMgklq8g2NO3uAcUWA2R4CpkXiGgYmd8+Qd8RgEAwjek0AzFQrsQESsxVWAd060vLLjTm1EVnTsfbKYhFEMRgYCdeMZ2diFutcXLl8YZkQEMDWVlOluMp4OBQTmsgNzGUG9wWhQ1/16htjI6TwOwVj1tZExtm52fNwLEfg99E5Gz1+/cx8W+5vNxbfr1eDJG2mXGZoO9ma1vH0l583xs1s0fm+2palqitXTg+m0+fFZ/syXl74fQVe/qmlaN9tqdnoyXF6fx+VC0pU7631dTjbt7fa2V43d6UvMv9u4ZYz4/Ys9DB736NPPeXN0OKj2Ly/WTClLDFn6C/DKBnL0iO5ODpubj4sV1WzEvq5E16FdTiarL8PVzeJCNxQc2kBVCAmyptjk5obrTZMacjlozgY2p5ZlTanNUnGObVJyOVpHMlvOsuQcVCqOKaQMl7OpFpJUVe6cxRKXasrkWc3UjMrfVpPWUyppKbJSZC1RF2wAJAgpqISqquiK0KXTkZmcUtEz1EpLqPh2d5csiKC+m7azdSQRj+5B6QGV2O+RA0geQKfdPQ9S/Ce7gmHXlY4EpBSrHN7t8c9pBPwFbmxwIKepBMoAAAAASUVORK5CYII="},{"train_index":54536,"true_label":"NORMAL","distance":2.1,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABXElEQVR4nJ1RQW4UMRCsbrdnSVgSgbgiIXHlM7yZVyDxBCRCNkQzY3cV8oSgEbtcqFO7q7rcLtu7nnBTQvCC7C1CTbWuMMShimytVwBScjKpmCUk2VsYSTPLlBcDSCuWrBTjPfu8qlYsj3Oju8rVYXIwScannE+nOf3UHx/uf8795nh7Xa04RMUXUy5zy6ivj69+3C9vrl9GNvkLAHEiIZnfTZOV45RTcMlOzOYeHx7uTksnJyyZOFTB4jCFXXmU+EhKbVkLRPbxFLdRrpDis5WpOtOl7L1TZialFrjFVysRThaQzFRiG2QCinUkk0lsEDSCIimI8c3cR6cBMBjG7qJEmMf3UhzmpoFN8FQ5jDESpnyw1PgJbdYY5+gsGlZdgplb2+ZhC8zs5mmTTT3wezPYiI9/kXtRJC5jiOJZuW/+sb00cUaOwx7jujPbveiMfIbvyUsOQ/BP/D/5CxBZ88RTjiinAAAAAElFTkSuQmCC"}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"The margin 0.04 between the top two classes is below 0.20."},"noise":{"stub":true,"data_source":"octmnist.npz","label":"NORMAL","label_index":3,"confidence":0.4349,"probs":{"CNV":0.2364,"DME":0.2104,"DRUSEN":0.1183,"NORMAL":0.4349},"neighbours":[{"train_index":27205,"true_label":"DME","distance":3.01,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACC0lEQVR4nDWST2tVMRDF50wmt6+t2qIbwQ8guHHlR3fRjduiolAXav1TQSzFRd/re/W+d5PJzEhuaQgD55xMEpgfwo0TUdTMREEgcoCIaHl+hZgNs4HIHMyamGh1tTz58+0SQeTUm6JX08V0+evL2dnvR2Vq2KahX+LsxLFdbU4uPl2M+XD4Kzn1zhqcmMrq6vuHdz88kEX/jc/CKgoEpLfbNz8/fl3x/p5qdRHGmhPBdbu8eH96HlWD2Wx+PogoC/D6/O3nZSRWJ2ZqrZvuBAs3PC8abrL38BCbm0pBD54+0atrjcQuikUiz4sXycfN7c2mpGGQY9+pqclLJDQlKaaKQZAHNnl8MF3v3OTImjPXadOqgfl4knHkBdvRYigy7SYX1oky14kOjlRs9Mrt4SKrJCEDyKukXGoZmpl7RdxICjluB6MRuTiGXDmXUj2Cc1SQvJJ2O7m31e0ObIa8XJVS0kFTdTklhjfO66qc2TTtR3VOSNaarIPhirxpBknh2zopSWKxZrJyYlNICQcnSWstjVJicmsyNoK1SAHykGEoWlsAiDCXXXOEBgJkxnvD2KoREBweslNnUu9MmUPzzjyYiZQipFZLaN4pi0ALc58HqkQhZkYcThYEcM8sgPA+bylmCgTNFFp0CmeBiJBZzmR26071tH9Cwu/lXez3h+Zwxumu9O2d4r4i6D8q5JbLlh3RqQAAAABJRU5ErkJggg=="},{"train_index":86406,"true_label":"NORMAL","distance":4.07,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB6ElEQVR4nD1SXW8TQQz02L67XBLRNgLEA6D0lSckXvkR/c38Al7grUKUlo+iqO2laXq3uzbyXahWWskzHsu7M3jXZ1BxJiICgUpcTg4i0pui8ybvU0sBOT11BXniXrqhWj4SAwjMnRBiIu2NpFEQwUNL7B54VKQfL77fq+S0dDcLJDqc3IL8sL788euWFsnNwcJ5nGnT2M/H6/X11RabPAyFmBMzk5mN2843V+2z075/s7+76fY5ETET2bguPl1+/XZrlfBQ/GHTpRfLpZZUzPredXv0/uX5xV1a9NlLvWKGmQgwtGb6pV2s5q9+bq6GbO5azXx4LObohF3/oF60eszrYbe97fa9FK9mwvIWIJy1M840m20FRKKyz2jUSbs0uP5u2kZ4h4bzPmmtSK5ll2X1+FC0zvdlVrpu1SB5A/tr9dx71Nc5FZzOF5UZ8W7ZlMIoyap62GHeMwhrFonVjUZT0B/8FCLXnlmEox65w984DeSkCRxGjgaPooOyhJImdyIBAaMclHHC5jEeY2hA9J+MS8uUDOcpNk9jo0HHBaZojO3AmJeJHNsPmZlC4odoIhYyMjevJqXXMSbGAqQOhsBpADjesgezMKMDQ1/HJwhwRBP4nEVVhU/i/edRCMMACTKDmUGUAf4H/VYNCzz0uPEAAAAASUVORK5CYII="},{"train_index":85401,"true_label":"NORMAL","distance":4.59,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABzUlEQVR4nD1SQY7UMBCs6m4nO4AYxIU7R37AF/gTn+PMDzggcUECaZedZTJxbHejTla0lVhyOVWdruKntrXRe68RCIIKEgiU3mDfELniDhE7TiLCAw6YizHPbhQhg41kgoMME6GP7mBWIDQ5qRClWwEkCkAKwyMm99i1hTDvPUQFNWmT/rkHy+fD38sa4n4OH2OMQJlnw3D2Nvj1/uf92mrdtuvl8enWzi/O5xO9e102fmaM1po3qiyXTbVMRoo6o9uP1mEmMZy+PA3z+VQEgIZ3e399XOqyrK8DaGFl7XWICOcRah9HH60u6x8RRIi+DECs6NQ77Mt0mkgp71R8jD4WQHKEYzjte1FvmKZbMbhvlWWepK/bjKDVRh+x6u+5UNhqs3k2X+srYdhCgW+1FeaAt9XWayka40Fl2C9RkQjZao6NuJFNVWQLd1uomg5qmgkCjg4QAx52zZ8CYkqr05xIW47pW0+vgBjYQWQg8ssdHKQTQII7bdaRlTDPa8zXAdpBD4lwiz0WqZWHAd9zBnjS8hk7+MB+SNIB2C6eYWSyR6inUO6BpN1LIuAemPc+dwn+B3dyBda8SOFNVLPbA6SomcpbNStlsjflrvwDTL5KaTG/efoAAAAASUVORK5CYII="},{"train_index":57315,"true_label":"CNV","distance":4.66,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACEElEQVR4nDVSy24TQRDs7ul9eB07tgkRUUI4cOAC4hM48QX8OHcOHCI5sU2IHHtt7850F5q1kEajmarq6WlV8c/X1XL5uNlt4AAzg4iJiYQZ/MUMTO4F/D8+bM4M7Qc9S8aIiMGEfLBMgggJ8JKQUQwMDQqoc5D81IlooHP9ICMiNQHcQMWAAkUW5LKBZBGRfD/XnNe5hS4Ce98baBiDyc59wZn8XlL7vHp6qcAMkyrmkVg4MplK53p7fb1+6KMgeeezKV5bKzCej/UhCLR+c0WbTV82TX0zu+Sj1eN5OQp6L2nfbuGfn2Zd2dSFd9u6HtUl9n9O+il5MfLNqh590LR93nVBq7osgnuK/KMcXSwWjYRyrPvV5vg7kHk9n9xZjPxt1nT97OPdWqh9Po5mRQjCRV08dIejnk7Sn5z/Fjg8Le02rKv59UX7a+nurt1LK4jdWjv3tCNUj+ul90gHS1HbviAnDVUUce927WuIHj31Hk2jJzKIiGmV7PCi+2CWKJKZqRHgYPYUDBZRn5STcRSYa8/CAFMwZ04OP6lFkj7AXT0bwICQR3Inck+9BAMAzYFgANGIyJHtcqeQ/WQ9Z86dSZCTEI0pBk7ZeuUhSxzoHEDvarbMuYbc8xyMyFnLXFDsrahCq5M6f2igJ/CU59XJ5fTq5m3zdTxtcm6HOG3Hi3e393eL99PLpqqUTqr8D/uSYMC/nRm3AAAAAElFTkSuQmCC"},{"train_index":60656,"true_label":"NORMAL","distance":5.52,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB0klEQVR4nGWSu3IUQQxFrx7d07vetQuwKSAkIoF/ICbgt/kQgwMKP/Y9090SpYF1AEo0mqOrnp4r+pqGIQ+LXHIZcik5cco5J86SEr1nhkNkKwJAZAAzM5GyiiaCOboviN1APsLhDmci0k4AE9OBIhgTAAKiAWpuHs8l2r3DMHcRYK7FovRoBFOkAFEBujFnEYSeNb5pHjiPdl33DiKzbAZ06zMPSATtFmeZQRStO+SPjhqIdHRngrv0yUmUd6wiBCRm0nfTaTIiNCdian5lruvrV6vXkrJ+msbTNNW2sXqaXLRe3lyvtbde90ZfRHNmM58291u+unzbxgod0p4AvTlsfiGXxLRE7pluWdiPD73k5VI/P9zdPR4PfmJx+H63qg2LqzcXH+Mq38rFBzo+7ft+Oy1L4qJlsVwOcluPo/7QPJTF6qWSd8iQn9gP999N3LvpzzSE27qLH8o5OaOeKtgCPqZhUBGJu4JFRvjsQg049T6G9xEgUDMDw8zNTGubZgWRMMOcWieFNXUztXCVVATMEraYsbBZDdhmp5sdnUTQe3JYJ8RU16NIUFK4MYAabsf+uBm9mPcFHmDeg7PZ7q7n4t8cijP8Txn5Gdrfl8/hjt855Bc50iTVZQAAAABJRU5ErkJggg=="}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"The margin 0.20 between the top two classes is below 0.20."}}};
+"use strict";
+const params = new URLSearchParams(location.search);
+const view = document.body.dataset.view;
+const state = params.get("state") || ({single:"default",triage:"idle",bench:"empty"}[view]);
+const pane = document.querySelector("#panel-" + view);
+const disclaimer = "Research and teaching prototype. Not a diagnostic tool.";
+const icon = (id) => '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-' + id + '"></use></svg>';
+const esc = (value) => String(value).replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const button = (label, id, style="", glyph="") => '<button id="' + id + '" type="button" class="button ' + style + '">' + (glyph ? icon(glyph) : "") + label + '</button>';
+const badge = '<span class="badge stub">STUB DATA</span>';
+const stub = badge + '<span class="screen-reader"> STUB DATA: not a model output.</span>';
+const ready = (fn) => document.addEventListener("DOMContentLoaded",fn,{once:true});
+const tabs = [...document.querySelectorAll("[role=tab]")];
+const capture = params.has("capture");
+const classNames = ["CNV","DME","DRUSEN","NORMAL"];
+const pct = p => (p*100).toFixed(1) + "%";
+let schedule = 0;
+
+function linkTabs() {
+  const active = tabs.find(item => item.getAttribute("aria-selected") === "true");
+  if (params.has("fromTab")) active.focus({preventScroll:true});
+  function setFocus(index, focus = true) {
+    tabs.forEach((item,i) => item.tabIndex = i === index ? 0 : -1);
+    if (focus) tabs[index].focus();
+  }
+  for (const [i,tab] of tabs.entries()) {
+    tab.addEventListener("keydown", event => {
+      const move = {ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[event.key];
+      if (move !== undefined) { event.preventDefault(); setFocus(move); }
+      if (event.key === " " || event.key === "Enter") { event.preventDefault(); tab.click(); }
+    });
+    tab.addEventListener("click", e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (tab === active) {setFocus(i);return;}
+      const url = new URL(tab.href);
+      url.searchParams.set("fromTab","1");
+      location.href = url;
+    });
+  }
+  document.querySelector(".tablist").addEventListener("focusout", event => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setFocus(tabs.indexOf(active),false);
+  });
+}
+
+function heading(title, summary, showStub=false) {
+  return '<header class="screen-head"><div><h1>' + title + '</h1><p class="muted">' + summary + '</p></div>' +
+    '<img class="chapter-art" alt="" aria-hidden="true" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMjAgMTI4IiBmaWxsPSJub25lIj48dGl0bGU+T25lIHF1ZXJ5IGxpbmtlZCB0byBmaXZlIHRyYWluaW5nIGNhc2VzPC90aXRsZT48cGF0aCBkPSJNMzQgODEgbDU0IC0xNCAzMSAxNSAtNTQgMTR6IiBmaWxsPSIjMEIyNTQ1IiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTTQ5IDgxbDI1IC02IDEyIDUgLTI1IDd6IiBmaWxsPSJub25lIiBzdHJva2U9IiNGN0ZBRkMiIHN0cm9rZS13aWR0aD0iMC43IiAvPjxwYXRoIGQ9Ik0xMjMgODIgQzE2NiA4MiAxNjkgNjMgMjAyIDYzIiBmaWxsPSJub25lIiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMC44NSIgLz48cGF0aCBkPSJNMzcgNzIgbDU0IC0xNCAzMSAxNSAtNTQgMTR6IiBmaWxsPSIjMEIyNTQ1IiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTTUyIDcybDI1IC02IDEyIDUgLTI1IDd6IiBmaWxsPSJub25lIiBzdHJva2U9IiNGN0ZBRkMiIHN0cm9rZS13aWR0aD0iMC43IiAvPjxwYXRoIGQ9Ik0xMjYgNzMgQzE2NiA3MyAxNjkgNjMgMjAyIDYzIiBmaWxsPSJub25lIiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMC44NSIgLz48cGF0aCBkPSJNNDAgNjMgbDU0IC0xNCAzMSAxNSAtNTQgMTR6IiBmaWxsPSIjMEIyNTQ1IiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTTU1IDYzbDI1IC02IDEyIDUgLTI1IDd6IiBmaWxsPSJub25lIiBzdHJva2U9IiNGN0ZBRkMiIHN0cm9rZS13aWR0aD0iMC43IiAvPjxwYXRoIGQ9Ik0xMjkgNjQgQzE2NiA2NCAxNjkgNjMgMjAyIDYzIiBmaWxsPSJub25lIiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMC44NSIgLz48cGF0aCBkPSJNNDMgNTQgbDU0IC0xNCAzMSAxNSAtNTQgMTR6IiBmaWxsPSIjMEIyNTQ1IiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTTU4IDU0bDI1IC02IDEyIDUgLTI1IDd6IiBmaWxsPSJub25lIiBzdHJva2U9IiNGN0ZBRkMiIHN0cm9rZS13aWR0aD0iMC43IiAvPjxwYXRoIGQ9Ik0xMzIgNTUgQzE2NiA1NSAxNjkgNjMgMjAyIDYzIiBmaWxsPSJub25lIiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMC44NSIgLz48cGF0aCBkPSJNNDYgNDUgbDU0IC0xNCAzMSAxNSAtNTQgMTR6IiBmaWxsPSIjMEIyNTQ1IiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTTYxIDQ1bDI1IC02IDEyIDUgLTI1IDd6IiBmaWxsPSJub25lIiBzdHJva2U9IiNGN0ZBRkMiIHN0cm9rZS13aWR0aD0iMC43IiAvPjxwYXRoIGQ9Ik0xMzUgNDYgQzE2NiA0NiAxNjkgNjMgMjAyIDYzIiBmaWxsPSJub25lIiBzdHJva2U9IiM3RkQxRDgiIHN0cm9rZS13aWR0aD0iMC44NSIgLz48cGF0aCBkPSJNMjAyIDYyIGw1NCAtMTQgMzEgMTUgLTU0IDE0eiIgZmlsbD0iIzBCMjU0NSIgc3Ryb2tlPSIjN0ZEMUQ4IiBzdHJva2Utd2lkdGg9IjEuMiIvPjxwYXRoIGQ9Ik0yMTYgNjJsMzAgLTggMTQgNyAtMzEgOHoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y3RkFGQyIgc3Ryb2tlLXdpZHRoPSIxLjUiIC8+PGNpcmNsZSBjeD0iMTkxIiBjeT0iNjMiIHI9IjIiIGZpbGw9IiNGN0ZBRkMiLz48L3N2Zz4=">' + (showStub ? '<aside>' + stub + '</aside>' : '') + '</header>';
+}
+const notice = (title, detail, variant="", action="") => '<section class="card notice '+variant+'"><h2>' + title + '</h2><p>' + detail + '</p>' + action + '</section>';
+const serverHelp = 'Start the local server from the Backend folder. Open the demo from the address shown in the terminal.';
+const command = '<code class="mono">python -m uvicorn app.main:app --host 127.0.0.1 --port 8000</code>';
+function offlineError(title) {
+  return notice(title, serverHelp, "error", command + button("Retry","retry","","reset"));
+}
+function fakeRetry(defaultState="") {
+  document.querySelector("#retry")?.addEventListener("click", () => { location.search = defaultState ? "?state=" + defaultState : ""; });
+}
+function changeStatus(message) { document.querySelector("#page-status").textContent = message; }
+
+function initSingle() {
+  const fixtures = DATA;
+  let selected = ({stub:"test-6", auto:"test-7", defer:"test-1", disagreement:"test-4", gradcam:"test-2", dialog:"test-4", success:"test-6"})[state] || "";
+  if (state === "error") {
+    pane.innerHTML = heading("Single case","Inspect one OCT image at a time.") + offlineError("Local server unreachable");
+    fakeRetry();
+    return;
+  }
+  pane.innerHTML = heading("Single case","Inspect the prediction, the verdict and its supporting evidence.",state !== "empty" && state !== "loading") +
+    '<div class="screen-stack"><section class="card examples" aria-labelledby="examples-title"><div class="card-head"><h2 id="examples-title">Choose an example</h2>' +
+    button("Upload image","upload","","upload") + '<input id="file" type="file" accept="image/*" hidden></div><div id="example-row"></div>' +
+    '<p class="source-note small muted" id="source-note">Selection rule: first two test scans per class in file order, followed by a blank square and seeded noise.</p></section>' +
+    '<div id="case-result" class="screen-stack"></div></div><dialog id="neighbour-dialog" class="dialog" aria-labelledby="neighbour-title"></dialog>';
+  const results = document.querySelector("#case-result");
+  const exampleRow = document.querySelector("#example-row");
+  const upload = document.querySelector("#upload");
+  const file = document.querySelector("#file");
+  const dialog = document.querySelector("#neighbour-dialog");
+  const configured = state !== "loading" && state !== "empty";
+  upload.disabled = state === "loading";
+  let lastOpener = null;
+  const label = t => t.true_label || ({blank:"Blank square",noise:"Noise"}[t.id]);
+  if (configured) {
+    exampleRow.innerHTML = '<div class="example-row" aria-describedby="source-note">' + fixtures.thumbs.map(t =>
+      '<button type="button" class="example" data-case="'+t.id+'" aria-pressed="false" aria-label="'+esc(label(t) + (t.true_label ? ", test index " + t.id.slice(5) : ""))+'"><img class="oct" alt="" src="'+t.image+'"><span>'+esc(label(t))+'</span></button>'
+    ).join("") + '</div>';
+    exampleRow.addEventListener("click", e => {
+      const target = e.target.closest("button[data-case]");
+      if (target) { selected = target.dataset.case; showResult(false, true); }
+    });
+  } else {
+    exampleRow.innerHTML = state === "loading" ? '<p class="small muted">Loading example images…</p>' : '<p class="small muted">No example images are available. You can still choose an image file.</p>';
+    document.querySelector("#source-note").hidden = true;
+  }
+  upload.addEventListener("click", () => file.click());
+  file.addEventListener("change", () => {
+    const picked = file.files[0];
+    if (!picked) return;
+    const error = !picked.type.startsWith("image/") ? "Choose an image file." : picked.size > 5*1024*1024 ? "That file is larger than 5 MB." : "";
+    if (error) { changeStatus(error); results.insertAdjacentHTML("afterbegin",notice("Upload error",error,"error")); }
+    else { changeStatus("Image chosen. The prototype displays saved examples."); results.insertAdjacentHTML("afterbegin",notice("Image chosen",esc(picked.name) + " · This prototype displays saved examples.")); }
+    file.value="";
+  });
+  function showResult(openDialog=false, announce=false) {
+    const sample = fixtures.thumbs.find(t => t.id === selected);
+    exampleRow.querySelectorAll("[data-case]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.case === selected)));
+    if (!sample) {
+      const title = state === "loading" ? "Loading example images…" : state === "empty" ? "No examples yet" : "Choose an image to begin";
+      const detail = state === "loading" ? "The selected image and evidence will appear here." : "The selected image, predicted class, verdict and evidence will appear here.";
+      results.innerHTML = notice(title,detail,state === "loading" ? "loading" : "");
+      if (state === "loading") { results.setAttribute("aria-busy","true"); changeStatus(title); }
+      return;
+    }
+    const r = fixtures.predictions[selected];
+    if (announce) changeStatus(r.verdict + ". " + r.reason);
+    const d = r.verdict === "DEFER TO CLINICIAN";
+    const count = r.neighbours.filter(n => n.true_label !== r.label).length;
+    const different = '<span class="different">differs from prediction</span>';
+    const probs = classNames.map(name => {
+      const value = r.probs[name];
+      return '<div class="prob-row"><span>'+name+'</span><span class="track" aria-hidden="true"><span class="fill" style="width:'+pct(value)+'"></span></span><span>'+pct(value)+'</span></div>';
+    }).join("");
+    const neighbours = r.neighbours.map((n,i) => '<button type="button" class="neighbour" data-neighbour="'+i+'" aria-haspopup="dialog" aria-label="Inspect training case '+n.train_index+', true label '+n.true_label+(n.true_label !== r.label ? ', differs from prediction' : '')+'"><img class="oct" src="'+n.image+'" alt=""><strong>'+n.true_label+'</strong>'+(n.true_label !== r.label ? different : '')+'</button>').join("");
+    results.innerHTML = '<section class="verdict '+(d?"defer":"auto")+'" aria-label="Verdict">'+icon(d?"warn":"check")+'<div><strong>'+r.verdict+'</strong><p>'+esc(r.reason)+'</p><p class="verdict-disclaimer">'+disclaimer+'</p></div></section>' +
+      '<div class="result-grid"><section class="card"><h2>Selected image</h2><figure class="selected-image"><img class="oct" src="'+sample.image+'" alt="'+esc("Selected image: "+label(sample))+'"><figcaption><strong>'+esc(label(sample))+(sample.true_label ? " test case" : "")+'</strong><p class="muted small">28×28 greyscale, enlarged for display</p></figcaption></figure></section>' +
+      '<section class="card"><h2>Prediction</h2><div class="prediction-body"><div><div class="prediction-value">'+r.label+'</div><p class="prediction-confidence numbers">'+pct(r.confidence)+'</p><p class="small muted">model confidence (not calibrated)</p></div><figure><div class="probabilities numbers" aria-label="Class probabilities">'+probs+'</div><figcaption class="small muted source-note">Class scores before the abstention rule.</figcaption></figure></div></section></div>' +
+      '<div class="evidence"><section class="card"><div class="card-head"><h2>Similar training cases</h2><span class="small muted">True labels</span></div>' +
+      (count >= 3 ? '<p class="disagreement small">Neighbour disagreement: '+count+' of 5 labels differ from '+r.label+'.</p>' : "") +
+      '<figure><div class="neighbours">'+neighbours+'</div><figcaption class="small muted">Selection rule for retrieval: five closest training cases in the model’s features. This stub uses deterministic selections. Labels come from the training split.</figcaption></figure></section>' +
+      '<section class="card"><h2>Grad-CAM</h2><figure><div class="grad-null'+(state === "gradcam" ? " grad-featured" : "")+'">'+icon("scan")+'<strong>Heat map unavailable</strong></div><figcaption class="small muted">The heat map shows where the model looked. It is not proof of its reasoning.</figcaption></figure><dl class="occlusion"><div><dt><strong>Occlusion check</strong></dt><dd>Before and after confidence will appear here.</dd></div><div><dt class="screen-reader">Status</dt><dd>Unavailable</dd></div></dl></section></div>';
+    const h = document.querySelector(".screen-head");
+    if (!h.querySelector("aside")) h.insertAdjacentHTML("beforeend",'<aside>'+stub+'</aside>');
+    for (const opener of results.querySelectorAll("[data-neighbour]")) opener.addEventListener("click", () => inspect(r, opener));
+    if (openDialog) {
+      const opener = results.querySelectorAll("[data-neighbour]")[r.neighbours.findIndex(n => n.true_label !== r.label)] || results.querySelector("[data-neighbour]");
+      inspect(r,opener);
+    }
+  }
+  function inspect(r, opener) {
+    lastOpener = opener;
+    const n = r.neighbours[Number(opener.dataset.neighbour)];
+    dialog.innerHTML = '<header class="dialog-head"><h2 id="neighbour-title">Training case '+n.train_index+'</h2>'+button("Close","close-dialog","","close")+'</header>' +
+      '<div class="dialog-body"><figure><img class="oct" alt="Training case '+n.train_index+', true label '+n.true_label+'" src="'+n.image+'"><figcaption class="small muted source-note">28×28 greyscale, enlarged for display</figcaption></figure>' +
+      '<dl><div><dt>True label</dt><dd>'+n.true_label+'</dd></div><div><dt>Predicted class of selected image</dt><dd>'+r.label+'</dd></div><div><dt>Distance in retrieval space</dt><dd class="numbers">'+n.distance.toFixed(2)+'</dd></div></dl></div>' +
+      '<div class="dialog-foot"><p class="small muted">Selected from the training split by the stub retrieval fixture. '+(n.true_label !== r.label ? '<strong class="different">differs from prediction</strong>' : '')+'</p><p class="small source-note">'+disclaimer+'</p></div>';
+    dialog.querySelector("#close-dialog").addEventListener("click", () => dialog.close());
+    dialog.showModal();
+    dialog.querySelector("#close-dialog").focus();
+  }
+  dialog.addEventListener("close", () => lastOpener?.focus({preventScroll:true}));
+  showResult(state === "dialog");
+}
+
+function initTriage() {
+  const data = DATA.triage;
+  const {steps,params:rules} = data;
+  let mode = ["running","ageing","paused","finished"].includes(state) ? state : "idle";
+  let index = -1;
+  const promotions = steps.map((step, i) => step.priority.filter(q => q.priority > (steps[i-1]?.priority.find(prev => prev.id === q.id)?.priority ?? rules.urgency[q.label])));
+  if (mode === "ageing") index = promotions.findIndex(events => events.length);
+  if (mode === "running" || mode === "paused") index = 11;
+  if (mode === "finished") index = steps.length-1;
+  pane.innerHTML = heading("Triage","Compare first-in, first-out ordering with a simulated priority queue.", !["error","loading","empty"].includes(state));
+  if (state === "error") { pane.insertAdjacentHTML("beforeend",offlineError("Triage stream unavailable")); fakeRetry(); return; }
+  if (state === "loading") { pane.insertAdjacentHTML("beforeend",notice("Loading triage stream…","Both lanes will be ready when the stream loads.","loading")); pane.setAttribute("aria-busy","true"); return; }
+  const empty = state === "empty";
+  pane.insertAdjacentHTML("beforeend",'<div class="screen-stack"><section class="card queue-controls" aria-label="Replay controls"><div class="queue-status"><span id="run-status" class="badge soft"></span><strong class="numbers" id="tick"></strong></div><div class="buttons">'+button("Start","run","primary","play")+button("Reset","reset","","reset")+'</div></section>' +
+    '<div id="event" class="card event"></div><div class="lanes"><section class="card lane" id="fifo" aria-label="FIFO lane"></section><section class="card lane" id="priority" aria-label="Priority lane"></section></div>' +
+    '<p class="small muted">Both lanes receive the same test stream (seeded shuffle). Replay advances every 300 ms. “Urgent” uses the highest base priority in the simulation. Smaller mean position is earlier in the queue.</p></div>');
+  const status = document.querySelector("#run-status");
+  const tick = document.querySelector("#tick");
+  const runButton = document.querySelector("#run");
+  const reset = document.querySelector("#reset");
+  const eventBox = document.querySelector("#event");
+  let lastEvent = "";
+  function lane(name, sorted, step, label, explanation) {
+    const section = document.querySelector("#"+name);
+    const prevScroll = section.querySelector("ol")?.scrollTop || 0;
+    const mean = step?.stats["urgent_mean_pos_"+name];
+    const id = sorted.length ? Math.min(...sorted.map(q => q.id)) : null;
+    const age = step?.stats["oldest_wait_"+name];
+    const current = step?.["served_"+name];
+    const rows = sorted.map(q => {
+      const urgent = rules.urgency[q.label] === Math.max(...Object.values(rules.urgency));
+      const flags = [urgent ? "Urgent" : "", q.promoted ? "Promoted" : "", q.priority == null ? "" : "Weight "+q.priority].filter(Boolean);
+      return '<li class="queue-item'+(q.promoted?" promoted":"")+(q.id===step.arrived && !capture && mode!=="paused" ? " step-in" : "")+'"><span class="id">#'+q.id+'</span><strong>'+q.label+'</strong><span class="flags">'+flags.join(" · ")+'</span></li>';
+    }).join("");
+    section.innerHTML = '<header class="lane-head"><h2>'+label+'</h2><p class="muted small">'+explanation+'</p></header><dl class="lane-stats numbers"><div><dt>Mean position of urgent cases</dt><dd>'+(mean == null ? "—" : mean.toFixed(1))+'</dd></div><div><dt>Oldest waiting case</dt><dd>'+(id == null ? "—" : "#"+id+" · "+age+" steps")+'</dd></div></dl>' +
+      '<p class="lane-now">'+(current == null ? "No case read at this step" : "Read this step · #"+current+" "+rules.labels[current])+'</p><div class="queue-body">'+
+      (rows ? '<ol class="queue-items" aria-label="'+label+' waiting order">'+rows+'</ol>' : '<p class="empty">'+(empty ? "No cases in this lane." : "No cases waiting.")+'</p>')+'</div>';
+    if (rows) section.querySelector("ol").scrollTop = prevScroll;
+  }
+  function draw(announce=false) {
+    const step = steps[index];
+    const active = mode === "running" || mode === "ageing";
+    status.textContent = empty ? "Empty" : ({idle:"Ready",running:"Running",ageing:"Running",paused:"Paused",finished:"Complete"}[mode]);
+    tick.textContent = empty ? "No test cases" : index < 0 ? "Ready to replay" : "Step " + (step.t+1) + " of " + steps.length;
+    runButton.innerHTML = icon(active?"pause":"play") + (active?"Pause":mode==="paused"?"Resume":mode==="finished"?"Replay":"Start");
+    runButton.disabled = empty;
+    reset.disabled = empty || mode === "idle";
+    const events = step ? promotions[index] : [];
+    if (events.length) {
+      lastEvent = events.map(q => "Ageing rule: case "+q.id+" promoted after "+(step.t-q.id)+" steps.").join(" ");
+      if (announce) changeStatus(lastEvent);
+    }
+    eventBox.classList.toggle("promoted", Boolean(lastEvent));
+    eventBox.innerHTML = icon("clock")+'<span>'+(empty ? "No triage stream is available." : lastEvent || "Ageing rule: priority rises every "+rules.age_limit+" waiting steps.")+'</span>';
+    lane("fifo",(step?.fifo || []).map(id => ({id,label:rules.labels[id]})),step,"FIFO","Read by arrival order");
+    lane("priority",step?.priority || [],step,"Priority","Read by weight, then arrival order");
+  }
+  function start() {
+    clearInterval(schedule);
+    schedule = setInterval(() => {
+      index++;
+      mode = index === steps.length-1 ? "finished" : "running";
+      draw(true);
+      if (mode === "finished") {clearInterval(schedule); changeStatus("Replay complete.");}
+    },300);
+  }
+  runButton.addEventListener("click", () => {
+    if (mode === "running" || mode === "ageing") {
+      clearInterval(schedule); mode="paused"; draw(); changeStatus("Replay paused."); return;
+    }
+    if (mode === "finished") { index=-1; lastEvent=""; }
+    mode="running"; if (index<0) index=0; draw(); start(); changeStatus("Replay running.");
+  });
+  reset.addEventListener("click", () => { clearInterval(schedule); index=-1; mode="idle"; lastEvent=""; draw(); runButton.focus(); changeStatus("Replay reset."); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && (mode === "running" || mode === "ageing")) { clearInterval(schedule); mode = "paused"; draw(); }
+  });
+  draw();
+  if (!capture && (mode === "running" || mode === "ageing")) start();
+}
+
+function initBenchmark() {
+  pane.innerHTML = heading("Benchmark","Compare model performance across the MedMNIST datasets."); if (state !== "error" && state !== "loading") { const header = pane.querySelector(".screen-head"); header.insertAdjacentHTML("beforeend", '<aside class="bench-stub">'+stub+'<p class="small muted">Case and triage demo</p></aside>'); }
+  if (state === "error") {pane.insertAdjacentHTML("beforeend",offlineError("Benchmark unavailable")); fakeRetry("empty"); return;}
+  const empty = state === "empty" || state === "loading";
+  const options = ["Macro-F1","Accuracy","AUC","Balanced accuracy"];
+  const scale = ["a","b","c","d","e"];
+  const legend = '<div class="legend"><span>Lower ranked</span><span class="ramp" aria-hidden="true">'+scale.map(key=>'<i class="rank-'+key+'"></i>').join("")+'</span><span>Higher ranked</span></div>';
+  pane.insertAdjacentHTML("beforeend",'<div class="screen-stack"><section class="card bench-toolbar" aria-label="Benchmark controls"><div class="metric-control"><label for="metric"><strong>Metric</strong></label><select id="metric"'+(empty?" disabled":"")+'>'+options.map(m=>'<option>'+m+'</option>').join("")+'</select><span class="badge soft">n = 3 seeds</span></div>'+(!empty?legend:"")+'</section><div id="bench-body" class="screen-stack"></div></div>');
+  const body = document.querySelector("#bench-body");
+  if (empty) {
+    body.innerHTML = state === "loading" ? notice("Loading benchmark…","Waiting for the saved results.","loading") : notice("No results yet","The benchmark will appear when runs are saved to results/metrics.csv.");
+    if (state === "loading") body.setAttribute("aria-busy","true");
+    return;
+  }
+  const modelNames = ["Baseline CNN","Deep CNN","Residual CNN","ResNet-18","MobileNetV2","EfficientNet-B0"];
+  const datasetNames = ["OCTMNIST","BloodMNIST","DermaMNIST","PathMNIST","PneumoniaMNIST","RetinaMNIST"];
+  const samples = ["a","b","c","d","e","e"];
+  const metric = document.querySelector("#metric");
+  let openedButton = null;
+  function drawGrid() {
+    const rows = modelNames.map((name,row) => '<tr><th scope="row">'+name+'</th>'+datasetNames.map((dataset,col) => {
+      const swatch=samples[(row*5 + col*2 + metric.selectedIndex)%samples.length];
+      return '<td><button class="cell rank-'+swatch+'" type="button" data-model="'+row+'" data-dataset="'+col+'" aria-pressed="false" aria-controls="matrix-slot" aria-label="'+name+' on '+dataset+', mean, standard deviation and rank placeholders. Show confusion matrix."><strong>X.XX ± X.XX</strong><span>Rank R</span></button></td>';
+    }).join("")+'</tr>').join("");
+    body.innerHTML = '<figure class="card bench-grid"><div class="card-head"><h2>Model comparison</h2><span class="badge soft">PLACEHOLDERS</span></div><div class="table-scroll"><table class="data-table"><caption class="small muted">'+metric.value+' · mean ± standard deviation across seeds</caption><colgroup><col class="model-col"><col span="6"></colgroup><thead><tr><th scope="col">Model</th>'+datasetNames.map(d=>'<th scope="col">'+d+'</th>').join("")+'</tr></thead><tbody>'+rows+'</tbody></table></div><figcaption class="small">Rank colours illustrate the scale within each dataset. Measured values and interpretation will appear when the results file is available.</figcaption></figure><div id="matrix-slot"></div><aside class="card cd-slot"><h2>Critical difference diagram</h2><p class="small muted source-note">Optional figure · available when an approved diagram and its interpretation are supplied.</p></aside>';
+    for (const control of body.querySelectorAll(".cell")) control.addEventListener("click", () => showMatrix(control, true));
+  }
+  function showMatrix(control, interact=false) {
+    openedButton?.setAttribute("aria-pressed","false");
+    openedButton = control;
+    control.setAttribute("aria-pressed","true");
+    const model = modelNames[Number(control.dataset.model)];
+    const dataset = datasetNames[Number(control.dataset.dataset)];
+    const box = document.querySelector("#matrix-slot");
+    const frame = (content) => '<section class="card matrix" aria-labelledby="matrix-title"><div class="matrix-head"><div><h2 id="matrix-title" tabindex="-1">Confusion matrix</h2><p class="small muted source-note">'+model+' · '+dataset+'</p></div>'+button("Close","close-matrix","","close")+'</div>'+content+'</section>';
+    let content;
+    if (state === "matrix-error") content = '<p class="empty">Confusion matrix unavailable for this model and dataset.</p>';
+    else if (state === "matrix-loading") content = '<p class="empty" aria-busy="true">Loading confusion matrix…</p>';
+    else if (dataset === "OCTMNIST") content = '<figure><table class="data-table matrix-table"><caption class="small muted">True class by row · predicted class by column · seed S</caption><thead><tr><th scope="col">True / predicted</th>'+classNames.map(c=>'<th scope="col">'+c+'</th>').join("")+'</tr></thead><tbody>'+
+      classNames.map((row,i) => '<tr><th scope="row">'+row+'</th>'+classNames.map((_,j) => '<td class="matrix-cell rank-'+(i===j?"e":scale[(i+j)%3])+'">XX</td>').join("")+'</tr>').join("")+
+      '</tbody></table><figcaption class="small">Colour and counts are placeholders. Add a written interpretation of the strongest confusions after the matrix is available.</figcaption></figure>';
+    else content = '<p class="empty">This dataset’s matrix has no design fixture.</p>';
+    box.innerHTML = frame(content);
+    box.querySelector("#close-matrix").addEventListener("click", () => {box.innerHTML=""; control.setAttribute("aria-pressed","false"); openedButton=null; control.focus();});
+    if (interact) box.querySelector("#matrix-title").focus();
+  }
+  metric.addEventListener("change", () => {openedButton=null; drawGrid(); changeStatus(metric.value + " selected.");});
+  drawGrid();
+  if (["matrix","matrix-error","matrix-loading"].includes(state)) showMatrix(body.querySelector(".cell"));
+}
+
+ready(() => {
+  linkTabs();
+  if (view === "single") initSingle();
+  if (view === "triage") initTriage();
+  if (view === "bench") initBenchmark();
+});
+
+
+
+</script>
+</body>
+</html>

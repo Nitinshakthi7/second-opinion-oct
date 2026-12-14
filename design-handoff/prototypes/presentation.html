@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Second Opinion · Motion presentation</title>
+<style>
+:root{--ink:#08131f;--paper:#f7f4ec;--fire:#ff6738;--line:#90a4b4;--sea:#8be1d3;--mono:Consolas,'Courier New',monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--paper);font:16px Arial,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;position:relative}
+#stage{width:1280px;height:720px;position:absolute;overflow:hidden;transform-origin:center;isolation:isolate;background:var(--ink);--tone:var(--fire)}
+#stage.paper{background:var(--paper);color:var(--ink);--tone:#a63514}
+#stage.signal{background:var(--fire);color:var(--ink);--tone:var(--ink)}
+#mesh{opacity:.094;position:absolute;inset:0;z-index:-1}.signal #mesh{opacity:.065}
+header,footer{position:absolute;display:flex;align-items:center;justify-content:space-between;left:56px;right:56px;height:54px;z-index:3}
+header{top:12px;border-bottom:1px solid currentColor}footer{bottom:12px;border-top:1px solid currentColor;font-size:17px}
+.m,header,.tag,small{font: bold 16px var(--mono);letter-spacing:1.1px;text-transform:uppercase}
+header{font-size:17px}.tag{display:inline-block;padding:5px 9px;background:#fff3bf;color:#5c4500;letter-spacing:.7px}
+.logo{display:inline-flex;align-items:center;gap:13px}.logo svg{color:var(--tone)}
+section{position:absolute;inset:66px 56px;overflow:visible}.abs{position:absolute}
+h1,h2,p{margin:0}h1,h2,.big{font-weight:800;letter-spacing:-.045em;line-height:.92}
+h2{font-size:74px}h1{font-size:155px}p{font-size:28px;line-height:1.27;letter-spacing:-.025em}em{font-style:normal;color:var(--tone)}
+b{font-weight:700}.stroke{color:transparent;-webkit-text-stroke:2px var(--paper)}
+.lead{font:700 20px var(--mono);text-transform:uppercase;letter-spacing:1.6px;color:var(--tone);display:flex;gap:15px;align-items:center}
+.lead:before{content:"";width:45px;height:3px;background:currentColor}
+.tiny{font:17px var(--mono);letter-spacing:.05px}
+.scan{image-rendering:pixelated;display:block;object-fit:fill;background:#000}
+.rail{border:1px solid var(--line);padding:10px;position:absolute;background:var(--ink);color:var(--paper)}
+.corners:before,.corners:after{content:'';position:absolute;width:32px;height:32px;border:4px solid var(--tone)}
+.corners:before{top:-3px;left:-3px;border-right:0;border-bottom:0}.corners:after{right:-3px;bottom:-3px;border-left:0;border-top:0}
+#sweep{position:absolute;left:-16px;right:-16px;height:3px;background:var(--fire);box-shadow:0 0 16px var(--fire)}
+#sweep:before{content:'';position:absolute;background:var(--fire);width:11px;height:11px;top:-4px}
+#curves{position:absolute;top:-66px;right:-56px;width:655px;height:720px;overflow:hidden}
+.plot{width:603px;top:118px;right:0}.bar{display:grid;gap:18px;grid-template-columns:115px 1fr 93px;align-items:center;height:84px;border-top:1px solid var(--line);font:bold 24px var(--mono)}
+.track{height:23px;border-right:1px solid var(--line)}.bar i{background:var(--paper);display:block;height:100%;transform-origin:left}.bar strong{text-align:right}.bar.top{color:var(--fire)}.top i{background:currentColor}
+#cards{display:flex;justify-content:space-between;top:216px;width:100%}.plate{width:198px;padding:10px;border:1px solid var(--line);background:var(--ink)}.plate strong{font-size:26px;display:block;margin-top:12px}.plate .tiny{margin:6px 0 0;font-size:16px}.plate .scan{height:176px;width:176px}.plate .m{margin-bottom:10px}
+#rule{font-size:143px;line-height:.88;letter-spacing:-.045em}#ruleCopy{max-width:1070px;font-size:31px;line-height:1.2}
+.box{padding:22px 25px;border:2px solid;position:absolute;font-size:30px;font-weight:bold;background:var(--paper);letter-spacing:-.04em}.box small{display:block;margin-bottom:9px}
+#lanes{position:absolute;top:197px;width:100%}.lane{position:relative;height:120px}.slot{position:absolute;width:96px;height:86px;border:1px solid var(--line);display:grid;place-content:center;text-align:center;background:var(--ink);font:700 30px var(--mono);gap:2px}
+.slot small{font-size:14px;letter-spacing:.3px}.slot.special{color:var(--ink);background:var(--fire);border-color:var(--fire);z-index:3}
+.slot.urgent{color:var(--sea);border-color:var(--sea)}
+#table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:24px;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:13px 2px;border-top:1px solid var(--ink);white-space:nowrap}
+td:first-child,th:first-child{text-align:left;width:29%}th{font:700 17px var(--mono);text-transform:uppercase}
+#cut{position:absolute;inset:0;background:var(--fire);z-index:4;pointer-events:none;transform:scaleX(0);transform-origin:left}
+#transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 18px 14px;border-top:1px solid var(--line)}
+#scrub{flex:0 0 100%;margin:0;height:18px;accent-color:var(--fire);cursor:pointer}
+button,a,select,input{font:600 15px Arial,sans-serif;color:inherit;accent-color:var(--fire)}
+button,a,select,.pick{background:var(--ink);border:1px solid var(--line);border-radius:4px;text-decoration:none;padding:10px 14px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button svg{width:17px;height:17px}button.primary,.pick{background:var(--fire);color:var(--ink);border-color:var(--fire);font-weight:bold}
+button:hover,a:hover,select:hover,.pick:hover,button[aria-pressed=true]{background:var(--sea);color:var(--ink)}
+:is(button,a,select,input):focus-visible,.pick:focus-within{outline:3px solid var(--sea);outline-offset:3px}
+select{max-width:220px}option{color:var(--paper);background:var(--ink)}#clock{font:16px var(--mono);margin:0 10px}#play{min-width:98px}
+.push{margin-left:auto}button:disabled{cursor:default;border-style:dashed;color:var(--line);background:var(--ink)}
+dialog{width:min(740px,94vw);padding:26px;background:var(--ink);color:var(--paper);border:1px solid var(--line);max-height:92dvh}
+dialog::backdrop{background:#000b}dialog h2{font-size:36px;margin:5px 0 18px}
+dialog p,#message{font-size:18px;line-height:1.42;margin:13px 0;letter-spacing:0}
+.close{float:right}.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#examples button{flex-direction:column;padding:6px;font-size:13px}#examples img{width:60px;height:60px}
+#message{color:var(--sea)}[hidden],.film #transport{display:none!important}
+@media(max-width:1090px){#transport{gap:5px;padding:5px 8px 8px}button,a,select{padding:8px;font-size:14px}#clock{margin:0 4px;font-size:14px}#play{min-width:78px}}
+@media(max-width:890px){#clock{display:none}#transport .push{margin:0}#transport{justify-content:center}#chapter{max-width:150px}}
+</style></head>
+<body><main aria-label="Retinal OCT explainer"><div id="stage">
+<svg id="mesh" width="1280" height="720" aria-hidden="true"><defs><pattern id="lines" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M0 48V0H48" fill="none" stroke="currentColor" stroke-width="1.5"/></pattern></defs><rect width="100%" height="100%" fill="url(#lines)"/></svg>
+<header><span class="logo"><svg width="32" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="11" cy="12" rx="10" ry="10"/><ellipse cx="21" cy="12" rx="10" ry="10"/><circle cx="16" cy="12" r="2" fill="currentColor"/></svg>Second Opinion</span><span id="chapterText"></span><span class="tag" id="flag"></span></header>
+<section>
+<svg id="curves" viewBox="0 0 655 720" aria-hidden="true"></svg>
+<div class="abs lead" style="top:85px" data-at=".1">Retinal OCT classification</div>
+<h1 class="abs" style="top:144px"><span style="display:block" data-at=".2">Second</span><span style="display:block;position:relative" data-at=".52"><span class="stroke" aria-hidden="true">Opinion</span><em id="fill" class="abs" style="inset:0">Opinion</em></span></h1>
+<p class="abs" style="top:496px;font-size:34px" data-at="1.5">When should a model <b>hold back?</b></p>
+</section>
+<section hidden>
+<div class="abs lead" style="top:82px" data-at="0">The input</div>
+<h2 class="abs" style="top:135px;font-size:95px" data-at=".18">One scan.<br><em>Four classes.</em></h2>
+<p class="abs" style="top:368px;width:610px" data-at=".65">Each OCT image becomes a grid of<br>28 × 28 greyscale pixels.</p>
+<div class="abs m" style="top:500px;font-size:24px" data-at="1.2">CNV &nbsp; / &nbsp; DME &nbsp; / &nbsp; DRUSEN &nbsp; / &nbsp; NORMAL</div>
+<div class="rail corners" id="query" style="top:55px;right:25px"><img id="scan" class="scan" width="420" height="420" alt="Selected OCT input enlarged for display"><div id="sweep"></div></div>
+<div class="abs tiny" id="source" style="top:523px;right:0;width:490px;text-align:center"></div>
+</section>
+<section hidden>
+<div class="abs lead" style="top:60px" data-at="0" id="scoreLead">Class scores</div>
+<h2 class="abs" style="top:122px;font-size:70px" data-at=".15" id="scoreTitle">Top prediction</h2>
+<div class="big abs" style="top:216px" id="className" data-at=".36"></div>
+<div class="big abs" style="top:363px;font-size:92px;color:var(--tone)" id="conf" data-at=".67"></div>
+<div class="abs plot" id="plot"></div>
+<p class="abs" style="top:507px" id="cal" data-at="1.9"></p>
+</section>
+<section hidden>
+<h2 class="abs" style="top:30px" data-at="0">Do the neighbours <em>agree?</em></h2>
+<svg class="abs" width="1168" height="145" style="top:111px" id="tree" aria-hidden="true"></svg>
+<div id="cards" class="abs"></div>
+<p id="count" class="abs" style="top:537px;font-size:25px" data-at="2.45"></p>
+</section>
+<section hidden>
+<div class="abs lead" style="top:54px" id="decisionTitle" data-at="0">Selective abstention</div>
+<h2 class="abs" style="top:120px" id="rule"></h2>
+<p id="ruleCopy" class="abs" style="top:419px" data-at="1"></p>
+</section>
+<section hidden>
+<div class="abs lead" style="top:44px" data-at="0">A limitation of the proposed method</div>
+<h2 class="abs" style="top:98px" data-at=".14">Two outputs. <em>One backbone.</em></h2>
+<svg class="abs" width="1168" height="280" style="top:192px" aria-hidden="true"><path id="fork" d="M 100 139 H 578 C 721 139 654 70 820 70 M 578 139 C 721 139 654 214 820 214" fill="none" stroke="#a63514" stroke-width="3" pathLength="1" stroke-dasharray="1"/></svg>
+<div class="box" style="top:281px;left:0;width:220px" data-at=".4"><small>01 / Input</small>OCT scan</div>
+<div class="box" style="top:281px;left:320px;width:299px" data-at=".9"><small>02 / Shared</small>Image features</div>
+<div class="box" style="top:209px;left:787px;width:381px" data-at="1.45"><small>03 A / Classifier</small>Class scores</div>
+<div class="box" style="top:355px;left:787px;width:381px" data-at="1.85"><small>03 B / Retrieval</small>Similar cases</div>
+<p class="abs" style="top:506px" data-at="2.2">Both use the same features, so agreement is <b>not independent confirmation.</b></p>
+</section>
+<section hidden>
+<div class="abs lead" style="top:45px" data-at="0">Synthetic triage replay</div>
+<h2 class="abs" style="top:92px" data-at=".1">Who gets read <em>first?</em></h2>
+<div id="lanes"><div class="lane" id="fifo"></div><div class="lane" id="priority"></div></div>
+<div class="abs tiny" style="top:437px">Front of queue on the left &nbsp; / &nbsp; CNV and DME have the highest starting priority.</div>
+<p class="abs" id="age" style="top:505px;font-size:30px" data-at="3.1"><em><b>Ageing rule</b></em> &nbsp; Case 2 moves up after waiting 15 steps.</p>
+</section>
+<section hidden>
+<div class="abs lead" style="top:44px" data-at="0" id="benchLead"></div>
+<h2 class="abs" style="top:97px" data-at=".2" id="benchTitle"></h2>
+<div class="abs" style="top:215px;width:100%" data-at=".55"><table id="table"><thead><tr><th>Model</th><th>Accuracy</th><th>AUC</th><th>Macro-F1</th><th>Balanced acc.</th><th style="width:11%">Seeds</th></tr></thead><tbody></tbody></table></div>
+<div id="protocol" class="abs" style="top:375px;width:100%;display:flex;gap:25px;align-items:center;font-size:29px;font-weight:bold;letter-spacing:-.035em"><span data-at="1.2">Official split</span><em data-at="1.6">→</em><span data-at="1.9">Three seeds</span><em data-at="2.3">→</em><span data-at="2.6">Mean score per model</span></div>
+<p class="abs" style="top:494px;font-size:25px" data-at="2.95" id="benchNote"></p>
+</section>
+<section hidden>
+<svg id="closing" class="abs" width="1168" height="160" style="top:380px" aria-hidden="true"></svg>
+<h2 class="abs" style="top:68px;font-size:106px"><span style="display:block" data-at=".1">See the scan.</span><span style="display:block" data-at=".52">Check the evidence.</span><em style="display:block" data-at="1">Know when to defer.</em></h2>
+<p class="abs" style="top:509px" data-at="2">Next, try another OCT image and compare the five training cases.</p>
+</section>
+<footer><span>Research and teaching prototype. Not a diagnostic tool.</span><span id="credit" class="tiny">OCTMNIST · Yang et al. · CC BY 4.0</span></footer>
+<div id="cut"></div></div></main>
+<nav id="transport" aria-label="Presentation controls">
+<input type="range" min="0" max="72" step=".05" value="0" id="scrub" aria-label="Seek in presentation">
+<button id="prev" aria-label="Previous chapter" title="Previous chapter (Left arrow)"><svg viewBox="0 0 18 18" fill="currentColor"><path d="M3 2H5V16H3ZM15 2V16L5 9Z"/></svg></button>
+<button id="play" class="primary" title="Play or pause (Space)">Play</button>
+<button id="next" aria-label="Next chapter" title="Next chapter (Right arrow)"><svg viewBox="0 0 18 18" fill="currentColor"><path d="M13 2H15V16H13ZM3 2V16L13 9Z"/></svg></button>
+<select id="chapter" aria-label="Jump to chapter"></select><span id="clock"></span>
+<button id="try" class="push">Try an image</button><button id="load">Results</button>
+<button id="notes">Notes</button><button id="full" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 7V1H7M13 1H19V7M19 13V19H13M7 19H1V13"/></svg></button>
+</nav>
+<dialog id="panel" aria-labelledby="heading"><button class="close" id="close">Close</button><h2 id="heading"></h2>
+<div id="casePanel">
+<p>Choose a saved example from the first two test scans per class. Predictions and retrieval here are simulated.</p><div class="row" id="examples"></div><hr>
+<p>Use a de-identified PNG or JPEG, up to 5 MiB. On disk, this compares pixels with the training scans in the examples. It cannot run the trained model.</p>
+<div class="row"><label class="pick">Choose image<input type="file" id="upload" class="sr" accept="image/png,image/jpeg"></label><button id="api" hidden>Run local predictor</button><label class="pick">Load case JSON<input type="file" id="json" class="sr" accept=".json"></label></div>
+<p id="apihelp"></p></div>
+<div id="resultPanel"><p>Load the project’s metrics.csv. The report uses full-data runs at 28 × 28, keeping the last entry for each model, dataset and seed.</p>
+<div class="row"><label class="pick">Load metrics.csv<input type="file" id="metrics" class="sr" accept=".csv"></label><button id="clear">Clear results</button></div><div id="choose" hidden><hr><div class="row"><label>Dataset <select id="dataset"></select></label><label>Model group <select id="page"></select></label><button id="view">View report</button></div></div>
+<p>Benchmark scores and individual predictions are separate. Import a saved prediction under Try an image.</p></div>
+<div id="notePanel"><p id="cue"></p><p>Use Space to play or pause, ← and → to change chapters, F for full screen and Esc to close a panel.</p><label><input type="checkbox" id="hold"> Pause at the end of each chapter</label><hr><button id="save">Save updated presentation</button><p>Includes your imported scores and prediction with its images. Pixel-only uploads are excluded. Save de-identified examples only.</p><hr>
+<div class="row"><a href="landing.html">Home</a><a href="single-case.html#single">Single case</a><a href="triage-queue.html#triage">Triage</a><a href="benchmark.html#bench">Benchmark</a></div></div>
+<div id="message" role="status"></div></dialog>
+<script id="examplesData" type="application/json">{"thumbs":[{"id":"test-4","true_label":"CNV","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACNElEQVR4nC2S3XLURhCFT/e0hGQtizexgaIooICCizwBj5lXS3KRm9w4FLYXe1e7K3mkmenulLbSt+f0V6d/6EtwDQ2X8kxVSq4rgAB3grmYVOauFuHmijAEIXPQWQQLjIi61grc0MFygQR1d2kon0EpONUhswFSuVtYRE6Z6lpoFTLqOSZSqmpK6cLhEjV061XXbCSjLaPv+p9DFHlmcAi3l5uLulvdtiAJL7rX/Y/bvpDkJfG39dUqx9B9q8aH0+CrqabT3V2fasDls+d77a5fUrXZhMTru4s/+g/Xf8WctJZ51Kt3V5jvG2KeysXuzQfbht+G3TCq5BxWL9fb7+hE+BTrw+2n9T94W//6NJnctFdh0Lm6s85K/9SUP3cf2+1NqJVa+WVziVvAMgTzEKny789f4bFKSkG+VrkfzEpTZj0eJj/JdH/9fh2OKbs8+ni0hlMJg8Vhsl2tD/++aqt3xSAnjMfScKoLk6fEm4ciN/vLdotQSUyz0+QAKk9ahxNLzpY5ay4ylKxOjqmIq1ICXKc+Mi+LP5iB2B2aCO4pmGmJ8JpDkNHBgdzhHphUAYDIkVlYimMhmJkHIc3VWQxsVkhs6SFbzgeHn5/LmcjcXNycnNyJiAEKmdjNYYtHzJzAoMTsBMckck4AEMsCWGiNqhET2EoIZNmZlH6P/W6/P8ap5Kyq9mLxwGyQisnhKc8pH+Lh8eFx/3QzjXGeYlppASl4Ge3/Mq3Gw+HY74e/99vTf2Avkmpsl1f4AAAAAElFTkSuQmCC"},{"id":"test-7","true_label":"CNV","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACEUlEQVR4nCVS4W7UMAy2HTfttdfb2mNDk8ZgEmIvwA9+8ww8MzwF/BgbGmzcaUd36aWxjdJzEsnO5++LLQdvVAwBTB0IeTIwQDRJAICMhAaqBugcoiYHBoDAMxiJyBDBOdTMEjA1IKKcoUCASIaWJvBMCQnEFAQBmAmSKJI6QNBJgAizZsyyIDIJVaX3rCmFZGLkEHKRyBHA1adnJ63TMYQhjGMQQ5MsxOaKRX91fV6nYbMbD4f98zYgCmQmXnY3Z+n0wjlptbz9umrieJhSEs8F85cOH6AJ9yHFRVu+vZuISzIRkimx0+3jSdrcx91TB/0HHRyjilgBaBwfX/r1449QBYvDE3cBTYEqTlXT8tb4hH7fVRspnp27/fitWnbrdVf7aRzx87Iu9r+e6LkuH16fba4vAAklpj+AxFdkf+9edF9aWGjw9wdR53Q8hMIXXG/jy7+4AL89vBl+vtvv9kEZY2zjAPiJdBxGJZeUClbJI8srG+8Rosy+mYpmd8bQzHhHKJMiaB64muDMsiMYCE0NDdXM0BRn6HhYDUABlFQtszKYTee/YmBmYM7M8sUM551lj5DNSnMd85znwDjnZ/dYPGCOsgkgshCb6Fy9GRIqOXL1qum7i57RcnOIyTftcrUsL1fn56/WXeNKD9xXq65fd837atm2y8anMj8pxgCK3wvvvS8gOndsgQDUkCIT/AcGDEZEWkFyQQAAAABJRU5ErkJggg=="},{"id":"test-6","true_label":"DME","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABt0lEQVR4nE1Sy3LTQBDsnh2tJccGV3IjuYQ7B76DA7/OR3CkCigiW6+ZoWZtSPYw0m5Pz7ZazbkIIwCAIACTrICD0G912A99r+0EESUbnMwnn7vd0O/7+rw7nO5Ph3rqaq27gklU+JRTRMsLSaHgWPe56ketVTeEeYhEgkJ+lyKQIqMUURL0oHThbptHR5gF2CNcjQx3cIZQimKWAkWRKSJ0kdQFFCDMgMY0cHBz/TCNc5QiS2EYarfUYoawFUH9Ov789eflsqQa0V13OO7tPJ7nNU35AtFOGet8OS+r+eNdv63oyk6ESsQ6m9k4jbPHZovSyvHY/6CQnykMBM7TFFrCHI46yHbv7vqAWJfF4v0wGbDxuMw4njrrt3XTO+3yr3DyoAr893KJdw+Hsvpm/FRrG6YIEh5eEKK+GgCdLohU7ekQSYsIFpE1HVpTDcFAOg8uCUqRSHBG3thS0MqCBIXylslrFOAIIJxI0G5MycPsC4DOTAw0komgJ9KYDc8SNxDI5haxhuVN/5ltyquqSF8CarmLRmxNAm8a8u2W19d1lXAdnK5dd//A9mlNIDWuQt6gNw1g/AXUvQx4c9s6+gAAAABJRU5ErkJggg=="},{"id":"test-11","true_label":"DME","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABq0lEQVR4nE1SQY4UMQwsO+7uYXaQOHKAD/EUXs0NCXFhZ7XQiV2FkmXRRokUu1KOUxX7ZCJldmShGWlVcjfsomI4AHPvBErkBrfWDKfBAoIo83JHUQCgLCrMPFZo7nSH3FvNUCoDEMPN4K2limWGBGZVOslwQxHmTWSpuolpEA+R0dzdPNqVZGVPq9k7gOYeYz8ebreHA6Tq99Pvu2w7js23bd/tS+yb1cheCOBy7VkWDZwvjAPVx3nmyDLpuH50V6XZo4DIGud59ooUzJjfo2nQ4iYoftUYSQs/vEXs0Y7bw/V62e+Q4gOz4M13jzbvAuv+WD1TUlyqFeH2w02G0f8Q+2VTHRP8xqwqoTnTWp07NJ7doOnKsziHhrG2d+ZyZyKCEu3ztIFSM1ti9WkEgGlAcIIiJJuyWb0Fa4EShDlhb8Fc9k4uNPEp20otcB59IS7aa9mlLVehWdcwX/o6FpMrnluZ1noDYlJm9uXK/w39Y8ps/R2Zr75lzaHuzWIXmaSuXH+h3k+9StwBxVdWZhZ/FouVda9RM4Oa7gNL22BV1UjPMUbv46mf/S+wqVoC8kFQhAAAAABJRU5ErkJggg=="},{"id":"test-1","true_label":"DRUSEN","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABmUlEQVR4nF1SW47bQAwjJdlJGnSLov3qRy/Qvf9Reol+LjZx5iEWctJFUBkwPEORkinxB2luxrCIcOJIcw+3F9BighwEG0kKIgga+Q4wTFACWAApUwYJIA4QQrg/HSgYXgcSVwDRwLquBBaj70zQQMReA8QCaS9Y2pKyQK90EEMJkaycoq4lm/UFwaoNMw4YjEaDMl5ThHq/vm3OnusXO758Ph4Pq7vFz0w4ld7a6IPLdzEwEZsZ4i0nzAxw9A3e/9B8NsYwZ2yqqsT1iC0PNjdbYnZqcip+7Q0mcsFYz7ydYGjvgxdoxm8PVvMucV3UFnlo6/pq7nx1U6oKwTGTTcv5kC3ncljiRo0u80/To190Wsdo6pf2zY1Ril42BOWn2e02bwbEhWTM3XZARuacOcuiTDaQcXuA+6znTCmcY8gK3B6g1S9lJsWZfWIh8CFbI5JSq7JryBrBeGAPUKA0s5OzGtondt+EeqGDLEPr/kPW9qPQ93xpVItnWq3EfZGeYmeK2vftn/xzhLKYqNX9P6pA7hLPcndToL9amQHe5dxw3wAAAABJRU5ErkJggg=="},{"id":"test-5","true_label":"DRUSEN","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABx0lEQVR4nFVSy47UQAx0ud3JTAJoV2K4cVkkvo3/5EM4cGDFaTXaRzrddiFn9kIfkpYfVWVX40GFIygGZQhQSFJECMCcwiAQGiShnRRCAIpYZBJQD0iIREj2gRDSVA4YSB4KkFeoZJElB27hWyorjx9pN/wkOnqPjsxmxAYSRhgHPvJ7CMoa66oHH1MQNRS3STJmdexSioqRogI8F0uiFEALAT0GkAgM/ySM4USF0hyW0vWqpYh7NC3QauWjFTUvZLjgRLqgYp/WdV3Pdc7O78Kx78PR25A61Yd5XebJyiu92zcGxcd4am9N5vN8X4pf+4gOCXsdUabCuIw2xGa7AuEuMttkNlrTir3tiQDFWqbltKyzTrPZ40V+x9fP20upp2U51S9jDxlte2nN8eODbWPSfhfhQcqftvXw3vvewn5xWvi8Ia1OI3XfHEW49U57fMOq27ANZrWaPo0eaiqei2cdL9Uscj2bkCWGByPmCNpf417meL3LxbrzlG4ejwyCi8GhsQ9VqAibFr3ZLmHeRREoIUInWSCeExuS8/YiRj9cBA6EZEizp3eMNXMC8UQPxpJz/XxPWgqA4Jw1ZAo7XuJ/x9+Tef8HzJw48mwZtt8AAAAASUVORK5CYII="},{"id":"test-0","true_label":"NORMAL","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABdklEQVR4nE2SzW4UQQyEq2zPRFqFI1w48w4ceP9H4CUihRtZdsauyO4N2ZZa8/PZ5bK7+QsQZktZVSAJCqckfgWNvaRSQTs7rFcp9n6tTizAzK9m7kY+SxVPqsqSKMF88+/mW7jxAiF+LBH8qSxG+LeuCeAfwajJLF0yE+b2MhaAoDFu7ZSuQ6J5eJh7mPELaQHf9qd982ea7/vuV67UIhk/jcjjljqOs6QqqFJm14a/8yxYmJ1n9jBymjK7gIhrHskNcavUODGINHvrIbwRjvPo0YHW5ijJeKvKeDVj5ZneEJKTM2FTZhwqdfg5sMo7tgCqKv7WWaCzQwzVXpASQ1CkaFUpbwYy2T/Io6d0SOMiwcyeanZHgEOK+0HPg5qZz6qWVR9J1197wgb2kRUGzu68T0i0qW6lRR8Q+ost+3HDVuoDjrl2dzhF/yMhRnVyxCW9VsfF6gpabpbzKdjwscpnWos+wlZdbhtN+Tb0EXwv1WiuON4BFHoOrCGH30YAAAAASUVORK5CYII="},{"id":"test-2","true_label":"NORMAL","image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABVUlEQVR4nIVSzW6bMQwjZSXLbj30VmAY0NtOff93Knpa0y+2xEL+4jYIBkwH/9GiaMr8BaJCEqhIp5GSEoCfaRXcMmkEk0kppQKJzFq0DJgBCQpKHCYopCS1ok+loRambdKCNBovQOWFQYLAUuLHkpISATWAk2lKBPw5Rr/0kYyRSVoKiwn+O6P3Hvm2vW8hsNOaH7w9zJq9w39kPMZl2y4j83j6eXLjoNE/eodhjNJ8cKHyWslG0p8iYYpxVmY9fZTQcguS/wGbUwFFREpHlGTiVSm+WHO3qZz1Yq+5GQ+p9L+kGYkPYvcYYkUU7ZkQYOWByrlJUiuCPuqUZjE9K4PKOClp5v1q1bLMbmYf183e8mrZHq3AuMtYDLPZdnd4y7Cwf4avGuvW2s9mr1u3tb7AVeO+5hQ0WA1AfZMdnD8I/K8gq6y6/F1b1wHwK98XWh3YB+AT7ITIlBhfUnIAAAAASUVORK5CYII="}],"predictions":{"test-4":{"stub":true,"data_source":"octmnist.npz","label":"CNV","label_index":0,"confidence":0.7362,"probs":{"CNV":0.7362,"DME":0.0998,"DRUSEN":0.0241,"NORMAL":0.1398},"neighbours":[{"train_index":8063,"true_label":"CNV","distance":1.67,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB1ElEQVR4nHWSW28TMRCFz4y9l5A0adNSQRES8IbEK///pyAhLlXVpo3UJLvrmTlomzTlAfxiez4fjzT65DX2KzlTk+glVVVOAg79kHmAEQFjuEOELgizOEKPQPEIkpEECDfmOEAh6BGhgTABGcQxKQKQhCAEABGQfGAjJUY2vnkqEHm87Y+CQ/FpE5LHJPfBsdsIn5pkCoIQ1Z5NZSao1aE+NEhJtGmTG0Vz8o3Nlvdaeja11LuS5YJumJzO3l7/2qqGv2my7XZd3y2vLmRRLJ29e39+Pzz8vhnmp58XZ41vHrtPy4tGvlLb2STjZ8vVLS4vtZnOppNpK+vVNn/xCN+ttgstr66qFnVZret60nZeIn8Dg6k+by9nD9fD4uxj5xn9ECeLacl9ncOr+cmsltNloxaoFvMs8n24vcsfKnWpYTd1hlaJD7eYJ4jf2dDnH3WiJhZmRao1YoU1Q3wTFvmuziLi1kigasXKWh6HomHj4EuoChgaxoYoZVDflhTjgHNPikAl3GIoLNYn2XiOgDB3FgpoLgwvhWYloQMsRJCtAOLConA3OErAE10IZHMVYcAqNSpilCoSrWJQps+WPCt6NAMvgh2N+Ov8Xzj+9OLtP5J/AIBzLunYyBCzAAAAAElFTkSuQmCC"},{"train_index":50283,"true_label":"CNV","distance":1.83,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABgUlEQVR4nH1SwY7VMAyccdzX9l1AiOMe4QBfwP/f+BeEWLTb1zaJB7nbJ5CAddrIzbhjx2O+AZSPCQLBQO5Ik0f6Lx+/jw8XcEEUgYLcM4xIlxDdkzOJD1rdGY/lL6FAP3PeaSNz1pP/+BeUJc3xQj4pFCH5kTLjeKQ5cr6P1vbag39VS/knY9TbrX7bll1mSSuR1szMv1sptGl8tz4t67Y3mcEu8/jWjPzMUkoxIiT03i9E0OdxMaN/aPu+t6piXhi1W+/S/hRjgg8SSvHStS+PP9Z16Jxmu91WM/hXG6Z5nvwW9fnx53N1jMM4X7dqBn6BFD10KYUw90Vluk6GIcGPVkqWv5XiPl5HtvW2hXsk7UrSSPaGYWQskW3tTQMk38DDQqitupHqrQVqgvvZtCy67kYnems5GdlvpDqHRqFuKET0rhQ/wVOibJAAM0ZPMRNspwpKM8lpigBb0vZTpBwThVSPNoOS4H8MB0moixmYkyaOd3X/YfYK9jqY9/yv/QJDNfR8Chx9eQAAAABJRU5ErkJggg=="},{"train_index":39591,"true_label":"NORMAL","distance":2.13,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABoElEQVR4nEWSwY4bMQxDSVqZZNM9FD32i/r/X9FjsS2SmbEtFvIGWAODOdCiJerxuzMBUoDrhNNsTQNATJgUNWyDjSBhd7DEsNMTWBUUOwXOzK1EgDIMef1NQmBaAHinRBEny8hu+DxZlW+Ac6RBsh502ZCoS/HTOUbvGXOOejQV0UhcS/xR3WX643zsHdRtu71d41VpO5MR73z/OGPjdduUKSWpODONzJmRaJrJHJJEUIxv5mXj6MIcaJiVBfRK6JdiuwiO49F5abiVE4W/IMLIfz1bXPYjJWFXazX5D5Dxu+F4jO2W1kVj2hFIqD3ZWvxpGAOzn9xi7EP30Pkccb1Rijc4TKlZ7h0tLpXD/b4jHYeEaqHlGNM4Tkrg49FgxymtTWoc3QxV4LChEveXeOlHdzROp9P4jO9ctuQcY1bIWR9qqYWJvcRnRdxTqLpFBL/EAQjFWhFAYFbw49WtX/QtEJ2ouGI6qzmO1YjRipnFUlPMcrK9k1kUHIaqNNAd45MrR4mUaoyFFeDYv4bOCryvhXn5xRPgWjBqviW8ROM/m+s4bnrLaoEAAAAASUVORK5CYII="},{"train_index":40591,"true_label":"NORMAL","distance":4.29,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB00lEQVR4nF2TzW4UQQyEXbZ7/jaQRYqCxAluSIj3fwouvAMCiUAgUTK7220X6smCAB9G7S6Xp8fzNRIiJCD/RQrE+6JLK6BQgEL2PRMhKMJIQdnqSf3LjTh3bMC2yq1kexH8Qxl7lFFkq/rH+cbHcRiH8mLYPd9f7oYrn6Z5cJvUzO9UQahCmL2dlWmZR7dLKwUvt11Rnk8bUJDBClVnUBUZCKpphsHc4PRM8UbAoGrRel/xbFVVcVA1N4EyIyxD1EzW/miRCsATIDMS0tM+rO0I5pDAhZn1MfVxZSbnaDV9GoIMXAPb+Fr/GArqOFm2oArMZzAEMBcGUXzYXz3Dup54PNIPphhtLLu2Pq6h+m65mN2Lf7758gOva7lcdL4ohvtP35+/Gt1QJpcStfn7k05yJI9r6H42+TqOZg9RTz4U/xkWuVbdH+pUeLpblsUR60lPD9WDUJNBx2XeFQzzMs8qcVhvT4+rvyWMLbGI1NtHlm9uFI1Kn4p/TDKTcmr0ySWrsqFoHm0oftOZErJka2n14F10zVLvK64NSYmAe2cnwyXF2Nj/3JVIdz4BJCLRWeoJoJ5d4Zmu30FsDs/NJ3947RcATzynd7474hvmZ7mrPf8FlcoFaTIp3asAAAAASUVORK5CYII="},{"train_index":13431,"true_label":"NORMAL","distance":5.65,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAByklEQVR4nDVSy3IUMQzsljSTsNkEDhQcOMCVr6H4dE78ABcOwMJmZ+ehB6VJ4irbZXW31LbFD6Qgs3QUp9ZaREEGWwDYm8yIInItlxsbFpowc0kS9qcKFKUyiYrMTGFFDCTtriqzEhQZqyLv3Ytq5UXwnZhKZTEBFqWaCBQJ2icdrdPEdVrXEJlv7qy2LbTBrxnrNF1Xn6b5cnH5eHwYY/G6dM3vVRkeJXI8Hk+XfHs82ua0NmE/zMqjGCq+ymtd4iIFqhvC3tuA9XpdZ69tTbNUI6Cit/dmn8UU27xuKA+Ow4FCiurtw73YtygdtLJjsGH4BZKqekAs9tcdIpkupioiWxVFhePjabLT/vCbh6iyqg4NCmo5P6b9VhMkSssDyPIsKjKm2c1YiweGwTPRZbcsEXStUW0GCrUs/Y0AYX1EYQPdAqiqgjVE0nfyvtCWjlDoHSHZ+udJCxD9PbLrAdmhHiw77Fn3eNOQz1Br+eopK7LAthvNaRnwpOxM1vIX2ZN12BdfrtO0+DnDPbqbXnCA2UGPvGzz9DjN/nObzv/O03bydeV+5ardZe8juqGyLuHO6Iu0t30Fsi0/uS3bH6OPLavCsDO6Ncn/BPxOXveiL34AAAAASUVORK5CYII="}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"Only 2 of 5 similar training cases are also CNV; at least 3 are needed."},"test-7":{"stub":true,"data_source":"octmnist.npz","label":"DME","label_index":1,"confidence":0.6152,"probs":{"CNV":0.0442,"DME":0.6152,"DRUSEN":0.3376,"NORMAL":0.003},"neighbours":[{"train_index":57479,"true_label":"DME","distance":1.1,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB10lEQVR4nEWSTY4VMQyEqxynu+cNM0KwQUJizQHgBKy5OuIICIQEDP/vt7tjF8p7M8LK7kuVE7v4Zg7LpVlGi1SkA+yHAPzjImfIhkzQTLowRIfm8CJwTrGQaFAXoXTIIgWkwgQkJSEKPMNV3SnjBlCHvLiynZWmtKLWUriAC+3lsymsah1SkAm653Z+UMmEdN9Q6go+fMVQGCtcmSIkt7NM/bLPgGhmMJ4d58pFbtk7+AsAirXlGnXM3W7alENMtUmSvy3V87Q9nvbzOB0/fX52m3e/1uPhpsN3Pg4llnVMnnbbPy395gk3NX5I6X/Zm3r5Nvm8a4+f3+3hXA2bDkfmab+aY+G6Fq/Lr9P1QB9+KNNfjzb/3jZ+327D8e3Di2OcDkdN1uH7oQLT09uXbf/z65fD9m4Y8OjZyOuxkq+8KMo01VId2WK4uho3m6p9ng6uvv/lyEqjMhNXk1fPNrXDztc+S2UGOkpNaDTG0ixWP2aymDQTpBX+rk6vTNLlUCqNyD55ARWRLSzXrtz2IcJ6fliMXJirihKm8NWMKTF6TAA0Z4LIdKNTPS09V+cdwpDBULNo4XmJS68zbIYwQosh/Oz1nyFI0ojiyIvywbPbFhOrqVTLfyvpTH7jC0x+AAAAAElFTkSuQmCC"},{"train_index":41835,"true_label":"DME","distance":3.19,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABoklEQVR4nJ1Sy24UMRDsl73P7FtBCRIoR478RY58Cx/JZyBxQRAJoWwW7czY3YVmN5kEIS70wXapqqvLsvnjYrfbrNezqaiqEhGYCNGfCm8tJ0vZxstXl7v1Ynqt0+VEzPaTRDbz0vZaU/KClC7I5svN5erNfDHit7WySdQAgtiERFE7UB1nsVnXBXvTXgQl9bYrKTMkabFo7UPTFO+a7svx0II5ryYjb7raEkmymVkFA+8Od1/vDpV9c7Ohw4/7LrHb59K4jEa2T9uUvz3U9/PRQ6Tr14TmwLfunMfZpJZgDqCSMkmCHO/tpjqlnHSPYIF7dIUAtauZNnbllcxMVmJJyT0dm+qw/Gs8VvvkQWrCVXPOQpg0Ta0hqVnOqn0PsKlQK6qmKlQqopDFTw3bA6LCyN6dZCVIUCDzQ9dZAAAjKsErqSLYUCFenawAxIhQIThUxQlw6hfnLT0VExORPCJBhGEgwf071ycpAhYD2TcyxT9IOhs/o8EWvZgxzOzLhonEJ50PtsBAnr/dyeER/kEOqYb9ZSA8t52jv7jn3/X/5G82Y+4zg7W9kgAAAABJRU5ErkJggg=="},{"train_index":13569,"true_label":"DME","distance":3.39,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABzklEQVR4nG2Sz24UMQzGbcfJzOxoCxVI/LkgIU4c4OV4Pl6iJyQkLpygYind3ZnJ2P5QlrKtBF8i+fCzP9tR+O3PKCRSh7wZcx7HbrgYN+PF0GnfqXk4EeGAG7GViwDMhNiEFC3Z2VyqBliZ5KCJnMswV1ddDElT6esaThZczFjFahZOWrJF5eqKYGaR4tg+TbtrQJhf3yJ56hAWQpA8Xz6/zL7GVXVSHbpt2T7Wr3We9jPh/csXvJs2j/zb94k/3IYs0tNg6zKtZZBw0q7P9PnTD11tbyBJ0vUZVJdCsUYeB+Q3qte3exPJRcNimVbMIixprxdHY82laCpdv6Mg50ztTdhmqkcr+u4wIWvX3A6/9rO9mo8uyvRksaQfp8pJJEGSNN3MC3UqSD2pHuYqEsQ9wt0D2UOLuH/hlHQ3LWAQd8QiTGSB1cg8ibDm2hAnCxDgMbpBVOWoSroeLa0kR7rTnpljNUpmpGYGZwT/pc2HiYKItK4OF/F0ZvdSM29ZaJlNTDid5qTRRHyG0hAI0iACAOLck0EN/rENRDjo3PP02+6itjoERbN5OFCLyhHM7Z4HOgvipxd9uMD9wrIZuixt/n8Z6TOeaar4Xy1+AwwJKWrKJQALAAAAAElFTkSuQmCC"},{"train_index":35555,"true_label":"DRUSEN","distance":4.8,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB1UlEQVR4nG2SS2/UQBCEq7p77Nm1k80mCkIivI7cufP//wigCAVI7Ky96+lG4xVIIFojjaofdfmK77Td9v02vU/d5e6ya/aa2rZpJCjgHSgiwoFai9nytttme6Mp8R2BQMQmzpVXFZhE1WZRESIOIAlyqrsIdECYkfDwMKwOcIhSBEcQVpuABusXQBNeSvHoAdoBFBXlDKK+U9UkSkRYD1LUhBHhHtU+fHWDWO76BkyNzdP47YdcWm+l3XG4Hh8Ptk0oajnPtr/pWuw/lKWwSXKjTbaHtstpmdlDmtwyfy6WObCdQdqn8efTYJv2QQefYAtQ5uUEJSk2XbzqOD0dsoz3sjl+7WUamhfXKbXbjR2GL9Ld3l0N+nx1lMf7l7lM/etd6UXAj4zCza7P0vR940uiL8T4eBXu9r1pWA48yZhuN0e94Dgbn4fjPiXyLVVNlWpJRZMdSUYp3ngpNlNUVShmdcNOdejuz1GKORFeyKjoRKVUcuGhdciK1glIEVLopFQ8Hl6sYIWBVCCUVVXocYpwWzkCFdGaCFZy5+jAYr0DiocoI6SKekrCjmdXmAeEcKknBBeSvFnCpKxuf1XV5wid4/On+VuvoYsI/ndYRdQc/+NQ9S+BdOJFPjTEQAAAAABJRU5ErkJggg=="},{"train_index":18459,"true_label":"DME","distance":5.04,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB3UlEQVR4nGVSyW4UMRB9Va7p7iyCSKAghQMS4pQDRw58CH/Kn0QgIbhwICEhw6zt9lJVyJOZCCklH+x6fosXykJuxADMiQjqFAArs3EdhYHdyndNrTUu5/P5Yvwa15EcTvBcNpv7u7vrm8VdGrcxpfqypEJXf2/v/9z8Xt9OUZm1BjMQM6mb04fVFqzFnuVkEuBKcBBRBzdZLWPowLPkgZFVBxA7hRCZIccFTNlQmGEexM2rksyqEMlqWzpuLtBSuO/OCAjD6dEpk8nQUX8ysPtmTKt0dnFJhhA0iU5VPqUpa0m5B9L9QoYfpyctVtG6Wcu3WkFkmo866Y/rJG55LKDZ+fvnMq9V3atpH9SY6pRJ+9dvz1+tr7/LpeZSStVqBf0Rcrp48yLExc/PNUYZiEKQQGHK3GEa4b++LLdjPMnbSB/BYAp8NmpPY9REZTIRJLIqS6DdJt1GHPvWhmnGtSTCNHRM7wLXVMACRxsVD8UVM6lOqgYkeMNAe1CVWDKzVYXXxnMg7EE3hhQmVyPbaTbGQRZEotYe0AigHfqwpaUkl9aGO9qWR6QpOJm4NY552Hseyh0s3lhutgvSvtsBJQ5iOx/mQ5AD6LI+l/+UntQjeDj8oyea59PmfkL0D+ERODei0S3dAAAAAElFTkSuQmCC"}],"gradcam":null,"verdict":"AUTO-REPORT","reason":"The margin 0.28 is at least 0.20 and 4 of 5 similar training cases are also DME."},"test-6":{"stub":true,"data_source":"octmnist.npz","label":"DRUSEN","label_index":2,"confidence":0.7255,"probs":{"CNV":0.1907,"DME":0.0469,"DRUSEN":0.7255,"NORMAL":0.037},"neighbours":[{"train_index":1147,"true_label":"DRUSEN","distance":1.1,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB10lEQVR4nD1Sy44UMQwsP9LTPT0zK5ZdIaQVEuLCJ/BF/CjnvSJx5TKIA2Jn59Wd2EbpbsaxlMjlSsqO6YmYKRDuJImsEOBOKlcAmlABR0KUEuEhIhwlMwJqAYCECuBBrCsrxpJ4CIQSBcDMxhwGUSvFuVBMTA/3ACExO8wtuJEoY25ZWRkCEOHMBBAzYGPIWl8YRB+AKiP6kp2UeWQKau/6R4D0q+fhchnKr/PLuZjF+s27rYD1UErRAxM3lKy30+/9gbvPm3UcTy6HftfpD2JhFc5Bd80QRKeXyyCb7v32fqMPnsfzZcjJjJWj/Fl1j/12tybPe/3CSuV8vF6u19BE/lEkLsfXvzYej/qc2r5BLg95LEFE392t5GyvRKE/LUjZLUTIzaNzyzlbsFe1OVNKFFdWpTDfq8KKQceh6KG42GhFrJAyXGLIY2g6BZQ+Ybba6OoyNyxqz3VcQFlAi9lqjv4HdYIC01TEdA6tf13NMUVQg9VrgvoCTrQAaEZR41oWkBZmBeekwO3ahXtziVrLrZSZEYgpVBXrIiSIMC0WbVaNytvUtRratF3X6H2z3u526/Skbb/p2wRRoW/StO2qkZZYhGtJt2dAeVZYZ7DO/rwj6tz6P57MNROSnvRsAAAAAElFTkSuQmCC"},{"train_index":18306,"true_label":"DRUSEN","distance":2.14,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB3klEQVR4nD1SW44TQQysst0zmSTLRkj7gRAg8c0VEDfgVJyIMy18ILFaxGZnkmnbyIPAH6322y4XE5EUAAgI3If6IpAkuVCUADKxhXRKqZsw610D4z9LBUYkQfLL8eXp5sXt4WDKhMlKkf+Z71sjdBy5P51Op9v96zYdj4edhSmM7t2hJkD0AJqNu2nX9O2w3/NDdQhAEyKCvIJEIoUiNgMiDBd3Ct1lE3CFwxLMAK0n0wnzYGYiAcIkM0mll46q6EECDtAkIiGUCiZALThASmVSMjLyLxgbAoUVN92EmuHutXkZIgM1a5STlII5q9u2ArSqUsu5VvdkYbcNqVWTQEvALltc6VsmZhGtjhckTDMqJ3WNprVVRDampxD2ya+XZX6+cp77JWRolGbiEYKwwW2qGR+X8/m86NjG4+l0HGVuY7OHKsWMcThcn55lvKPI+oicehd+fbi///F7CafEfLV9TatqGmrk57t3r8Zf339+6315vgx7F1LU9I0140fo7ubm0Hrv63zR3Xl3PEzTNJwJt0cPGXajTTqOg0rbm66/l6s/idKeRKIvJg1iioheJKZoj3ArGhatFWLFiI22FF0zwpxwd1BJE3oUMqBK8cG6EHXZTAkgPChICa3b/AHfDwJR/pTOZgAAAABJRU5ErkJggg=="},{"train_index":11614,"true_label":"DME","distance":3.14,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB9ElEQVR4nGWRWU8bQQzHbY93NycQAm0ChVZq1FN96cFLP3a/Sd/aF4oqBShHwiZ7ZOf4V5tASFWPRvL453PMQ2OCh0ZsLcfqLbU/f9wJ37+BEMQ7L3GiyE1LnQNa71/Z88WTD5EyNAETM6Fdhlgd4lF3lhVX7ZMJ3U55FHwAiXSuw5ZLd0efZtPKFZ1jl4xPNRfDAaC7RN08OX59ZfKx2Xanh72QamCIhOB9x856bwfpJdmQFU1NzXwib4YNkJEQg/svj/yv5iyXfErt48N2pV/OfmYUMS/M4KB5mfqzUnL6euK3D8qgPxpD3FXJ035vy1/flFx42Xu+d+6L8UWX3+13o5YgHgNks8m8dfQsyl3SKGk61lupWiHM7F6VpRniwbBr8nQBStkVPOgwNWXBmTCinUEf6c1cdJERRJQY1jOSDuJev1Fd38JWNrgq8qI62m/4sFiYXaJQ/ZnMvcJa1N/GVi+wbSJR/a2UTQtNpCxdFJNlYa9S3ThFiObOEzdcVkWxkvfBGLL8QoSAei8ICABoJQEELc0KSr1d0BrWbmr9GhKW50EArT1qd7s0MIVN+KAGYiLejCOoBzgQCRG4zvlP2kBUw+Xr/t4XIKrTLo286mctSwigrsTu0b4uKli2uxmz0VDNAkH+h6s56zEfx3uABPwFXHlHvw4j8U8AAAAASUVORK5CYII="},{"train_index":21192,"true_label":"DRUSEN","distance":4.82,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB0ElEQVR4nGWSa25UMQyFz/HjPjot0CJAIBbAn26BRbI5NoCEhErVDtOZuZPERrllpEo4P2LFduL4fFxICoEkVmsEuxtIMPtJRloC3RcgMxMGgHtSRIhKrhVnKyTtm9o4jKbXYu5u4qLmpuJiwlekigqDambKQWwNXoqpzZmIyHQU5NoA1xUQWHl+gtrbyJ6UGZmYgDQ5NwBSjTihf42IBKypIJMSjEqVxBppOZ1STbMmRJgBiSU5R4n+8wrC5hS/uJzdS63b+6N4MxC1HSlpt63RB2PDINMU000rZf/we79JqrUUxhFZa0qtgl8+v/mAU/m+3x34xUcTkGNdTqfa8FHMzET48POOXwdvxyXoUo4Yyh4+uI3z9L49PdrracylqF/p4bHarvnoedru7Mfb63e8Ne/qYKw6o/jGQcnD9mlJnW1r1idHrzqy2AVTxs28Af/c76xEsM9SqyyougylwAfF5zoJP4myqyENhiaegJpk+Hw58UaVAMkGYZ+smBsj3A28kjUoErGCNndxAV4I0555ktBIpKLtOo3memeDWScvEhIZUGTrCpVj5hzH4NU/sc+id3U7uZ3Zjutq573f3iHqnP8fXD1CX1Z2+V+m9aS/bgb081c/7C4AAAAASUVORK5CYII="},{"train_index":26703,"true_label":"DME","distance":5.86,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB0ElEQVR4nH1Sy44TMRCsbvd4ZvNOUJAWAcuB8/7/Z3DmxusAySaQSeZluxvZiBuLLVl2V1W71dX0EpbABH+LtYTkYAZyjgNUBUwCMpvAQFUBZkaUT1VRzVGCE1V1FioQoIBXVWbAoIpAThPIFKCsjDFMwuAKY8LNKgOxVxAIBlYiiZEJIcneu3EIBisgAUYs97+uA8l2c2/xdnyauDHN9SISsTx+/XJ1m3dv3BSu2pPMNKkS0Y6ck/jYfHz7UG8+29lWh/H9itLYR662QzvIYbZv1nL4duObX+3qxYnJ4L38oJjEt46exrbb6tTFfvi+1jCFpGbL5Ub2bQhnLBdH6YfkvH0Cez8TenVXJVnydvUz1MODH87DNMSda+aLueek3UU+4HVsL7fTcrXaVw3HCZri1KV+bK9ycccQu7YNp7p2TTURI3RDsBdT39O2Xq7vMHabU6+YNUG92BSMFXGgPYs4MsRsVu4pO+TuJ1OlBYtjAM6AYhAzab6bqeRBUGQlIfsamKFG2X8TRzmYKX/dyAuUzCDFAssO/dklH4oQUuooCTMFppSngQtfSriI89NgVIot6SXlIBE4owUrrPI1zTPrH4tKQc+AOfHz4H+VZvYbfoQwNneuD54AAAAASUVORK5CYII="}],"gradcam":null,"verdict":"AUTO-REPORT","reason":"The margin 0.53 is at least 0.20 and 3 of 5 similar training cases are also DRUSEN."},"test-11":{"stub":true,"data_source":"octmnist.npz","label":"DME","label_index":1,"confidence":0.5813,"probs":{"CNV":0.0299,"DME":0.5813,"DRUSEN":0.0353,"NORMAL":0.3536},"neighbours":[{"train_index":74306,"true_label":"NORMAL","distance":1.53,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABeklEQVR4nK1SzW6UMRCzJ9n9dosoN67lGTjy1jwW4oBUlbZfvoyNJsuBInFjLvnxjGdihx9hgAQtgWTYrlUAurBO2KKBAJ5XbpAAe6s9A68gLPliAyAEortubJwAIBoEVyNsJPvDPPZ9TKXsaL09Ruu9NZ7I6A+ax5zyt2Mf01Mf+nZ3dzm3Dwz2JwOxEZ/m6+uYwru+Xa/bqT0V7YutmsF2XGooas9nshd4rwQDVos81DrHsKBskvpnmS2IbKGp3jWznc9w2uaXG+gtwunWu9S2E+2i/SGbsK8RrrTMRNC6RIu+u7SQXpZgEZIEy5dorf+sK0r7kpErpeQcVSkjAClukvo5ggXPYIFr8uzlTcBn0kqzPOJ9Cb6KblE+Lg9YruD3AcsOn2oa2VnNt9WBGFzJzKIDEYb7e0up9LUqbLfFY9ST+DWPMfaZ33WMMQ49ah7l4VAmV0/ZHUBmujvnnKnDmdwREQAm6yVv403ln1E/8gb+I/5m+k/gL8m+CEhQzdzwAAAAAElFTkSuQmCC"},{"train_index":17889,"true_label":"CNV","distance":1.99,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABu0lEQVR4nE2S4WrbQBCEd3b3JDtxUtNCKP1R+qvQ93+OPkEfoSmJU0uWdHc75RzZrhA60MfsDLeDBxG0twCACOX2wE3QqFxYXQkh4lihC5qs/bspo31FoEIh+R+EeDTFWYR3ekWE6xroYh0Xz2aFlcQZ4zo2ROiXMfU97lm+KuEWDFLdIlSlVmOzi0iNPmgylhoaATewSqPClgX7WgosWQQJBG0Nm1ug7/Pb28wovQpICagJK5ka/IblOBxfD5nBNkG8Q8k5MhT+kuD7j0/HQ55mpu3ma9ejzCWymnthzd39VrbCWuE+1SqlCHbq5j90PpymP7/L/eNdYsnFZyl0f4Wq/4zuscvHYXnefdmM+vhpk58PmqSPqL7U6G37eT8NRFWjpfQBJc8TIzzXGG37lMowUSPk126rm17zjgzPwdmQkqfCJOPfOgzs7pxHCn1AZ5KXiaBRlzHVpZxG46ZdwtFCCqbRa9XepuEgMFfBSQCvAXHJuZ+rz7IUFchSQ7zdkEfNASIvsJjnGM59cZ8Uih0AM4VS0BY5rsvW5hnn4t3gpUPtbNUMaIOESlzhuWCtrm2RTUmJuHSqjf0HoRIQ705dgJEAAAAASUVORK5CYII="},{"train_index":83872,"true_label":"DME","distance":3.48,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB30lEQVR4nD2SS26bMQyEOST9iP3HKfIA0k0P0Vt03XP3DAUCNFm0RRo7tqMHOYXiutJG0KcZkiLxfNwfjvuX/cNh+2f7sjumnJZnJr5Eq6XUPkWIgqn/oGSm/4BkTyx3hLmr9zNjhhehECoTM6UJz0IMpfYON2k7QFVN2xmSdGaaWtChEFU7QyHFGxXZmHMwekLtzATiNJUMog9TMy9nWxG4kEyaJWtCo6YZMlLK5br7TDVbtua1YmnRp17D11frabWa4W42cwVQll52bTUtNnfXk5NX7XWLrwqM4vrKt0+vm7tPGb2L2SHfDn5DCoZ0v8/rjfLBjL3UmE+rjT9mEkKWtzCkXxSBT7e3l/dad/65t16Ph2Kb6aKXxdVivVmjHuv34++ffmnzxVxqe2mLm2Up7G3/+Lw7Rm1vxb8t5vlW4VqqzlFLMKK1CGGmP6lBMumtwdAaJBkR1AF/JWdLbc0zKMxIvH86bcASDLHehk8kpQkweL5DoB9ADr8eADE6MnbSu1m2VE0IgyL6Tnlq9rhKMsf7Ea0N0zE5QxmniaJlQpHMU0jmgHk6S0BlWAiUSdGRsScEJ5tTCcVUCEPA5D8ciZCUDdhbAjpbugtHO0/JD7qfbm7vPt5/uF1v1n8BRldv5yCBuqIAAAAASUVORK5CYII="},{"train_index":27525,"true_label":"DME","distance":4.75,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABxUlEQVR4nGWRzXITQQyEWxqt12vsIoQKpxwgV248Io/JJRcKDoQcEtvr+ZGamrVTgWIOW1p9rW7Nrnx0iilDnUmj+WpAZWLdCsQ8QqkJM1TEBjmCnpLqXlVNwBausgZbCWASUrVVEmJBIIqIq2Bl8EYR5nneSDQrIgqIkBRN7ZTcRUOnoackQXhAkOjzqh7f1UrIairRIYLUwY6DnDxG2+t6Ml2/uSNoTZDGzW5zM87ff+YW26vb252tNxEe8nlzffN+O8hxpY/f7vP6y+5qYikxng5FvtZcWvMYvM5PedptVeopU34P42CPec4uAt8/FTFBpucSKd1t30527wGAMTZdG+o8rXcfNuM4HAzZHgBRegzjzfX1Vl1U2vz8K7Nmt09EGkdLKaGenuZTEdBbC62NNraay0HxnCI7os7RnAASIPYjmoc3F/VCi4JwigiQxO0BjAingyRB9o+pSQOEHfp7sMOOIYxeCDvc94sw0JXsYZcjBCxDFowOQXgPJKl9sopAsIz0B6P/3m59gV26WJ0lvX+OsFj27oZYAiDRtYvElsbL0HmRl5p2qRHnaF7Ei4v9tf0/p/dfYb/3xeV/ePZ71QL4A5zeOrviQa9QAAAAAElFTkSuQmCC"},{"train_index":53816,"true_label":"DME","distance":5.9,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB4ElEQVR4nF1Sy25UMQy1j53HzEBbKC1CReyKxBdUYsH/fwUSC0aiFX1Me9v7so1yO7NhkZz4OMdxbPMFUwRD3EfPxfs6hdCMbCDnC4AiiJnCG3holaF3FglNIhQWNA+80tmx6foxQckA1itgkZR7e7fuHqafDCimMbmFHlN4i5ETrYbdrV3e3zw85bSCm+uvcAskretNv/09rr6cvt3eTRbaEvhBFASV65PNcL2T9dnZ+3i4+bsr4zDxJcDEAsn00gf58cfzjPqm3tz/ueWv4xCq7EpmJDYc5ZMPRyWltfKkn/rn0Wyc1xwBAb2Mbl0thRSzng79MI3DNJBbCKPa9DikUnulWXceKa/Nb9lmZPFni5jV/BE+8DdGUnCwhKMk2pqUkksVWK8dM5iIVgkhAj52ZGXEnfioxtTawl2WoJyIjEBGgvbmC5gBYHKebURzKgipSzzx+b5hQkFETLFHJwqNxQr2WEiOPToFqb8qw/9TNoUuZDBxYzl4idSwKWNRHu62Tx2QYxmgtlqw5jlg2/T13KzXCAdslDb5Qu6zPuDiHEUaQXBvdAiiDRyUIhRMYR5UWiWYYmawsKBrA6Ki3Gr/xCIqwiJJRFWPRKHfU621lvQ5lVpL0U3KOaWkrEn+ATzzIE5ILcSoAAAAAElFTkSuQmCC"}],"gradcam":null,"verdict":"AUTO-REPORT","reason":"The margin 0.23 is at least 0.20 and 3 of 5 similar training cases are also DME."},"test-1":{"stub":true,"data_source":"octmnist.npz","label":"DME","label_index":1,"confidence":0.5365,"probs":{"CNV":0.001,"DME":0.5365,"DRUSEN":0.4513,"NORMAL":0.0112},"neighbours":[{"train_index":21047,"true_label":"DME","distance":1.28,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABoUlEQVR4nG2STW7bQAyF+TiUFNmOnTZAC2TRVU9QoEfKzXqvLhqgBRIjcmxLo5khWciJA8fJ42J+PnJIkAOnc5kD5KwZkk3Vci5tGWMci21hud8P+TGNBbeaS8mp9JpSVvdgOY5eyYWq4saM3M0aIgeArdRVILeemYSIEUCeQXB1v84pMrtdMEMAJQO5E8BCFCkEpuIjEaQxdcCdrEwbTjffv3L38LRJo8oPMwQG8bDpnqL6z8/Xzbi8qodt1ws5hYY1z+WTdH92VX1XL+/jVSfzBUvMo3LTVPdaNXZZY2/7dT+kKE6OX2W//vvvMdbugI45S1sT4JWVgtv56rK2VLpQ+kw5cruPq0Voek1Zfhu3q2UbFjPfxYCc5g82a01qRZDNEHmxasM4C8OI4Pv5Lq6rKDBVfHNIXbEjsBZ1t0p5wRnJ3YUCU0qB3SCs2ZqhcCRHmHr9haZ203Q4qLysFRGJ4pkeh24nTnKANNmzTp1kGsdk59/lACdn+GvAq6aLCb4nL5JjAec5D/A86g08LeBU00vvIt8UdITHnB/CjyL/A45c/4TGWHitAAAAAElFTkSuQmCC"},{"train_index":97396,"true_label":"DME","distance":1.63,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACLUlEQVR4nEWS3U4UQRCF61RV/+wOrrBCADEgWX8SY6KX3voEvoEP4Hv5Ql5qokgIovwjzMzuTFeZYS/si67K6XPOTX9wcgfIsZxEPkwndgMa1UEpABMRzRP9PzjKVbyXqS0ybNYbsXBhEN5PNra2d3am6zkODu90ab1ve8JMlFfG08393e2trdVBLBC5r30J6juDLFQR13c3X2zNdh8MDjNgD8Igp0bFi7NMECe7r9/ubUcQ9t3ATF51nbGAGmFyHeXZ7M1TvOoo0Lywdh1CYOrNwNT1VchB333/8XeUvRgnoMyL5WxtSZVz6fX5rL04PLwqlRtBEhbdX5fgzUoQ12/Iq3tyV39pbm5qYxkxQ7nv6pQIn0+PLqkayUZzdXZ6ft1ifZ0uzjv2mKC2uXpydNHTL2aZwmxnY1PPD49v2U30axxPH9cHB5eGlCYyWeO7apX4d11awqdR8PjwYfp5dnxd0PeUqpWREp3Wty0+qqqmKo2zXx7/uW7HcEM1fTARFHzQqCGP82KcySXwj66p5wX8CHC91iAaRyl0tSOwPyu9ufflxAl4JwJICilFVS5zlZRHUbFmJtoOX4eFIqaYoy/q2M9vNIUzM9ZbVSb2Eud14cglh+CGnJI7tL1/7EPLZOwBzUKYtaOBIbWCYpCuJKVisGjEyvAoQtpbAcFNGocKUIiIwXACKbkvibbhBvVEAPOAN9TYzYkBd3gZtGWyG5JDxAf0h54lsgADQ8M/Bg4TmPEoH6MAAAAASUVORK5CYII="},{"train_index":42667,"true_label":"DRUSEN","distance":2.19,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABoklEQVR4nHWS3W7UQAyFfTxO9q9byoLgtjdICCTegWfnObit4IJqV5styUzGBzmbRqhSnUgTzTdjn/gYn2QOXp8EQOiuIrSFUURAeCwCpbBa7EXMmwInoVD7HzKYQBTxBekhNF8gppdQIStdIctNzNdHhdLdDeoL1EmsUBwETMZELGrByCmMQ7Ck25TUmMBKpJqQ2PFwuvvwdtOumpKY7ZsmCFK6aMldOXdfdvtVzU90jL19ZS1DrvIRfd5vyn4lxzyyaTa3b9b2M3pFyt+G9K7PT2m9u3t32N2zv1gJMRAOm5ttOh3l883h/b7x8aFeTva9erTRH7eq7Viai/LP7/Pj+bxew36ItutW5bYcT+6ykVIcPuSdHzt7cNFGSVuVYp6tVFrLYSiJxXKuYEFj4aMIq2Do3OnZablUZYWWK5Q6+Rc6nNaPjujnKNMITL6SpE7QGT56ndOGEdFkJ91yHI+Bib99tp0ISKtJKqLKfDOsjmmpAV2nMiNnQVNiIMrSQheVVZeckfRaA4dnt18GwGVMXsYYA3b/CmxVBb9egdSk/wDDcROBxZp9mAAAAABJRU5ErkJggg=="},{"train_index":44198,"true_label":"DME","distance":3.07,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABx0lEQVR4nC2SQU8dMQyEx46z+wriqaceuCL1L7T//8f0UFrRBw/YTWxP5YUcokhfnJmMLd8FmWIWM1sTAhCQyaaYpkAX5FgYwkwSIkhyNE2DhxjckxDVKhUBCDa4NZKhfVHJSNKPd2tLTvuzdM1UGwbC1FhVAKYQ9uP8dc2Q9jX//Xq8vo8vzEQCZ07a/c1tD0/Mfnf/be35lOGRib/+Gvb8nFFu2ppvON/IOXx6JB7m9WIhsaNzOrts+zqHz2C4r8LVdo6NJj76KYKQ1NWaZNz69WI/fXtPk4x+Izzf+UIy5z4b3y/26GNSQNVd5vW0L+lz7MPXUw/7HQmQYC7YtO1RAbSmAaQ9BUwqu9llE9krQWm9v71it+tg10RrY7YJ9RPpI0UhvtvLFqYpXTfrU9p8asIIUUpMu0RCRVhpCyAEa6GMWGSAIswDAXpQUFgwkvoJq/qA1ReCltV9RX21fCKOlhUkqn9EFiz2WVOKAO1QABgfkscUHKs0K0oRIj/Jx4wckh+adTqY4Lh0PExSs1YdSJFwBlH2M1VpS/jhSI/864aUv1g0xR5qZBgpTs1JHYqZklPqby/HPHnSEzFTXzVHMOYuvv8HSKmMzYRUQ1UAAAAASUVORK5CYII="},{"train_index":23735,"true_label":"DME","distance":5.9,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABwklEQVR4nHVSy24TQRCsfsz4ldjBsojgwiV8KBd+kA8ACSVCEQnBie1dz0w36t2FC9AaaVZdtTWtqqYPeT7Ps3leis5yTqKsqiIEUaKtqJCoGLGIMCXWnJLSRoR1TeStGQEehQImJqIjE6kNTSC7WzNzhTeHQ8ibVjgIjuLuFiyQMDPVAN0G0DTaxOiDzCHMpPEekTVBlGMWbGaCMGnwJWA4fDjEkpKsWKCMZsaSSqWZtuJl9+b1bk3n55L3egaGAdbn7nzwxeb99duN1oNddSC9nK9fbTernPZ3X2777fVNLredKx9P7Z4+mtVSitUkp4e9XiyS1MPLseyw6vXOam3NsGpUOaF0fZ1d3ewuHos86mc4YvQHT6vldrlsnhZ8+Hb4WvSnsqSck/LlbHPFT9+fHw+nVrri+cxP+o4E3mrp+tLOL8fKxdUqpXusWD9ZreFgPzgQlnsYBbGXpj+sVXPC6JBDA/KIppmezJrFTJN9U4QOc1OzgDD+GdGNobuGSjcuANrw0pDMIFEcrv00g02Rxb6MDEArQBNOcVpcIAqaVopF+A2GAkUnSLFgY01y4z0yjSfsH+X4P+gIQ/58/wX/Ak3TJnQze3aEAAAAAElFTkSuQmCC"}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"The margin 0.09 between the top two classes is below 0.20."},"test-5":{"stub":true,"data_source":"octmnist.npz","label":"DME","label_index":1,"confidence":0.6166,"probs":{"CNV":0.3117,"DME":0.6166,"DRUSEN":0.046,"NORMAL":0.0258},"neighbours":[{"train_index":6591,"true_label":"DME","distance":2.23,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB9UlEQVR4nFVSXW8TMRCc3du7S5q2SVPSJEDhgTdA4oX//2sI6gOhTZtc7+z9QL4gIdYPXnm8M7ZmaAlEWWzGNbu26mB2J3KVwBmtAK4IlQPMDGBSDTJioDAPN3LzQIR79EoqVBCgbFQYqFQA29wH3eJcVUS5EQyKCEQ/aaVoEgByoJwVjXAQx+rjTPxMGUaIiNLCg2v5sL5iMQIV1ULnIFQEh7T1N5FaqGKYg/pZM2gID1Votfj07uHL9kiroY+mqSDHjmetp0nmm+219d8v047mABPc0c4n6cSzmM/rHNPp5+cfO9FJ673KtF3fN7ufs/vjrD69NJv3u18PR1q6u1zeXG0S4uW5ubGn48XbleTnx4MKDIvNbRuUOsu5P3l79+ba9oe2zyp2sbhbymt3qMWTEdebNe33qTr1Xab1cjUZukwqkXFx1W6f9l2w6ZCGTF+FDMKxQNU2GNKjm5o5kqtKkmnTzqZ8UOu7dOrZzdQj1NWkqtCffgOiap77NAkrpka4mbxy+KDubk5Ehc7di30RkCQINTeEj4nJEQUDOyCR1NQ0X7pbQcutYn5hlj4T1S3ySzGbiEuGiqllWhpXN/PEgCPgJRYgQlBAMrNrIGxM4cg4diUXYlHOMeqNjH+rMIhyKIKsJO888q9kfB0X+f8Gx3/+Afj4Ya11nnE7AAAAAElFTkSuQmCC"},{"train_index":22100,"true_label":"DME","distance":2.24,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABwklEQVR4nE1S7W4TQQwcf9xdkkJbRf2FUAX/eGLeD16grZJrsndrD/KVUkba1Uq2xztjy7dZxxBZRRUkRLIuIoyr79YEYFxIIUWCCREgFeLLCg3hKlL5VaxQNb2Y0JfuamROohQAdRLgCk0fDJmiHkJUuzCFQPTLaPQMIt2QosWKGPbTMI7D7YDuOdzcm2kL5NqWyN3+085s8Cdl893t18c92+mcy+tpbvg82tJa5+jofnh8OP1qqrOa3th1ZbDNMe2Hh6O5Pp3X9OWCzIhIRogdDze70fqz76fD/u5OlyWW66WtsWuN4+QS8/OLfD/ee0B4NHeJCL3M14gerbfmhxHX05X624eSzI7sEeWtDfIjE+YqzLVHUvrgXEMMjsWneU43ppero5enPTsijd3P3TQ7JNQUyzUT5aJuI3A55S5TQ6Kj7CMKieykZ2YkEVJT5FvoHV7aM62CW+U7tGhBZjJrD6RYK6VQI9JaiY1tK/qoJEnfgv+S/0MFgeJU5MZXrw/e6vmGaseP/9bXncaQWKYutTlAQERU0It2jdTaLdtyyZFkdHKUhPx8XVw7rG3NkytLOfOFpS7TkdR3fX9VQJH8A6q7WrhjI3rXAAAAAElFTkSuQmCC"},{"train_index":81919,"true_label":"DME","distance":2.8,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABn0lEQVR4nHWSy27bQAxF+Ropksep7QAOkF23/f+v6SqrbtwCebi2HkOy4EhOiwLhRkOd0R0N78UMgA7uDEspAiIiJFOVWIOD0woJKgVGxIC392vV7cFBHGvrN6To0YObqThAgA8YK69/oSZr+4/oKg3kQnEChNQHrJvJAQPW9gZt1UZ3l12m96skk2l2K8BgBoQEMk2Gj5tUeJPsfbMpp9Pc9KUUc4A5NYRfW1RufdxfzmPBftNP10EpyfjrjeWpJXO0eZis6ay8dP3h7q5peHx+vuK3nIVSkub6ejpduy9T3mfRog+EE+5yTkBt+7vf5fH085IxXGib864reEwNmpLQSLtDq0VdjfPD/cBvP3CL0ggikQFi2m6PbeOX81COh+E73iNSDIABiZMwszBo0X1nL2KIYUwdEpuyExOYGk5wwa76vkyMmNFCyM2lpyEsWzxxALMSGyMZMMw8V8vC6vq5IfDiHuqsGjAitLrioLcsVbMX3b+0SriLuYuDx0wgrrmaXs90V1hjErFYs+LLQx0qvOXq//LPoTvUe34C/Q+K29h9XYDkYQAAAABJRU5ErkJggg=="},{"train_index":69435,"true_label":"DME","distance":4.34,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACC0lEQVR4nD2Sy27UUAyGf19OMkmT6W0QCxZsWLLsimdnxQqWvAAIBAKplJY0M5lzs1GqtpYsWf5syZefHA5CDubODCCq4MnUyQnOWIGbeQvUCpajKJM/VlWm5w5/DPV97k7bzdipCLkTF2ZYMe+BSle3YXAdZdef73bn281l2/cbBaIo9HLO81SaVDm0GyWXpt+enp/1b/vtoPNNHYu0pma1WEkLCCSNTt3Y61kXhbzG3sFByRoR1LKA8797ffXDpzCbRuEyM2yTCxMTJ26C/rw7PQtzjUuBNFSz5yrsBLFj1DLNqeeToCmTWUpddQNYzQ36+vs+Jg5mqYpx0+0lSKkcgteqL95sbGQ5fE3HZT5o582gy1ECm7kOre/RbYereLj7dYPhXT82aUEr898/9OHT9O3oXT4psHmWoZG2l1JwWUrVz9cvT3yarqfMkmPNXeJxoJh+s4rOH3cIFxc7g8X74ZBKQ/t5XYlgKmWO5br3sdlstrtG98oGtvJFhRX5GEuKdlx/KKpjEGf1ug2N6poVFpm95uokGuThVEmU1JfM7AIlbp1YFjdyY7RErpyiSmFqmdwcYCNwYKMVyjqYQW6FmZhlERgpGVhI2TI80frFbMQC8wKFQZU1RLGjVMkPsqt1VaEnJs0FSnC4ebUnWfrqjkIE5Yew4km/AK0F5CuktQ/1GT1A2Do0/QcijTaaJwXH8QAAAABJRU5ErkJggg=="},{"train_index":74724,"true_label":"DME","distance":5.97,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB40lEQVR4nE2ST28UMQzF/WxnJjO7LYUWiRtcuCIuSHz/LwI99MAeunS7nb+JjTxbEJGiRPrlPUd+xuF8PJ0efx1/DI+/z4XZ3JzAQOzv81SsjPMb8m0puRNAHPBjLcTCGKRReLFgRICDWY3YqolksjksE8VyrwEXBhu5VQ8JwzZI5OSm7kxsZh7e7l6ATckAq1CUMYMBAYUI5IQ41NwhQo64pCTPYJCbG5yVXNSLdjf35dP7mW5+pqzn4ygy1Qafudu3Kffdqf3AD4+4k4TxXPV+JdVecp+bNteumeeh8jMEpaT8jZtWR6l1VJGSEkplfSGvhVJ7TLlRabp+lxW630mdh3GiMta6rNlL0a+53+13YilnXofTyyq2FMCvUWZ9aBvNTZ2FmdbFcJVgnBM9oSxKtiwTz0Ojna4TmoN64S55orLqOG3hqc0TQPZSHaIT3MlJn8DgaJV7wOq+9dRXItJhExJJQDcjB0c7KxF0xSYkeLTajD2yd6pRayYOoaeLrYk7V3YPkUZWl2wvMMKJXAqzK8c0EVF9tY1HdvksqW1wS/d1PpwidAu4PQklBDGwswjMARV2/SuQiJ+ADKqlgseU0z+I8OOkB2nTru3at/11h/1/VPKu+3J1e/fu9nZ/1e+7P4ZeJrgxAp1oAAAAAElFTkSuQmCC"}],"gradcam":null,"verdict":"AUTO-REPORT","reason":"The margin 0.30 is at least 0.20 and 5 of 5 similar training cases are also DME."},"test-0":{"stub":true,"data_source":"octmnist.npz","label":"CNV","label_index":0,"confidence":0.4374,"probs":{"CNV":0.4374,"DME":0.1788,"DRUSEN":0.3717,"NORMAL":0.0121},"neighbours":[{"train_index":6306,"true_label":"CNV","distance":1.7,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB1klEQVR4nF2S3W4UMQyFjxPPX3dnu/0RFwipF7z/C/EClItS6DI72ST2QRnaCrCiWNbxsaL4k5sYVeCcaC0IkE5CIVC6WBMvpLsDJ+26DuaR2ESATkMzAXdeq4uEVingbKLjTyQ6JWo8CUTR+klurSBq0EBLtkcbCwoBQbsJTu419FdxJF1JSBtHblNljd3ueHu8mkHIbnNtb9nyeLi/n2OtkBBUYoSboV9lrMt4+zmHlDN67/sge3dE7UKyEAzH+8nJUkQRg+iHvBZa8aCxctoNlyGW2A+du7s+5Esuy8vCWHPs5Hw6jIXDECWXoIOOwrycv+JSp+sZ416TdSgjEDVVg8brg+ez3H3c+w0su3gd1QadS8qVffdQOR4mZj8t6MTdVqh+KmnNUO3jbtble7p8e46TuIwpQL/gZr5Kjzp7evr5shSaSe00nENI+ijlPJeT71hKNd+WXeHCEKNSWKuTP1jTsuaqZh5MhBKDZvxK2Z7WAZ7XlL23ShGBSBBdAax8XiewXkpl+2cJbVEiWhCNwWwRWjHHxR0hCAwQPUnOk55KL81EoXvbbTvQCGkEeRa4ORDIjaoAUKZXsBqKrzS8h77VvsHwr/oubq7/nW+8vil/678BzlJP/Gin6IkAAAAASUVORK5CYII="},{"train_index":56175,"true_label":"NORMAL","distance":1.89,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAB40lEQVR4nH1TTW8TQQz1sz2zH0nbqKWUI0hc4cCN/8Mv5sIdAYIikTbN7mY3YxtNKlQOCF9mrGe/sZ7f4KM2TdO2uohQjcDTgbep7bu+z69yvzo7W7fnkpucBKOo4IZVRJM+RAS0SX3q1+tVpy+1yXpGUSYnWsVxOYZIQwwG6J5F1IhImDGCOEPEyWAAteELNrUMp2ncjLCwpJRVyK3gGggH88RAgDmFmQdRFxHqQEQQZQpzYjkQgVm4gFmbZSbVKN04S+YgYkG4kwQFLoNVY5nR9GkeTYUigpPsWUU/DHe7YTosv4YdK7ODopiDBZL0Fv1Gycry4+t2Ngg3XaNEdC4p63czyl2n9uzq/ts2X9zkRuEWx/Ci78e77f5hh2i6/OKyW082WAmwNauVflpdPOdlnLe7W4PfU4im3HX5tdtRv7jr+ur6+s0yTfvB9SQPM3+ednu8QxSTrm27dZdSzuV4GIZxLoub64MgDL78VAmvcoR7VaxUcFSFh81x9FKQkhGh7mwJd13MEAGA3F3CowYREgHY4OQWFqp8YD51MigoFOEV88elRi0EM+NAFEqoKcUAiAjoxEtEFdBjAEzuKcKrIfnRmlQHqwVRL1YfMaB2/Ql9SuqMdKL8Nxj/6ax/4G/wN7IJDYkw0LIaAAAAAElFTkSuQmCC"},{"train_index":64969,"true_label":"NORMAL","distance":2.28,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABv0lEQVR4nI2S3W7UMBCF589J9ofd0m5bCdRe7Q3v/zg8QEEIVKFkN4k9c5CzXUBcMbIteT6fke0z/F5EGQC7swribEYerIggS8JCCAKWNXZegpJIIiJriCugOiKAn6xNwjixqFlFEQ4CEERoyjxbk1qDu5XKIqBUMfFkK45SeFZjmykQCGKulHkCS0D0fnPzzhyLgEKYiFgO80jbxw+3x7ZT3tfbLFAiSLTfPj4/3bbcC4ohQpTDIUIeoOPD050O3zNyLnznNQUIgLS/3z9TjMPoDG06bpnrk3SnSVO37foIJ1E5Smq5bddd262bjUrM4+w6jrJ7OGxf8jjzp27TpZTSkM+nKVR1fbNPw7fXzXQa7aMqxzig9xK2XbWH4fVrIdYf7mR58gA81FYpMebPeSpg4QyQ9cWlbTpeR5ThfJ5MhFE82B3WrJvEXvyL5wLWthR4eICBMPcxSs7ehTvIJS9GVHcB68M9gui8fD9Rrlm8waH+rYicFsuAXH1fzAesbupBXzoiUOgtqnIi5tof1bDLsSskspmZmZjLpVYdVyVZ7cGLo1VU9XV3mbz6U2WJeuNr2DX5u9x/w7/L/Bu/ANneTZWlx9E6AAAAAElFTkSuQmCC"},{"train_index":32367,"true_label":"DME","distance":5.17,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABzElEQVR4nFVSW24UQRBzdddkJpvdZLMRkQAJwQm4DifnBnygiAT2MUk/qoxqNggozbRadrX9YctHkgBgFElCT+RycwhVAFAAAWgC9JQT6EaAGmj8SickScOiJCODBCASdKZD0hRLSVMlqVgcJaRplBQWNGKku/rZEgaYyzDsdEispR/iJbG8FQdwsb7dfJJEb82SmwW5sBQMV/fv77zNxSTlOzeTd5YupFGL3rzd5VLX49DnmgYOqelV6QYM44eb2/zrMa+fpknMrR+VVQsu19fr69VG0zyzPXM+yrTdbRrarF8kZyHlvp568nkeLu9221UWsVPVbwvX7es41oNtrtfDaj16aXM77nUvXht7P+jVdvNmmsaX06MnTaU/n/Thcpq2q+R131Y3F+VxL/T6Unv2UvTzaoS30/HB5HCk5GLluXjOxtr0x09NVks70SlwP5Hu7sxurt9TFm+1F+dCksESQro+icCt+x9AiHM3aK4VpNPjgMAZAcSEgJYgwBCEiC8JxecgNRKPzViJcoV45Osg1M6JhU5gYJgK4dGr/urhztdq/g1YTYSOlJAWMM5lAlWAHuZn7b+Torca/me7/ybWdRJadyxW/04j+Rv+jWB+Ux66MwAAAABJRU5ErkJggg=="},{"train_index":61367,"true_label":"CNV","distance":5.42,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACCUlEQVR4nE1TXU8bMRDcLzt3l5BQWhCoUESFqn78/+f+ikqV+tD2gVIBjQhJLrk7e6dyiih+We3sena0HnMiJmZ6OqDHBATGf5wAwJ7l3DOzPAMem0iJyD6LhRBMRruoIiwiQtSxCl+Kqpk+FV+IxRhNz1jFhHLa0o6Gi7COmIWZhkJLANyBhnaBpvCck6OCu4Gk3GAnpqK0LQzG5HCYwp1FOI+6YaQDFwREUCJYH6vc9WJy1lzf9KN6Q5lEkL3MHNjd6/3pwZvp0Zdfg1J21uyuILJJt+bZ6fnhQUdHnfy+H0MEyctiYO8Xy3j8+iDSYtHl8/prYrVMGlOh/bTuqllY3U667Y/88XJ5lbIj627nluIoYnn/QG5xvjq92C5aV+ShSLZvITCctZvXh3nZHa+vEkzcnUC2odT5SPqqUTl5uD7/kO5aVh/cBHbX2CCk6TZWjRr1cf/kZjlU0xGGzspoHzwNucdYeWjH7y62qZ7BN2s7jpLIxL/32/t9MXCHZhbMjjj1tgjKHJQjksWgdjGfb/pg8jMY2x8REAnXdTV+GVDTnq5WLeurEMgCwVMCP0TtklDTjid7qU8eOff8FgwvDxEyVWyTTajHTfDBc7vk0+IJzyAWVRUexMxUuReCZRcGMop/AKH2Xw/lXZGdCA5huHixBzyVtTPDvHyG4mIQ4LzzIAMoRH8BqycpdRLiYcAAAAAASUVORK5CYII="}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"The margin 0.07 between the top two classes is below 0.20. Only 2 of 5 similar training cases are also CNV; at least 3 are needed."},"test-2":{"stub":true,"data_source":"octmnist.npz","label":"CNV","label_index":0,"confidence":0.4933,"probs":{"CNV":0.4933,"DME":0.0614,"DRUSEN":0.0523,"NORMAL":0.393},"neighbours":[{"train_index":82839,"true_label":"CNV","distance":1.83,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABjUlEQVR4nG1S245TMQyccXxurQSLeOB993P2I/hznhBCgECi3aYnFxsl3Z4WhE+kE3tsx8kM3+FiAkdbfPXbX+XVcbB/9j+wEkL+A2Jz2Lpubdter5mAN38DW1x7pAe9Z99muGtrd1XbmbwOBBIk61/TmhVj0IaZU3QQB0qq3gYa50nymuYQKMNunufdsmiKP+PhqB/XmBHII2ouuiwQ91xKfgRFv5qHwddUSsomccjTAKrgi46qmvLKmhKqD/tJfP/wVqoLv9Uc1R26f3gzfTfqwJJP4+n3wafxCaQ+CW09fj6/D1Je4lo/WIw+7adPIQifSTMDwrLY6Qx9aTf3cwxWTX/Am2HYn9ZfR4wyI/rosT2EHjoIX8pgpm5nkyKQ/nJ6bnR0ETAISskeahCxRoCWzobDDRI851CqlYoSemXjxgGh1NRHgyH5pTJfqIMFdTNKYuepxzYlVDcaUA0UuPeMVtk3wSvoZoO7oTramdzdZNE0tpkB3GRyybgo8Gr3YIN4B/qmvqb4ht5A4g9Jl+RQsXbyKAAAAABJRU5ErkJggg=="},{"train_index":67587,"true_label":"CNV","distance":4.3,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABwElEQVR4nHWS24oUQQyGk1S6eo66iifwxgOCV/skvqTPtIsXC4KwMlcK6uz09HRV8kuqd0AWrJtAvpyo/+c37kTkDpqfi5CDubCwWuRhlu8hADiICc6qAAd0il4mFSYLSER6JBIhcwZFis0F1naAlBFhHhidSQTixBxT1B0ggBEQfBKJMq4ioqMbJeHY0TYhbmDmLnWqG0fqssru/tqPSZiIZatd1k/L9VKs2O2v3e3v7Ye3vll1i3VGcSd9DR+mcSwv1o/fOfzukR+KCerGrOpNrZQS48b6pxfHr99eZWXRRF+6LGrTWJlrzYkZ0q+ORQkOPN9erPjzNFabhvGQ/DgxPPebVS9Jvi9Xqtecck7L/EwPu8Pi5RMC+fDn6HtC1StO2mniUy4/hvXp596IpqHK3s35Mn6n6/PdgkfqZUrFUEbkgSXxe0lkBiy8OonKqVOUwlII0DHENcDdnUSkuqEYpXqG5uCoDC1QE5mTeEADyEKU0MuJzFJc4SG+hingkW+SUBQ0LwW0ABBuMFTDXBY16txklrllToe64Q5tM0LB1hamizA7TNsegp1tNNth3qtnMz98bexD2Az7P/hv518IrifCEG/bYwAAAABJRU5ErkJggg=="},{"train_index":86601,"true_label":"NORMAL","distance":5.06,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAABiElEQVR4nH1SsY4VMQyccby7xz2gAB20iI6Kj+H/aY4C6STg6Qr2vY09yAlICImLosjKOON4PHxpBoiEFGKzDglCbTrrHkLSLLPLSSAlgfDDiBQomhFA0AhlLgD81qyIeEQGjBZSlShacGtGgXYTkVDkorq2ATpnUZxBd2R21JOoCuBd1UwQx4FmmWnNmJkNgn8yZIRwf374cQS5LeuCuPYA5F+V9blc3rz+fv/A0/tnpw3RdZXkX2CtNSK8bXfP1xeb89p7IIs2pEylNra8RN8PMKvnXZB/hHqE+DMyLjvcq+nm9g6Sf27uzdflbRfzQLvJjEzpmzL5oRlh6/KYdCZ9LV3j6Cdleu+67mHtNtmywy9ia4w4F+1uTLZleZRZP+AUmjOHRHxVh5GXIT+RpSeJVtpGgUn+HvHQWQRLY+8jHGOr+bI8UJQDzPLDSB8TLB/MYRY47ZKTtvygSTJqcmaVaUZUmg5PFTiQyTKzpkFU4GAZTH/AGU0nrH+9+nfZE9jTYLXy3/ULWXcCltU4gp4AAAAASUVORK5CYII="},{"train_index":55442,"true_label":"CNV","distance":5.14,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAACGUlEQVR4nCVTyW4UUQws+7m7Z6GDJokY5QACcULcyGfwIXwtt9w4cIkgSiKlZ+n1eUEv+GKpyiqXrDLdAMTMvCDcSRK7WRAnU3PhCHdmBnECCFNhQnNKFYuBmQkwgCncGs1IkthcQxIAM4+1mTEinMQ9p+RSVWKuztVKIjw8CR2bFeVsaNrdhdwO3WG07JkAd+MVZ42q3aa6cbmduqfHp67frdYxDrO2utBmd7kdqprp+6Zd+7nrp7cX6B67eeL15XVLerp+/45+zOcR6209mUy9dHf4cuWY0v4Nk8lH7V+6/ujUfrr49fMp7duE1a69+TNMKsdqu7nqJ1v0xVdXzf7DfptkGdTHbpG79dV+XzNt+9/952/SNn4+a0rT6XRapDsM5m2V7jf5VKFe+HyanMbDwzSo6DL7uFk1DymqfK/13zE1ScaHyVTlkCtamou386NfNqaqz3PQ5YYXW0yGoDnzHP3E3Sh1Px+rWoflmefJZOE81PV5yIsleKpH1qgno3OAxILKVXnOxnBWNTcnVY1wyexumjirI4KWVypMAxFiHm7KBHcPkJE7eZhFICRg4UbEeCUjUMIScABSOhWUQ1EmqHgoFRCn4oigAoXAgl9xQgQkghAU5EUPFKksKHxECCPsPxxgAikimN0qEAmAIlRAQ4Juo2hRiSqoARULBIaRkC9eBOJ1tXwtz0BEVcXOjWAVXFcAbQH8A+75c+u+iBcoAAAAAElFTkSuQmCC"},{"train_index":81062,"true_label":"CNV","distance":5.7,"image":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAByklEQVR4nK2Sy3LbMAxFL0BItiQ7aePJOO0P9Hf69V111S76SiaxE8kUReJ2qD523RU7zCFADs+VWxLwpQyRG86hLyShKgsAuYaoBpXRAknPChEBYCTNRFgyJbRlwtDOJgp48QyILSFACDA5xIFJVISEQGiD50JrmjRzkJRkRzogQpBW5qT7w2GYvt7PkP11k2OMqXiAqHUNdse7m+6xXX7IzZvDMac5zkvpRdXex0j1+8vNcEu7O9iDhk0HYKIX+zjYJdru6qzXQftxevs0WShuLxWOj77t8X26uszUZ5Fjd4qplNxvht7endJue346hacRJbX7z6HdNp0hsRRD1zfnT/c5pktMss8fX1+FkDwuOS32Qbb68CXvL5tXL77bt99az6nEqQmN2VSeNXXax363ZRdSPo+liG4FebGUc/230V8Mfi6FY6a7teIOOwVPbko+otOkXZ69DQtkCRuTI0FRlQRpGsk5sjpTaNXmBFAtiArJVRBAyRVmsCoQqkohKwHgv2CpQ4C6shSHrotEpPxZqyAzHdlF66ysywCrVzjJ4mu0quSKa4xgsjZesyUi9NrXzSvEmpz6Btcg9PAb1JIq9l9lf4/9V/gTaT8t7rsGtmoAAAAASUVORK5CYII="}],"gradcam":null,"verdict":"DEFER TO CLINICIAN","reason":"The margin 0.10 between the top two classes is below 0.20."}},"steps":[{"t":16,"arrived":16,"fifo":[8,9,10,11,12,13,14,15,16],"priority":[{"id":11,"label":"CNV","priority":3,"promoted":false},{"id":13,"label":"CNV","priority":3,"promoted":false},{"id":15,"label":"CNV","priority":3,"promoted":false},{"id":12,"label":"DRUSEN","priority":2,"promoted":false},{"id":16,"label":"DRUSEN","priority":2,"promoted":false},{"id":2,"label":"NORMAL","priority":1,"promoted":false},{"id":3,"label":"NORMAL","priority":1,"promoted":false},{"id":7,"label":"NORMAL","priority":1,"promoted":false},{"id":14,"label":"NORMAL","priority":1,"promoted":false}],"served_fifo":null,"served_priority":null,"stats":{"urgent_mean_pos_fifo":4.0,"urgent_mean_pos_priority":2.0,"oldest_wait_fifo":8,"oldest_wait_priority":14,"promotions":0}},{"t":17,"arrived":17,"fifo":[9,10,11,12,13,14,15,16,17],"priority":[{"id":13,"label":"CNV","priority":3,"promoted":false},{"id":15,"label":"CNV","priority":3,"promoted":false},{"id":17,"label":"CNV","priority":3,"promoted":false},{"id":2,"label":"NORMAL","priority":2,"promoted":true},{"id":12,"label":"DRUSEN","priority":2,"promoted":false},{"id":16,"label":"DRUSEN","priority":2,"promoted":false},{"id":3,"label":"NORMAL","priority":1,"promoted":false},{"id":7,"label":"NORMAL","priority":1,"promoted":false},{"id":14,"label":"NORMAL","priority":1,"promoted":false}],"served_fifo":8,"served_priority":11,"stats":{"urgent_mean_pos_fifo":4.5,"urgent_mean_pos_priority":2.0,"oldest_wait_fifo":8,"oldest_wait_priority":15,"promotions":1}}],"labels":["NORMAL","DME","NORMAL","NORMAL","CNV","CNV","DME","NORMAL","DME","DME","DME","CNV","DRUSEN","CNV","NORMAL","CNV","DRUSEN","CNV","CNV","DME","DRUSEN","DRUSEN","NORMAL","DRUSEN","DRUSEN","CNV","CNV","NORMAL","DME","DRUSEN","NORMAL","DME","DME","CNV","DRUSEN","DRUSEN","DME","DME","DME","DRUSEN","CNV","CNV","DRUSEN","NORMAL","DME","CNV","CNV","DRUSEN","DRUSEN","DME","NORMAL","DME","NORMAL","DRUSEN","NORMAL","DRUSEN","DRUSEN","DME","NORMAL","CNV"]}</script>
+<script id="savedCase" type="application/json">null</script>
+<script id="savedRuns" type="text/plain"></script>
+<script>
+'use strict';
+const baseTemplate=document.documentElement.cloneNode(true);
+const $=id=>document.getElementById(id), all=s=>Array.from(document.querySelectorAll(s));
+const data=JSON.parse($('examplesData').textContent), classes=['CNV','DME','DRUSEN','NORMAL'], film=new URLSearchParams(location.search).has('film');
+const names=['The question','Input','Prediction','Retrieval','Decision','Shared features','Triage','Benchmark','Takeaway'];
+const starts=[0,7,15,23,32,39,47,56,65,72], sections=all('section'), reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const notes=[
+'Ask the room whether the largest class score is enough to trust an answer. We follow one scan and check it against five training examples.',
+'The original retinal scan is reduced to just 784 grey values. Fine detail is lost. The four labels are fixed, so an unfamiliar image can still receive one of them.',
+'Read the largest score, then compare it with the runner-up. A model score is uncalibrated. In pixel preview mode these are only counts of neighbour labels.',
+'Read the five true training labels. Count how many match the selected class. In the saved examples the backend simulates retrieval. The upload preview uses pixel distance instead.',
+'Read the reason aloud. In the demo rule a narrow margin or fewer than three matching neighbours can trigger deferral. AUTO-REPORT is a research label only.',
+'The intended classifier and neighbour search share image features. A mistake in those features can affect both outputs. A heat map cannot establish why the model chose a label.',
+'Follow case 2 in the lower row. It moves from sixth to fourth at step 17 after waiting 15 steps. This illustrates the ageing rule in a simulation. It does not measure a clinical outcome.',
+'Compare models on one dataset at a time. Macro-F1 gives each class equal weight. We target three seeds on the same split. Results describe those runs only.',
+'Try a second example from the image menu, or open a detailed demo below. For a different verdict, compare the two saved CNV scans.'
+];
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>1-Math.pow(1-clamp(x),3);
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+const pc=x=>(100*x).toFixed(1)+'%';
+let t=0, last=-1, playing=false, stamp=0, frame, current, origin, sample, runs=[], uploadData='', job=0;
+function xml(tag,attrs,parent){let el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in attrs)el.setAttribute(k,attrs[k]);parent.append(el);return el}
+function el(tag,cls,txt,parent){let e=document.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e}
+function fit(){$('stage').style.transform='scale('+Math.min(document.querySelector('main').clientWidth/1280,document.querySelector('main').clientHeight/720)+')'}
+if(film)document.body.classList.add('film');
+new ResizeObserver(fit).observe(document.querySelector('main'));fit();
+names.forEach((n,i)=>$('chapter').add(new Option(String(i+1).padStart(2,'0')+'  '+n,i)));
+const mesh=xml('g',{},$('curves')), waves=[];
+for(let i=0;i<47;i++){
+ const bright=i===21;
+ waves.push(xml('path',{fill:'none',stroke:bright?'#ff6738':i<21?'#8be1d3':'#f7f4ec','stroke-width':bright?4:1.25,opacity:bright?1:.37+.55*Math.sin(i/47*Math.PI),pathLength:1,'stroke-dasharray':1},mesh))
+}
+const cursor=xml('g',{},$('curves'));[32,18,8].forEach((r,i)=>xml('circle',{r,fill:'#ff6738',opacity:[.15,.33,1][i]},cursor));
+function wave(s){
+ waves.forEach((path,i)=>{
+ let v=i/46,x=12+v*132,y=525+v*120;
+ path.setAttribute('d','M'+x+' '+y+' C'+(385+v*112)+' '+(520-460*v+36*Math.cos(s))+' '+(191+240*v+45*Math.sin(s))+' '+(30+380*v)+' 720 '+(85+v*293+55*Math.sin(s*.86+v*3)));
+ path.style.strokeDashoffset=1-ease((s-.014*i)/1.9);
+ });
+ const path=waves[21],p=path.getPointAtLength(path.getTotalLength()*clamp((s-.3)/5.6));
+ cursor.setAttribute('transform','translate('+p.x+' '+p.y+')');cursor.style.opacity=clamp((s-.25)*4)*clamp((6.1-s)*2);
+ $('fill').style.clipPath='inset(0 '+100*(1-ease((s-.85)/1.25))+'% 0 0)';
+}
+const branches=Array.from({length:5},(_,i)=>xml('path',{d:'M584 9 C584 62 '+(99+242.5*i)+' 32 '+(99+242.5*i)+' 107',fill:'none',stroke:'#ff6738','stroke-width':2.5,pathLength:1,'stroke-dasharray':1},$('tree')));
+xml('circle',{cx:584,cy:9,r:7,fill:'#ff6738'},$('tree'));
+const endPath=xml('path',{d:'M0 95 C198 95 276 95 348 95 S427 38 486 65 S530 118 581 95 S660 95 732 95 H1168',stroke:'#ff6738','stroke-width':4,fill:'none',pathLength:1,'stroke-dasharray':1},$('closing'));
+const endDot=xml('circle',{r:9,fill:'#ff6738'},$('closing'));
+function renderCase(v,mode,caption){
+ current=v;origin=mode;sample=caption;
+ let pixel=mode==='pixel', highest=v.label, a=v.neighbours.filter(n=>n.true_label===highest).length;
+ $('source').textContent=caption;
+ $('scan').src=v.input_image;
+ $('scoreLead').textContent=pixel?'Pixel similarity only':'Class scores';
+ $('scoreTitle').textContent=pixel?(highest?'Most frequent':'Tied labels'):'Top prediction';
+ $('className').textContent=highest||'Tie';$('className').style.fontSize=(highest||'').length>4?'113px':'143px';
+ $('conf').textContent=pixel?(highest?a+' of 5':'') :pc(v.confidence);
+ $('cal').textContent=pixel?'Counts among five neighbours. No model confidence is available.':'Model confidence (not calibrated). The largest score alone cannot settle the case.';
+ $('plot').replaceChildren();$('cards').replaceChildren();
+ classes.forEach(c=>{
+ let val=pixel?v.neighbours.filter(n=>n.true_label===c).length/5:v.probs[c];
+ let row=el('div','bar'+(c===highest?' top':''),'',$('plot'));el('span','',c,row);
+ let bar=el('i','','',el('div','track','',row));bar.style.width=(100*val)+'%';
+ el('strong','',pixel?Math.round(5*val)+' / 5':pc(val),row);
+ });
+ v.neighbours.forEach(n=>{
+ let card=el('div','plate','',$('cards'));
+ el('div','m','TRAIN / '+n.train_index,card);let img=el('img','scan','',card);img.src=n.image;img.alt='Training scan '+n.train_index;
+ el('strong','',n.true_label,card);
+ let same=n.true_label===highest;
+ el('div','tiny',pixel?'Pixel match':same?'Agrees':'Differs',card).style.color=pixel||same?'var(--sea)':'var(--fire)';
+ });
+ $('count').textContent=pixel?'Closest by pixel distance among '+pool.length+' saved scans. The trained retrieval model is not running.':a+' of 5 training labels match '+highest+'. '+(mode==='stub'?'The demo simulates which cases are retrieved.':'Shown in the order returned by the predictor.');
+ $('decisionTitle').textContent=pixel?'Image preview only':'Selective abstention';
+ $('rule').replaceChildren();
+ $('ruleCopy').style.overflowWrap='anywhere';let words=pixel?['NO MODEL','VERDICT.']:v.verdict==='AUTO-REPORT'?['AUTO-','REPORT']:['DEFER TO','CLINICIAN'];
+ words.forEach((w,i)=>{let line=el('span','',w,$('rule'));line.dataset.at=.12+i*.26;line.style.display='block'});
+ $('ruleCopy').textContent=pixel?'This view compares greyscale pixels. Load a saved prediction with its own scan to see a model decision.':v.reason;
+ $('ruleCopy').style.fontSize=(v.reason||'').length>200?'23px':(v.reason||'').length>151?'26px':'31px';
+ last=-1;
+}
+const pool=[...new Map(Object.values(data.predictions).flatMap(x=>x.neighbours.map(n=>[n.train_index,n]))).values()];
+function example(i){let r=data.thumbs[i];renderCase({...data.predictions[r.id],input_image:r.image},'stub','OCTMNIST · '+r.id+' · '+r.true_label+' · '+(i%2?'second':'first')+' in class')}
+example(0);
+const lanes=[];
+for(let lane of ['fifo','priority']){
+ let host=$(lane);
+ let name=el('div','m',lane==='fifo'?'FIFO':'PRIORITY',host);name.style.cssText='position:absolute;top:31px;font-size:20px';
+ let order=data.steps.map(st=>st[lane].map(x=>typeof x==='number'?x:x.id));
+ for(let id of new Set(order.flat())){
+ let label=data.labels[id], box=el('div','slot '+(id===2?'special':/^(CNV|DME)$/.test(label)?'urgent':''),'',host);
+ let txt=el('div','',String(id).padStart(2,'0'),box),tag=el('small','',label,box);
+ lanes.push({box,tag,id,label,pos:order.map(o=>o.indexOf(id))});
+ }}
+function queue(s){
+ let k=ease((s-2.58)/1.04);
+ for(let {box,tag,id,label,pos:[a,b]} of lanes){
+ let from=a<0?b:a,to=b<0?a:b;
+ let u=(a<0?k:b<0?1-k:1);
+ box.style.opacity=u*ease((s-.3-.08*from)/.54);
+ let y=(1-ease((s-.3-.08*from)/.54))*32+(a<0?32*(1-k):b<0?-36*k:0)-(id===2?36*Math.sin(k*Math.PI):0);
+ box.style.transform='translate('+(135+(from+(to-from)*k)*116)+'px,'+y+'px)';
+ if(id===2)tag.textContent=k>.55?'MOVED UP':label;
+ }}
+function seek(time){
+ t=Math.max(0,Math.min(72,time));
+ let i=Math.min(8,starts.filter(x=>x<=t).length-1),s=t-starts[i],rem=starts[i+1]-t;
+ const still=reduce.matches&&!film;
+ if(still)s=5;
+ if(last!==i){
+ sections.forEach((n,j)=>n.hidden=i!==j);last=i;
+ $('stage').className=i===4?'signal':i===5||i===7?'paper':'';
+ $('chapterText').textContent='0'+(i+1)+'  /  '+names[i];
+ $('flag').textContent=i===6?'STUB DATA · SIMULATION':i===7?(runs.length?'IMPORTED METRICS':'RESULTS PENDING'):i===5||i===8?'RESEARCH DEMO':origin==='pixel'?'PIXELS ONLY · NO MODEL':origin==='stub'?'STUB DATA · SIMULATED':origin==='live'?'LOCAL API':'IMPORTED PREDICTION';
+ $('chapter').value=i;$('prev').disabled=!i;$('next').disabled=i===8;
+ }
+ let scene=sections[i];
+ scene.style.transform=still?'none':'scale('+(1+.022*(s/(starts[i+1]-starts[i]))+.055*Math.pow(clamp(1-s/.8),3))+')';
+ for(let a of scene.querySelectorAll('[data-at]')){
+ let q=ease((s-a.dataset.at)/.78);
+ a.style.transform='translateY('+(1-q)*48+'px)';a.style.opacity=q;
+ a.style.clipPath='inset(0 0 '+(1-q)*100+'% 0)';
+ }
+ if(i===0)wave(s);
+ if(i===1){let q=ease(s/1.22);$('query').style.transform='translateX('+(1-q)*165+'px) scale('+(1.27-.27*q)+')';$('query').style.opacity=q;
+ $('sweep').style.top=(10+clamp((s-.66)/2.12)*420)+'px';$('sweep').style.opacity=clamp((s-.66)*4)*clamp((3.12-s)*3)}
+ if(i===2)all('.bar i').forEach((a,j)=>a.style.transform='scaleX('+ease((s-.52-.21*j)/1.23)+')');
+ if(i===3)all('.plate').forEach((a,j)=>{let q=ease((s-.76-.24*j)/.8);a.style.opacity=q;a.style.transform='translate('+(1-q)*(2-j)*174+'px,'+(1-q)*-72+'px) scale(' +(.62+q*.38)+')';branches[j].style.strokeDashoffset=1-ease((s-.28-.18*j)/.9)});
+ if(i===5)$('fork').style.strokeDashoffset=1-ease((s-.52)/2);
+ if(i===6)queue(s);
+ if(i===7)all('tbody tr').forEach((r,j)=>r.style.opacity=ease((s-.88-j*.22)/.55));
+ if(i===8){let f=ease((s-.98)/3.5),p=endPath.getPointAtLength(f*endPath.getTotalLength());endPath.style.strokeDashoffset=1-f;endDot.setAttribute('cx',p.x);endDot.setAttribute('cy',p.y)}
+ $('cut').style.background=i===3?'var(--fire)':i===4||i===6?'var(--paper)':'var(--ink)';
+ $('cut').style.transform='scaleX('+(still||i===8?0:Math.pow(clamp(1-rem/.34),2))+')';
+ $('scrub').value=t;$('clock').textContent=fmt(t)+' / 1:12';
+}
+const keys=['acc','auc','macro_f1','balanced_acc'];
+function report(){
+ let ds=$('dataset').value, rows=runs.filter(r=>r.dataset===ds), models=[...new Set(rows.map(r=>r.model))].sort(), start=4*Number($('page').value);
+ $('benchLead').textContent='Benchmark  /  '+(ds||'OCTMNIST')+'  /  28 × 28';
+ $('benchTitle').textContent=rows.length?'How do models compare?':'No results yet';
+ $('protocol').hidden=!!rows.length;let body=$('table').tBodies[0];body.replaceChildren();
+ if(!rows.length){let row=body.insertRow();['Training in progress','—','—','—','—','—'].forEach(a=>row.insertCell().textContent=a)}
+ for(let m of models.slice(start,start+4)){
+ let g=rows.filter(r=>r.model===m),r=body.insertRow();let cell=r.insertCell();cell.textContent=m;cell.style.fontSize=(m.length>23?Math.max(10,Math.floor(476/m.length)):m.length>17?19:24)+'px';cell.style.overflow='hidden';cell.style.textOverflow='ellipsis';cell.title=m;
+ for(let k of keys)r.insertCell().textContent=(g.reduce((v,x)=>v+x[k],0)/g.length).toFixed(4);
+ r.insertCell().textContent=g.length;
+ }
+ $('benchNote').textContent=rows.length?'Mean scores across the seeds shown. Macro-F1 gives every class equal weight. '+(models.length>4?'Group '+(start/4+1)+' of '+Math.ceil(models.length/4)+'.':''):'We plan to compare six datasets. Macro-F1 gives each class equal weight.';
+ last=-1;
+}
+report();seek(film?0:3.8);
+
+
+$('save').onclick=()=>{
+ if(origin==='pixel'){say('Select a saved case or load a prediction before exporting.');return}
+ const out=baseTemplate.cloneNode(true);
+ out.querySelector('#savedCase').textContent=JSON.stringify(current).replace(/</g,'\\u003c');
+ const cols=['model','dataset','seed','size','fraction',...keys];
+ if(runs.length)out.querySelector('#savedRuns').textContent=[cols.join(','),...runs.map(r=>cols.map(k=>'"'+String(r[k]).replaceAll('"','""')+'"').join(','))].join('\n');
+ const link=document.createElement('a');link.download='second-opinion-presentation.html';
+ link.href=URL.createObjectURL(new Blob(['<!doctype html>\n'+out.outerHTML],{type:'text/html;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+};
+let fresh=true,held=false;
+function pause(){
+ playing=false;cancelAnimationFrame(frame);$('play').textContent=t>=72?'Replay':'Play';
+}
+function tick(now){
+ if(!playing)return;
+ let next=t+Math.max(0,now-stamp)/1000;stamp=now;
+ if($('hold').checked&&last<8&&next>=starts[last+1]-.45){
+ seek(starts[last+1]-.45);pause();held=true;$('play').textContent='Continue';return;
+ }
+ seek(next);if(t>=72)pause();else frame=requestAnimationFrame(tick);
+}
+function play(){
+ if(playing)return pause();
+ if(t>=72||fresh)seek(0);
+ if(held)seek(starts[Math.min(8,last+1)]+.001);
+ fresh=held=false;playing=true;stamp=performance.now();$('play').textContent='Pause';frame=requestAnimationFrame(tick);
+}
+function go(i,animate=false){
+ i=Math.max(0,Math.min(8,i));fresh=held=false;pause();
+ seek(starts[i]+(animate?0:4.7));$('play').textContent='Play';if(animate)play();
+}
+$('play').onclick=play;$('next').onclick=()=>go(last+1,playing);$('prev').onclick=()=>go(last-1,playing);
+$('chapter').onchange=e=>go(+e.target.value,playing);
+$('scrub').oninput=e=>{fresh=held=false;seek(+e.target.value);pause()};
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}
+$('full').onclick=fullscreen;
+document.addEventListener('keydown',e=>{
+ if($('panel').open||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input'))return;
+ if(e.key===' '&&e.target.tagName==='BUTTON'&&e.target!==$('play'))return;
+ if(e.key===' '){e.preventDefault();play()}
+ if(e.key==='ArrowRight')go(last+1,playing);
+ if(e.key==='ArrowLeft')go(last-1,playing);
+ if(e.key.toLowerCase()==='f')fullscreen();
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()});
+function say(text){$('message').textContent=text}
+function show(id,title){
+ if(playing)pause();say('');
+ for(let x of ['notePanel','casePanel','resultPanel'])$(x).hidden=id!==x;
+ $('cue').textContent=notes[last];$('heading').textContent=title;$('panel').showModal()
+}
+$('try').onclick=()=>show('casePanel','Try an image');
+$('load').onclick=()=>show('resultPanel','Benchmark results');
+$('notes').onclick=()=>show('notePanel',names[last]);
+$('close').onclick=()=>$('panel').close();
+$('panel').onclose=()=>{job++;$('api').disabled=!uploadData};
+const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&/^https?:$/.test(location.protocol);
+$('api').hidden=!local;$('api').disabled=true;
+$('apihelp').textContent=local?'Run local predictor sends your selected image to this local project server.':'Opened from disk. For a model answer, load the JSON response from /api/predict. It contains its own input scan.';
+data.thumbs.forEach((c,i)=>{
+ let b=el('button','','',$('examples'));let img=el('img','scan','',b);img.alt='';img.src=c.image;el('span','',c.true_label,b);el('span','',c.id,b);
+ b.onclick=()=>{job++;uploadData='';example(i);$('panel').close();go(1,true)}
+});
+function imageFrom(src){
+ if(typeof src!=='string'||!/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(src))throw Error('Use PNG or JPEG data images only.');
+ let img=new Image();img.src=src;return img.decode().then(()=>img).catch(()=>{throw Error('Cannot read this image. Choose a valid PNG or JPEG.')});
+}
+function pixels(img){
+ let c=document.createElement('canvas');c.width=c.height=28;
+ let g=c.getContext('2d');g.drawImage(img,0,0,28,28);let d=g.getImageData(0,0,28,28),a=d.data;
+ let v=new Uint8Array(784);
+ for(let i=0;i<784;i++){
+ let j=i*4;v[i]=Math.round(.299*a[j]+.587*a[j+1]+.114*a[j+2]);a[j]=a[j+1]=a[j+2]=v[i];a[j+3]=255;
+ }
+ g.putImageData(d,0,0);return {v,src:c.toDataURL()};
+}
+async function preview(src){
+ let input=pixels(await imageFrom(src));
+ let distances=await Promise.all(pool.map(async n=>{
+ let ref=pixels(await imageFrom(n.image)).v;
+ let d=ref.reduce((sum,v,i)=>sum+(v-input.v[i])**2,0);
+ return {...n,distance:d};
+ }));
+ let neighbours=distances.sort((a,b)=>a.distance-b.distance||a.train_index-b.train_index).slice(0,5);
+ let totals=classes.map(c=>neighbours.filter(n=>n.true_label===c).length);
+ let top=classes.filter((c,i)=>totals[i]===Math.max(...totals));
+ return {input_image:input.src,label:top.length===1?top[0]:null,neighbours};
+}
+function fileData(f){return new Promise((ok,bad)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>bad(Error('The file could not be read.'));r.readAsDataURL(f)})}
+function bind(id,cb){
+ $(id).onchange=async e=>{
+ let f=e.target.files[0];e.target.value='';if(!f)return;
+ let ticket=++job;say('Reading file…');$('api').disabled=true;
+ try{if(!f.size||f.size>5*1024*1024)throw Error('Choose a non-empty file up to 5 MiB.');await cb(f,ticket)}
+ catch(err){if(job===ticket)say(err.message)}
+ finally{if(job===ticket)$('api').disabled=!uploadData}
+ };
+}
+bind('upload',async(f,ticket)=>{
+ uploadData='';
+ if(!['image/jpeg','image/png'].includes(f.type))throw Error('Choose a PNG or JPEG.');
+ let src=await fileData(f),out=await preview(src);if(ticket!==job)return;
+ uploadData=src;renderCase(out,'pixel','Selected file · browser greyscale preview');
+ if(local){go(1);say('Preview ready. Run local predictor to request an answer, or close to inspect pixel similarity.')}
+ else{$('panel').close();go(1,true)}
+});
+async function validateCase(r){
+ const valid=x=>Number.isFinite(x)&&x>=0&&x<=1;
+ if(!r||typeof r.stub!=='boolean'||!classes.includes(r.label)||!classes.every(k=>valid(r.probs?.[k]))||
+ !valid(r.confidence)||Math.abs(r.confidence-r.probs[r.label])>.001||
+ Math.abs(classes.reduce((n,k)=>n+r.probs[k],0)-1)>.002||
+ Math.max(...classes.map(k=>r.probs[k]))>r.probs[r.label]+.0001||
+ !['DEFER TO CLINICIAN','AUTO-REPORT'].includes(r.verdict)||typeof r.reason!=='string'||!r.reason.trim()||r.reason.length>255||
+ !Array.isArray(r.neighbours)||r.neighbours.length!==5||!r.neighbours.every(n=>n&&classes.includes(n.true_label)&&Number.isSafeInteger(n.train_index)&&n.train_index>=0&&n.train_index<=9999999&&Number.isFinite(n.distance)&&n.distance>=0))throw Error('Expected one complete /api/predict response including the stub flag, four scores and five training cases.');
+ let imgs=await Promise.all([r.input_image,...r.neighbours.map(n=>n.image)].map(imageFrom));
+ if(!imgs.every(x=>x.naturalWidth===28&&x.naturalHeight===28))throw Error('All six images must be 28 × 28 pixels.');
+ return r;
+}
+async function accept(r,ticket,mode){
+ await validateCase(r);if(ticket!==job)return;
+ uploadData='';renderCase(r,r.stub?'stub':mode,mode==='live'?'Local predictor · returned input':'Saved response · included input');
+ $('panel').close();go(1,true);
+}
+bind('json',async(f,ticket)=>accept(JSON.parse(await f.text()),ticket,'import'));
+$('api').onclick=async()=>{
+ const ticket=++job;if(!local||!uploadData)return;
+ $('api').disabled=true;say('Waiting for local predictor…');
+ try{
+ let res=await fetch('/api/predict',{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:uploadData}),signal:AbortSignal.timeout(30000)});
+ if(!res.ok)throw Error('Predictor request failed ('+res.status+'). Check the local server and input.');
+ await accept(await res.json(),ticket,'live');
+ }catch(e){if(ticket===job)say('No model answer. '+e.message)}
+ finally{if(ticket===job)$('api').disabled=!uploadData}
+};
+function csv(text){
+ let a=[],r=[],v='',q=false;
+ text=text.replace(/^\uFEFF/,'')+'\n';
+ for(let j=0;j<text.length;j++){
+ let c=text[j];if(c==='"'){if(q&&text[j+1]==='"'){v+='"';j++}else q=!q}
+ else if(!q&&(c===','||c==='\n')){r.push(v.trim());v='';if(c==='\n'){if(r.some(Boolean))a.push(r);r=[]}}
+ else v+=c;
+ }
+ let h=a.shift();if(q||!h||!['model','dataset','seed','size','fraction',...keys].every(k=>h.includes(k)))throw Error('Choose the project metrics.csv with all four metric columns.');
+ let latest=new Map();
+ for(let fields of a){
+ let x=Object.fromEntries(h.map((k,j)=>[k,fields[j]||'']));
+ if(+x.size!==28||+x.fraction!==1)continue;
+ if(!x.model||!x.dataset||!x.seed||/[<>]/.test(x.model+x.dataset+x.seed+x.size+x.fraction)||x.model.length>55||x.dataset.length>48)throw Error('Invalid model, dataset or seed.');
+ latest.set(JSON.stringify([x.model,x.dataset,x.seed]),x);
+ }
+ if(!latest.size)throw Error('No results yet for size 28 at fraction 1.0.');
+ for(let row of latest.values())for(let k of keys){
+ if(!row[k]||!Number.isFinite(+row[k])||+row[k]<0||+row[k]>1)throw Error('Incomplete or out-of-range '+k+' value. Expected a score from 0 to 1.');
+ row[k]=+row[k];
+ }
+ return Array.from(latest.values());
+}
+function pages(){
+ let n=new Set(runs.filter(r=>r.dataset===$('dataset').value).map(r=>r.model)).size;
+ $('page').replaceChildren();for(let i=0;i<n;i+=4)$('page').add(new Option((i+1)+' – '+Math.min(i+4,n),i/4));
+}
+function applyRuns(next){
+ runs=next;$('dataset').replaceChildren();$('choose').hidden=!runs.length;
+ let sets=[...new Set(runs.map(x=>x.dataset))].sort();
+ for(let d of sets)$('dataset').add(new Option(d,d));
+ if(sets.includes('octmnist'))$('dataset').value='octmnist';pages();report();seek(t);
+}
+$('dataset').onchange=pages;
+$('view').onclick=()=>{report();$('panel').close();go(7)};
+$('clear').onclick=()=>{applyRuns([]);$('panel').close();go(7)};
+bind('metrics',async(f,ticket)=>{
+ let next=csv(await f.text());if(ticket!==job)return;
+ applyRuns(next);say('Loaded '+runs.length+' runs. Select a dataset and choose View report.');
+});
+async function init(){
+ try{
+ let v=JSON.parse($('savedCase').textContent),raw=$('savedRuns').textContent.trim();
+ if(v){await validateCase(v);renderCase(v,v.stub?'stub':'import','Saved response · included input')}
+ if(raw)applyRuns(csv(raw));
+ seek(t);
+ }catch(e){if(!film){show('resultPanel','Check embedded data');say(e.message)}else throw e}
+}
+init();
+</script></body></html>

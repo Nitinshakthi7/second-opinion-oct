@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Second Opinion: about this project</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="landing.js" defer></script>
+</head>
+<body>
+  <!-- No app.js here: this page makes no API calls. -->
+  <header class="site-bar on-navy">
+    <a class="cta skip-link" href="#content">Skip to content</a>
+    <div class="wrap">
+      <p class="wordmark">Second Opinion</p>
+      <nav aria-label="Sections">
+        <ul class="anchors">
+          <li><a href="#method">Method</a></li>
+          <li><a href="#rigour">Rigour</a></li>
+          <li><a href="#failures">Failures</a></li>
+          <li><a href="#limits">Limits</a></li>
+        </ul>
+      </nav>
+      <a class="cta" href="./">Open the demo</a>
+    </div>
+  </header>
+
+  <main id="content" class="landing">
+    <!-- 1. Hero -->
+    <section class="hero on-navy" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Retinal OCT · research and teaching prototype</p>
+          <h1 id="hero-title">A classifier that shows its cases and knows when to step back</h1>
+          <p class="lead">A retinal OCT classifier, built from scratch, that explains its answers by retrieving similar past cases and refuses to answer when it is unsure — then tested on further datasets to show the method is not OCT-specific.</p>
+          <p class="cta-row">
+            <a class="cta" href="./">Open the demo</a>
+            <a class="cta quiet" href="#limits">Read our limitations</a>
+          </p>
+          <p class="note">Research and teaching prototype. Not a diagnostic tool.</p>
+        </div>
+
+        <figure class="illus">
+          <p class="note">Input</p>
+          <div class="query">
+            <canvas class="px" width="28" height="28" data-seed="7" aria-hidden="true"></canvas>
+            <span class="scan"></span>
+          </div>
+          <p class="note">Retrieved cases</p>
+          <div class="neighbours">
+            <canvas class="px" width="28" height="28" data-seed="11" aria-hidden="true"></canvas>
+            <canvas class="px" width="28" height="28" data-seed="13" aria-hidden="true"></canvas>
+            <canvas class="px" width="28" height="28" data-seed="17" aria-hidden="true"></canvas>
+            <canvas class="px" width="28" height="28" data-seed="19" aria-hidden="true"></canvas>
+            <canvas class="px" width="28" height="28" data-seed="23" aria-hidden="true"></canvas>
+          </div>
+          <p class="note">Confidence versus threshold</p>
+          <div class="conf-bar"><span class="conf-fill"></span><span class="threshold"></span></div>
+          <p class="verdict verdict-defer"><strong class="verdict-word">DEFER TO CLINICIAN</strong></p>
+          <figcaption class="note">Illustration only: made-up 28×28 grids. Not retinal scans and not a model output.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. The problem -->
+    <section id="problem" class="band" aria-labelledby="problem-h">
+      <div class="wrap">
+        <h2 id="problem-h">Three things a normal classifier gets wrong</h2>
+        <ul class="cards">
+          <li class="card"><h3>Always answers</h3><p>Softmax must pick a class for any input, even a blank square.</p></li>
+          <li class="card"><h3>Unreliable heat maps</h3><p>Saliency maps often fail localisation checks.¹</p></li>
+          <li class="card"><h3>Every case equally urgent</h3><p>First-in, first-out queues ignore urgency.²</p></li>
+        </ul>
+        <p class="note">¹ Saporta et al.; Arun et al. (chest X-ray / general imaging). ² Baltruschat et al. 2021 (chest X-ray worklist). Not OCT findings.</p>
+      </div>
+    </section>
+
+    <!-- 3. Method -->
+    <section id="method" class="band" aria-labelledby="method-h">
+      <div class="wrap">
+        <h2 id="method-h">Retrieve. Abstain. Triage.</h2>
+        <ul class="pillars">
+          <li class="card"><h3>Retrieve</h3><p>Show the 5 most similar training cases with their true labels.</p></li>
+          <li class="card"><h3>Abstain</h3><p>Low confidence or neighbours disagree, so defer.</p></li>
+          <li class="card"><h3>Triage</h3><p>Urgency queue with an ageing rule that promotes long-waiting cases.</p></li>
+        </ul>
+        <ol class="flow">
+          <li>OCT image · 1×28×28</li>
+          <li>Backbone · 6 models, from scratch</li>
+          <li>Embedding + softmax</li>
+          <li><strong>Second Opinion layer:</strong><br>Retrieval: PCA → VP-tree → 5 neighbours<br>Abstention: margin + neighbour vote<br>Triage: max-heap + ageing</li>
+          <li>Website · 3 screens · FastAPI · CPU</li>
+        </ol>
+        <p class="note">It shows similarity, not proof of the model's reasoning.</p>
+        <p>The project has two halves. The first is the method, developed on retinal OCT (OCTMNIST). The second is the generalisation check: we repeat the whole grid across further datasets and architectures, to answer the obvious question — does this only work on OCT?</p>
+      </div>
+    </section>
+
+    <!-- 4. Rigour -->
+    <section id="rigour" class="band" aria-labelledby="rigour-h">
+      <div class="wrap">
+        <h2 id="rigour-h">How we keep the comparison fair</h2>
+        <ol class="cards">
+          <li class="card"><p class="mono" aria-hidden="true">01</p><h3>Trained from scratch</h3><p>No pretrained weights.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">02</p><h3>No leakage</h3><p>Official splits; train-only statistics.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">03</p><h3>Residual block</h3><p>Two convs plus a skip.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">04</p><h3>Low-res stem</h3><p>Stride-1 first layer for 28×28.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">05</p><h3>Grad-CAM check</h3><p>Hide the hot region; confidence should drop.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">06</p><h3>Selective classification</h3><p>Accuracy versus coverage.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">07</p><h3>Vantage-point tree</h3><p>Exact kNN, checked against brute force.</p></li>
+          <li class="card"><p class="mono" aria-hidden="true">08</p><h3>Fair comparison</h3><p>3 seeds · Friedman + Nemenyi ranks.</p></li>
+        </ol>
+        <p class="mono note">Official splits only · normalisation from train · test scored once per run</p>
+
+        <h3>Beyond accuracy</h3>
+        <p>OCTMNIST: train skewed toward normal and CNV, test balanced, so accuracy alone misleads. We report macro-F1 and balanced accuracy.</p>
+        <p>Do not average accuracy across datasets — the datasets have different numbers of classes and different difficulty, so an average is meaningless.</p>
+        <p>The threshold is picked on validation, and we report selective accuracy at 80, 85 and 90% coverage.</p>
+        <div class="card">
+          <p>Primary dataset, OCTMNIST (dataset facts, MedMNIST v2):</p>
+          <p class="mono note">retinal OCT · 1 channel · 4 classes · 28×28 px · imbalanced train, balanced test</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Results -->
+    <section id="results" class="band" aria-labelledby="results-h">
+      <div class="wrap">
+        <h2 id="results-h">Results</h2>
+        <div class="card">
+          <p><span class="pending">PENDING RESULTS</span></p>
+          <p>No results are shown here yet. Every result on this page will come from results/metrics.csv once our runs are frozen.</p>
+          <p><a href="./#bench">See the benchmark screen</a></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Failures -->
+    <section id="failures" class="band" aria-labelledby="failures-h">
+      <div class="wrap">
+        <h2 id="failures-h">Failures we show on purpose</h2>
+        <ul>
+          <li>A case where the retrieved neighbours clearly disagree with the model's answer.</li>
+          <li>An image from outside the dataset's world (a photo, a blank square): the model still picks one of its classes, sometimes with high confidence. It has no "none of these" option.</li>
+          <li>The dataset where every model does badly, and our explanation of why.</li>
+        </ul>
+        <p>The model was trained on 28×28 images of <span class="pending">N</span> classes. Inside that world it is about <span class="pending">X</span>% right; outside it, it is guessing.</p>
+        <p class="note">N and X are filled in from results/metrics.csv after the results freeze.</p>
+      </div>
+    </section>
+
+    <!-- 7. Limits -->
+    <section id="limits" class="band" aria-labelledby="limits-h">
+      <div class="wrap">
+        <h2 id="limits-h">Limitations</h2>
+        <div class="split">
+          <div class="card">
+            <ul>
+              <li>28×28 destroys clinically relevant detail.</li>
+              <li>These are educational prototypes, not validated for clinical use.</li>
+              <li>Retrieved neighbours show similarity, not causation.</li>
+              <li>The neighbour "second opinion" shares the model's own backbone, so it is not statistically independent.</li>
+              <li>Softmax confidence is not calibrated.</li>
+              <li>The triage simulation is synthetic.</li>
+              <li>Results come from the official splits with three seeds, so they describe those splits and not a distribution over splits.</li>
+            </ul>
+          </div>
+          <div class="card claims">
+            <h3>Claims we never make</h3>
+            <ul>
+              <li>That the system makes a diagnosis, finds disease, or works as a screening tool.</li>
+              <li>That it outperforms a clinician.</li>
+              <li>That it is fit for use in a clinic.</li>
+              <li>That the retrieved cases show the model's reasoning.</li>
+              <li>That abstention makes it safe.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Demo -->
+    <section id="demo" class="band" aria-labelledby="demo-h">
+      <div class="wrap">
+        <h2 id="demo-h">Try the three screens</h2>
+        <ul class="cards">
+          <li class="card"><h3><a href="./#single">Single case</a></h3><p>Pick an image and see the prediction, the five retrieved training cases with their true labels, Grad-CAM beside them, and the verdict: AUTO-REPORT or DEFER TO CLINICIAN.</p></li>
+          <li class="card"><h3><a href="./#triage">Triage worklist</a></h3><p>FIFO order beside priority order, with the ageing rule visible when it fires.</p></li>
+          <li class="card"><h3><a href="./#bench">Benchmark</a></h3><p>Models down, datasets across, coloured by rank. Click a cell for its confusion matrix.</p></li>
+        </ul>
+        <p class="note">Until the real models are wired in, the screens show STUB DATA: not a model output.</p>
+        <p><a class="cta" href="./">Open the demo</a></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9. Footer -->
+  <footer class="site-foot on-navy">
+    <div class="wrap">
+      <p>Research and teaching prototype. Not a diagnostic tool.</p>
+      <p class="note">Built with FastAPI and plain HTML, CSS and JavaScript. Runs offline on a CPU.</p>
+      <p class="note">Data: Yang et al., MedMNIST v2 — A large-scale lightweight benchmark for 2D and 3D biomedical image classification, Scientific Data 10:41 (2023).</p>
+    </div>
+  </footer>
+</body>
+</html>

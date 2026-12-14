@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "C:/Users/Nitinshakthi/Desktop/3rd year DT/Foundation models in Bio/Second Opinion Project/frontend/landing.html"
+        ],
+        "createdAt": "2026-12-12T06:08:48.122Z",
+        "reason": "L184 is the bordered .frame around the video: media fills the border box edge to edge by design; the video draws no text, only a rare no-support fallback message"
+      }
+    ]
+  }
+}
