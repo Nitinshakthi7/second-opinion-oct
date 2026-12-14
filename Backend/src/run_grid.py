@@ -15,7 +15,8 @@ Where a cell is looked up:
 the budget changed. Delete its row if you really want to re-run it.
 
 From the command line:  python -m src.run_grid grid.json
-grid.json keys: models, datasets, seeds, and optionally fraction, size,
+grid.json keys: models, datasets, seeds, and optionally class_weighted (true:
+every grid cell runs as variant class_weighted), fraction, size,
 epochs, ablation_datasets (each one adds the 5 ablations x 3 seeds).
 """
 import csv
@@ -91,7 +92,8 @@ def run_grid(cells, epochs=None):
                 size=cell.get("size", 28),
                 model_kwargs=cell.get("model_kwargs") or None,
                 augment=cell.get("augment", True),
-                variant=cell.get("variant"))
+                variant=cell.get("variant"),
+                class_weighted=cell.get("class_weighted", False))
         except Exception as error:      # noqa: BLE001 - keep the grid going
             traceback.print_exc()
             print(f"[{number}/{total}] FAILED {label}: {error}")
@@ -110,6 +112,9 @@ def load_config(config_path):
         config["models"], config["datasets"],
         seeds=config.get("seeds", (0, 1, 2)),
         fraction=config.get("fraction", 1.0), size=config.get("size", 28))
+    if config.get("class_weighted"):    # the whole grid as the class_weighted ablation
+        cells = [{**cell, "variant": "class_weighted", "class_weighted": True}
+                 for cell in cells]
     for dataset in config.get("ablation_datasets", []):
         cells += to_run_grid_cells(ablation_runs(dataset))
     return cells, config.get("epochs")

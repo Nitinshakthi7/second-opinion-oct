@@ -6,7 +6,8 @@ dataset or model name. Channels, classes and the epoch budget come from
 DATASETS, and the model comes from build_model().
 
 The team settings (plan, Baton 4):
-- Adam, learning rate 0.001, batch size 128, cross-entropy, no class weights.
+- Adam, learning rate 0.001, batch size 128, cross-entropy, no class weights
+  (class_weighted=True is an ablation: it needs a variant name).
 - The learning rate is multiplied by 0.1 at 50% and at 75% of the epoch budget.
 - Early stopping: stop after 10 epochs in a row without a better validation
   accuracy, counting only the epochs after the first learning-rate drop
@@ -38,6 +39,7 @@ import torch
 from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
                              f1_score, roc_auc_score)
 from torch import nn
+from torch.utils.data import Subset
 
 from src.datasets import DATASETS, get_loaders
 from src.models import build_model
@@ -169,7 +171,7 @@ def _append_ablation_row(row, variant, path):
 
 
 def train(model_name, dataset_name, seed, fraction=1.0, epochs=None, size=28,
-          *, model_kwargs=None, augment=True, variant=None):
+          *, model_kwargs=None, augment=True, variant=None, class_weighted=False):
     """Train one model on one dataset and add one row to the results file.
 
     model_kwargs, augment and variant are ONLY for ablations: they change one
@@ -187,9 +189,9 @@ def train(model_name, dataset_name, seed, fraction=1.0, epochs=None, size=28,
         raise ValueError(f"Unknown dataset: {dataset_name}")
     info = DATASETS[dataset_name]
 
-    if variant is None and (model_kwargs or not augment):
+    if variant is None and (model_kwargs or not augment or class_weighted):
         raise ValueError(
-            "model_kwargs and augment=False are ablation settings: pass "
+            "model_kwargs, augment=False and class_weighted are ablation settings: pass "
             "variant=<name> so the row goes to ablations.csv, not metrics.csv")
     if epochs is None:
         epochs = info["epoch_budget"]
@@ -214,7 +216,18 @@ def train(model_name, dataset_name, seed, fraction=1.0, epochs=None, size=28,
         size=size, batch_size=BATCH_SIZE)
 
     optimizer = torch.optim.Adam(model.parameters(), lr=LR)
-    loss_fn = nn.CrossEntropyLoss()          # no class weights
+    weight = None
+    if class_weighted:
+        # Counted from the TRAIN labels only (never val or test), without
+        # touching the loader, so the image order is the same as the plain run.
+        ds = train_loader.dataset
+        labels = (np.asarray(ds.dataset.labels)[ds.indices] if isinstance(ds, Subset)
+                  else np.asarray(ds.labels)).reshape(-1)
+        counts = np.bincount(labels, minlength=info["classes"])
+        # w_k = N / (K * n_k): a class seen half as often weighs twice as much
+        weight = torch.tensor(len(labels) / (info["classes"] * counts),
+                              dtype=torch.float32, device=device)
+    loss_fn = nn.CrossEntropyLoss(weight=weight)   # weight None = the team setting
     # lr x0.1 at 50% and 75% of the budget. max(1, ...) only matters for a
     # budget of 1 epoch: a milestone at 0 would cut the lr before the first step.
     milestones = [max(1, int(epochs * part)) for part in LR_DROP_AT]

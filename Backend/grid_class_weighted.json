@@ -1,0 +1,4 @@
+{"models": ["cnn_residual"],
+ "datasets": ["octmnist", "pathmnist", "organamnist", "bloodmnist", "dermamnist", "pneumoniamnist", "breastmnist"],
+ "seeds": [0, 1, 2],
+ "class_weighted": true}
