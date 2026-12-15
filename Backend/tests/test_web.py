@@ -6,6 +6,7 @@ is built in a temp folder, so no real weights or datasets are needed.
 """
 import io
 import json
+import re
 import socket
 import sys
 import tempfile
@@ -180,6 +181,15 @@ class TestPredict(WebCase):
             expected = validation_threshold(confidence_margin(f["val_probs"]),
                                             core.TARGET_COVERAGE)
         self.assertEqual(core.margin_threshold(STEM), expected)
+
+    def test_reason_never_shows_two_equal_numbers(self):
+        for margin, threshold in ((0.9977, 0.99973), (0.996, 0.999), (0.9999999, 1.0),
+                                  (float(np.nextafter(0.5, 0)), 0.5)):
+            reason = core.decide(margin, 5, threshold)[1]
+            left, right = re.search(r"margin ([\d.]+) is below the threshold ([\d.]+)", reason).groups()
+            self.assertNotEqual(left, right, reason)
+        self.assertIn("margin 0.10 is below the threshold 0.50", core.decide(0.1, 5, 0.5)[1])
+        self.assertIn("margin 1.00 reaches the threshold 1.00", core.decide(1.0, 5, 1.0)[1])
 
     def test_upload_accepts_any_image(self):
         photo = np.random.default_rng(1).integers(0, 256, (200, 300, 3), dtype=np.uint8)

@@ -185,19 +185,29 @@ def heat_url(image, cam):
     return data_url(0.5 * rgb + 0.5 * heat)
 
 
+def shown(margin, threshold):
+    """Both numbers as text: two decimals, and more only while two different
+    numbers would look the same (never "1.00 is below 1.00")."""
+    digits = 2
+    while (margin < threshold or margin > threshold) and f"{margin:.{digits}f}" == f"{threshold:.{digits}f}":
+        digits += 1
+    return f"{margin:.{digits}f}", f"{threshold:.{digits}f}"
+
+
 def decide(margin, agree, threshold):
     """Verdict rule (PROVISIONAL until the team sets it): AUTO-REPORT only when the
     softmax margin reaches the validation threshold AND at least MIN_AGREE of the
     K neighbours have the predicted label. Otherwise DEFER TO CLINICIAN."""
+    m, t = shown(margin, threshold)
     reasons = []
     if margin < threshold:
-        reasons.append(f"the model's margin {margin:.2f} is below the threshold {threshold:.2f} "
+        reasons.append(f"the model's margin {m} is below the threshold {t} "
                        f"(picked on validation so that {TARGET_COVERAGE:.0%} of cases are answered)")
     if agree < MIN_AGREE:
         reasons.append(f"only {agree} of the {K} most similar training cases have the predicted label")
     if reasons:
         return "DEFER TO CLINICIAN", "Deferred because " + " and ".join(reasons) + "."
-    return "AUTO-REPORT", (f"The margin {margin:.2f} reaches the threshold {threshold:.2f} and {agree} "
+    return "AUTO-REPORT", (f"The margin {m} reaches the threshold {t} and {agree} "
                            f"of {K} similar training cases share the label. This is the model's own "
                            "rule, not a check that the answer is right.")
 

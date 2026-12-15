@@ -69,9 +69,6 @@ Leave "Hide labels until reveal" ticked. For every tile or upload: **Show five c
 | (say after the noise tile) | "Trained on 28×28 images of 4 classes. About 77% right on the test split inside that world; outside it, it is guessing." |
 | Benchmark: Rank by = Balanced accuracy, Dataset = `dermamnist` | "Our hardest dataset: even the best model, cnn_residual, has mean balanced accuracy 0.5765." |
 
-On the R4 image the reason reads "margin 1.00 is below the threshold 1.00": both numbers are
-rounded to two decimals, and the margin is just under the threshold.
-
 ## Limitations (say these before anyone asks)
 
 > **The limitations section is not optional.** Write it yourselves before anyone asks: 28×28 destroys clinically relevant detail; these are educational prototypes, not validated for clinical use; retrieved neighbours show similarity, not causation; the neighbour "second opinion" shares the model's own backbone so it is not statistically independent; softmax confidence is not calibrated; the triage simulation is synthetic; results come from the official splits with three seeds, so they describe those splits and not a distribution over splits.
