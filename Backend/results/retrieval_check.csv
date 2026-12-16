@@ -1,0 +1,4 @@
+stem,seed,n_train,embed_dim,pca_dim,explained_var_32,n_queries,n_identical,tree_ms_per_query,brute_ms_per_query,tree_distances_mean,label_agreement_mean,device
+cnn_residual_octmnist_seed0_frac1_size28,0,97477,256,32,0.9588453004061941,1000,1000,7.713134600009653,20.896444500001962,7630.413,0.9608,cpu
+cnn_residual_octmnist_seed1_frac1_size28,1,97477,256,32,0.947324920809878,1000,1000,10.284438199989381,21.275964700005716,9003.081,0.9656,cpu
+cnn_residual_octmnist_seed2_frac1_size28,2,97477,256,32,0.9559812878586034,1000,1000,9.214104300001054,20.466637799996533,8833.377,0.9558,cpu

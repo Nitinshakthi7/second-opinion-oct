@@ -142,7 +142,7 @@ Times for each baton are guesses (about 3 hours each). If a baton is more than 1
 - **Resolution:** 28×28 for Lap 1. If the compute budget allows in Lap 2, repeat the final grid at 64×64 and report both. MedMNIST ships both sizes.
 - **Normalisation:** per-dataset mean and standard deviation, computed from the **training split only**, saved in the dataset registry. We do not use ImageNet statistics — we have no ImageNet anything in this project.
 - **Optimiser and schedule:** Adam, initial learning rate 0.001, batch size 128, cross-entropy loss, learning rate × 0.1 at 50% and 75% of the epoch budget. This matches the published MedMNIST recipe so our numbers are comparable to theirs.
-- **Epoch budget:** per-dataset, set in appendix A from the real seconds-per-epoch measured on Day 2. Early stopping with patience 10 on validation.
+- **Epoch budget:** per-dataset, set in appendix A from the real seconds-per-epoch measured on Day 2. Early stopping with patience 10 on validation, counted only after the first learning-rate drop (budget 100: earliest stop at epoch 60).
 - **Keep the epoch with the best validation score.** Never the last epoch.
 - **Seeds:** 0, 1, 2 for every cell of the grid. Three is the minimum — the MedMNIST authors repeat every benchmark experiment at least three times, and a single run tells us nothing about variance.
 - **Decisions are made on the validation split. The test split is scored once per finished run and never used to choose anything.** Not the model, not the epoch, not the threshold, not the learning rate.
@@ -511,14 +511,16 @@ Pick **at least 5**. These are chosen to span size, colour, class count and imba
 
 | Dataset | Modality | Ch | Classes | Train / Val / Test | Imbalance | Published ResNet-18 (28) AUC / ACC | Epoch budget |
 |---|---|---|---|---|---|---|---|
-| BreastMNIST | Breast ultrasound | 1 | 2 | 546 / 78 / 156 | 2.71 | 0.901 / 0.863 | `___` |
-| RetinaMNIST | Fundus camera | 3 | 5 | 1,080 / 120 / 400 | 7.36 | 0.717 / 0.524 | `___` |
-| PneumoniaMNIST | Chest X-ray | 1 | 2 | 4,708 / 524 / 624 | 2.88 | 0.944 / 0.854 | `___` |
-| DermaMNIST | Dermatoscope | 3 | 7 | 7,007 / 1,003 / 2,005 | 58.66 | 0.917 / 0.735 | `___` |
-| BloodMNIST | Blood cell microscope | 3 | 8 | 11,959 / 1,712 / 3,421 | 2.74 | 0.998 / 0.958 | `___` |
-| OrganAMNIST | Abdominal CT | 1 | 11 | 34,581 / 6,491 / 17,778 | 4.54 | 0.997 / 0.935 | `___` |
-| PathMNIST | Colon pathology | 3 | 9 | 89,996 / 10,004 / 7,180 | 1.63 | 0.983 / 0.907 | `___` |
-| OCTMNIST | Retinal OCT | 1 | 4 | 97,477 / 10,832 / 1,000 | 5.94 | 0.943 / 0.743 | `___` |
+| BreastMNIST | Breast ultrasound | 1 | 2 | 546 / 78 / 156 | 2.71 | 0.901 / 0.863 | 100 |
+| RetinaMNIST | Fundus camera | 3 | 5 | 1,080 / 120 / 400 | 7.36 | 0.717 / 0.524 | 100 |
+| PneumoniaMNIST | Chest X-ray | 1 | 2 | 4,708 / 524 / 624 | 2.88 | 0.944 / 0.854 | 100 |
+| DermaMNIST | Dermatoscope | 3 | 7 | 7,007 / 1,003 / 2,005 | 58.66 | 0.917 / 0.735 | 100 |
+| BloodMNIST | Blood cell microscope | 3 | 8 | 11,959 / 1,712 / 3,421 | 2.74 | 0.998 / 0.958 | 100 |
+| OrganAMNIST | Abdominal CT | 1 | 11 | 34,581 / 6,491 / 17,778 | 4.54 | 0.997 / 0.935 | 100 |
+| PathMNIST | Colon pathology | 3 | 9 | 89,996 / 10,004 / 7,180 | 1.63 | 0.983 / 0.907 | 100 |
+| OCTMNIST | Retinal OCT | 1 | 4 | 97,477 / 10,832 / 1,000 | 5.94 | 0.943 / 0.743 | 100 |
+
+Epoch budget = the most epochs per run, the same for every model and every dataset; early stopping (patience 10, counted only after the first learning-rate drop at 50%) can end a run sooner, but not before epoch 60. Seconds per epoch were measured in the Day 2 timing job on the RTX 3050 laptop for OCTMNIST and PathMNIST only (`Backend/results/epoch_timing.csv`); the other datasets were not measured.
 
 **OCTMNIST is the primary dataset** — it is in the title, the Second Opinion layer is built on it, and it is the one that must be finished no matter what else slips. Everything below it in priority is the generalisation check.
 

@@ -41,7 +41,7 @@ Person branches (2026-12-09): `nitin` = f8fa490 (b-skeleton-nitin + b-deps-nitin
 | 1.3 | Helpers | `src/utils.py`: `set_seed(seed)`, `get_device()`, `assert_no_pretrained(model)`, `append_result(row)`, folder paths | - | Day 1 | `python -m src.utils` runs | Done (#1) | - |
 | 1.4 | Setup check | `check_setup.py` | - | Gate 1 | everyone posts the SETUP OK line | Script done; lines not checked | - |
 | 1.5 | Team message | - | - | Day 1 | sent | not checked | - |
-| 4.0 | Timing job: seconds per epoch, every model, OCTMNIST and PathMNIST; fill Appendix A epoch budget | RTX 3050 | Baton 3 | Day 2 | numbers posted | Not started | Rohan |
+| 4.0 | Timing job: seconds per epoch, every model, OCTMNIST and PathMNIST; fill Appendix A epoch budget | RTX 3050 | Baton 3 | Day 2 | numbers posted | Done (`results/epoch_timing.csv`; budget 100, a maximum, for all 8 datasets in `datasets.py` and Appendix A) | Rohan |
 | 4.1 | Read datasets.py, models.py; 3 lines | log | Batons 2, 3 | Day 3 | lines in log | Not started | Rohan |
 | 4.2 | Training: no model or dataset `if`s; best-val epoch to `models/`; test once; one row to `results/metrics.csv` | `src/train.py`: `train(model_name, dataset_name, seed, fraction=1.0, epochs=None, size=28)` | Batons 2, 3 | Day 3 | correct row for any run | Not started | Rohan |
 | 4.3 | Grid runner: YAML/dict of models x datasets x seeds; skip done cells; progress line | `src/run_grid.py` | 4.2 | Day 3 | resumes after crash | Not started | Rohan |
@@ -178,7 +178,7 @@ Fact (GitHub, 2026-12-09): Nitin merged PR #1 (allowed as the first PR) and PR #
 - Nitin has the only GPU and runs every training run: grid, ablations, data efficiency, 64x64 repeat. OCTMNIST, PathMNIST and OrganAMNIST run only on the RTX 3050. Device labels: `RTX3050-laptop`, `Kaggle-T4`, `Colab-T4`.
 - Rohan and Manoj: CPU only. Write code and run smoke tests (a few batches on a small slice). No full training. Smoke-test numbers are not results. Never paste a token into a notebook.
 - Grid: 6 models x 6 datasets x 3 seeds = 108 runs. If it does not fit, cut in this order: (1) 2 seeds on large datasets; (2) drop the sixth model on large datasets; (3) subsample the largest train split to 50,000. Never cut the epoch budget for only one model.
-- Settings: Adam lr 0.001, batch 128, lr x0.1 at 50% and 75%, patience 10, best-val epoch, seeds 0/1/2, test scored once, 4 metrics, 28x28, no pretrained weights.
+- Settings: Adam lr 0.001, batch 128, lr x0.1 at 50% and 75%, patience 10 counted after the first lr drop (earliest stop epoch 60 of 100), best-val epoch, seeds 0/1/2, test scored once, 4 metrics, 28x28, no pretrained weights.
 
 ## 10. Rules
 - Relay: pull, read, write 3 lines, then add your part.
@@ -197,7 +197,7 @@ Fact (GitHub, 2026-12-09): Nitin merged PR #1 (allowed as the first PR) and PR #
 5. The Day 2 timing job needs models; train() only arrives on Day 3.
 6. Baton 6 (Day 4) needs retrieval from Baton 7 (Day 5).
 7. No owner for: the decks, `docs/viva.md`. (Data-efficiency runs and the 64x64 repeat: Nitin. Abstention on every dataset: Manoj, on Nitin's weights.)
-8. Not defined: which 6 grid datasets (the plan says 4, 5, 6 or 8 in different places); the ablation dataset; triage urgency, ageing rule and stream; the verdict threshold; the dataset for Grad-CAM and t-SNE; alpha for the CD diagram; the "sixth model"; whether the epoch budget is a maximum.
+8. Not defined: which 6 grid datasets (the plan says 4, 5, 6 or 8 in different places); the ablation dataset; triage urgency, ageing rule and stream; the verdict threshold; the dataset for Grad-CAM and t-SNE; alpha for the CD diagram; the "sixth model". Settled 2026-12-10: the epoch budget is a maximum (early stopping can end a run sooner). Proposed 2026-12-10, for Rohan and Manoj to agree in the PR: early stopping counts only the epochs after the first lr drop, so with 100 epochs no run stops before epoch 60.
 9. L224 uses `check_setup.py --name`, but the script has no such option.
 10. Teacher questions Q1-Q9 are unanswered (Q9 now only decides whether Nitin may also use Kaggle/Colab).
 

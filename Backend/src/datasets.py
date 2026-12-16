@@ -8,7 +8,7 @@ from torchvision import transforms
 from medmnist import INFO
 import medmnist
 
-# Official split sizes from the team plan; epoch budgets are set after GPU timing.
+# Official split sizes from the team plan.
 _SPECS = {
     "octmnist": (97477, 10832, 1000),
     "retinamnist": (1080, 120, 400),
@@ -29,7 +29,7 @@ DATASETS = {
         "sizes": dict(zip(("train", "val", "test"), sizes)),
         "mean": None,
         "std": None,
-        "epoch_budget": None,
+        "epoch_budget": 100,   # most epochs per run; early stopping can end it sooner
     }
     for name, sizes in _SPECS.items()
 }

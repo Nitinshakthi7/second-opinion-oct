@@ -1,0 +1,13 @@
+model,dataset,seconds_per_epoch,n_train,device
+cnn_small,octmnist,15.325,97477,RTX3050-laptop
+cnn_deep,octmnist,15.94,97477,RTX3050-laptop
+cnn_residual,octmnist,47.597,97477,RTX3050-laptop
+resnet18,octmnist,92.183,97477,RTX3050-laptop
+mobilenet_v2,octmnist,63.527,97477,RTX3050-laptop
+efficientnet_b0,octmnist,83.321,97477,RTX3050-laptop
+cnn_small,pathmnist,36.877,89996,RTX3050-laptop
+cnn_deep,pathmnist,47.684,89996,RTX3050-laptop
+cnn_residual,pathmnist,54.002,89996,RTX3050-laptop
+resnet18,pathmnist,77.904,89996,RTX3050-laptop
+mobilenet_v2,pathmnist,50.387,89996,RTX3050-laptop
+efficientnet_b0,pathmnist,69.345,89996,RTX3050-laptop

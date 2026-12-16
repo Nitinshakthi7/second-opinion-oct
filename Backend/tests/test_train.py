@@ -214,16 +214,25 @@ class TestTrain(TrainCase):
         for got, want in zip(lrs, expected):
             self.assertTrue(math.isclose(got, want, rel_tol=1e-6), (lrs, expected))
 
-    def test_early_stopping_patience_10(self):
-        # best score at epoch 1, never beaten: 10 epochs without a gain -> stop
+    def test_early_stopping_waits_for_first_lr_drop(self):
+        # best at epoch 1, never beaten. Budget 30: first lr drop after epoch 15,
+        # so only epochs 16-25 count -> stop at 25 (the old rule stopped at 11)
         self.script_predict([0.9] + [0.5] * 29)
         row, history = self.run_train(epochs=30)
-        self.assertEqual(self.calls.count("val"), 11)
-        self.assertEqual(len(history), 11)
+        self.assertEqual(self.calls.count("val"), 25)
+        self.assertEqual(len(history), 25)
         self.assertEqual(row["best_epoch"], 1)
         self.assertEqual(row["epochs"], 30)              # the budget, not the epochs run
-        self.assertIn("early stop at epoch 11 (no val gain for 10 epochs)",
-                      self.output)
+        self.assertIn("early stop at epoch 25 (no val gain for 10 epochs after "
+                      "the first lr drop)", self.output)
+
+    def test_gain_after_lr_drop_restarts_the_count(self):
+        # new best at epoch 18 (after the drop at 15): 10 more epochs -> stop at 28
+        self.script_predict([0.5] * 17 + [0.9] + [0.5] * 12)
+        row, history = self.run_train(epochs=30)
+        self.assertEqual(len(history), 28)
+        self.assertEqual(row["best_epoch"], 18)
+        self.assertIn("early stop at epoch 28", self.output)
 
     def test_assert_no_pretrained_called(self):
         spy = self.start_patch(mock.patch.object(
@@ -271,6 +280,18 @@ class TestTrain(TrainCase):
         self.assertFalse(self.metrics_csv.exists())
         self.assertFalse(self.ablations_csv.exists())
 
+    def test_class_weighted_uses_train_label_counts(self):
+        with self.assertRaises(ValueError):                  # needs a variant
+            self.run_train(epochs=1, class_weighted=True)
+        self.train_loader.dataset.labels = np.array([0] * 12 + [1] * 4).reshape(-1, 1)
+        spy = self.start_patch(mock.patch.object(
+            engine.nn, "CrossEntropyLoss", wraps=nn.CrossEntropyLoss))
+        self.run_train(epochs=1, variant="class_weighted", class_weighted=True)
+        weight = spy.call_args.kwargs["weight"].cpu()
+        self.assertTrue(torch.allclose(weight, torch.tensor([16 / 24, 16 / 8])))
+        self.assertEqual(self.read_csv(self.ablations_csv)[1][0], "class_weighted")
+        self.assertFalse(self.metrics_csv.exists())
+
     def test_checkpoint_and_probs_files_written(self):
         self.run_train(epochs=2)
         stem = engine.checkpoint_stem("cnn_small", "breastmnist", 0, 1.0, 28)
@@ -291,12 +312,59 @@ class TestTrain(TrainCase):
         self.assertEqual(probs["test_labels"].shape, (16,))
         self.assertTrue(np.allclose(probs["test_probs"].sum(axis=1), 1.0))
 
+    def test_pause_and_resume_gives_the_same_run(self):
+        # Dropout (global torch RNG) and a seeded shuffle generator (as in
+        # get_loaders): both random streams must be restored for a match.
+        def fresh_loaders(*args, **kwargs):
+            train = DataLoader(self.train_loader.dataset, batch_size=8, shuffle=True,
+                               generator=torch.Generator().manual_seed(0))
+            return train, self.val_loader, self.test_loader
+        self.get_loaders.side_effect = fresh_loaders
+        settings = dict(epochs=4, variant="dropout_on", model_kwargs={"dropout": 0.3})
+        stem = engine.checkpoint_stem("cnn_small", "breastmnist", 0, 1.0, 28, "dropout_on")
+        row_a, history_a = self.run_train(**settings)          # never paused
+        weights_a = torch.load(self.models_dir / f"{stem}.pth")["state_dict"]
+        with np.load(self.models_dir / f"{stem}_probs.npz") as f:
+            probs_a = {k: f[k] for k in f.files}
+
+        flag = self.models_dir / engine.PAUSE_FILE_NAME
+        resume = self.models_dir / f"{stem}.resume.pt"
+        for paused_after in (1, 2):                            # pause twice, then finish
+            flag.touch()
+            with self.assertRaises(engine.Paused):
+                self.run_train(**settings)
+            self.assertFalse(flag.exists())                    # the flag is used up
+            self.assertEqual(torch.load(resume, weights_only=False)["epoch"], paused_after)
+            self.assertEqual(len(self.read_csv(self.ablations_csv)), 2)   # no new row
+        row_b, history_b = self.run_train(**settings)
+        self.assertFalse(resume.exists())                      # deleted after the row
+
+        self.assertEqual(history_b, history_a)
+        for row in (row_a, row_b):
+            del row["train_seconds"], row["timestamp"]
+        self.assertEqual(row_b, row_a)
+        weights_b = torch.load(self.models_dir / f"{stem}.pth")["state_dict"]
+        for key in weights_a:
+            self.assertTrue(torch.equal(weights_a[key], weights_b[key]), key)
+        with np.load(self.models_dir / f"{stem}_probs.npz") as f:
+            for key in probs_a:
+                np.testing.assert_array_equal(probs_a[key], f[key])
+
+    def test_resume_file_with_other_budget_refused(self):
+        self.models_dir.mkdir(parents=True)
+        (self.models_dir / engine.PAUSE_FILE_NAME).touch()
+        with self.assertRaises(engine.Paused):
+            self.run_train(epochs=4)
+        with self.assertRaises(ValueError):
+            self.run_train(epochs=5)
+        self.assertFalse(self.metrics_csv.exists())
+
 
 class TestRunGrid(TrainCase):
     def fake_train(self, fail_seeds=()):
         """A train() stand-in that only writes a row (or fails for some seeds)."""
         def fake(model, dataset, seed, fraction=1.0, epochs=None, size=28, *,
-                 model_kwargs=None, augment=True, variant=None):
+                 model_kwargs=None, augment=True, variant=None, class_weighted=False):
             if seed in fail_seeds:
                 raise RuntimeError("boom")
             row = make_row(model, dataset, seed, fraction, size)
@@ -384,6 +452,35 @@ class TestRunGrid(TrainCase):
         self.assertEqual({c["variant"] for c in cells[4:]},
                          {"baseline", "no_batchnorm", "depth_2",
                           "augment_off", "dropout_on"})
+
+    def test_pause_ends_the_grid_and_is_not_a_failure(self):
+        cells = grid_module.grid_cells(["cnn_small"], ["breastmnist"], seeds=[0, 1])
+        mocked = self.start_patch(mock.patch.object(
+            engine, "train", side_effect=engine.Paused(1)))
+        with self.assertRaises(engine.Paused):
+            quiet(grid_module.run_grid, cells)
+        self.assertEqual(mocked.call_count, 1)        # the grid did not go on
+        self.assertFalse(self.metrics_csv.exists())
+
+    def test_class_weighted_config_runs_as_variant_in_the_window(self):
+        from src.control import count_done, grid_left
+        config = {"models": ["cnn_residual"], "datasets": ["octmnist", "breastmnist"],
+                  "seeds": [0, 1, 2], "class_weighted": True}
+        path = self.tmp / "grid_cw.json"
+        path.write_text(json.dumps(config), encoding="utf-8")
+        cells, _ = grid_module.load_config(path)
+        self.assertEqual(len(cells), 6)
+        self.assertEqual(cells[0]["dataset"], "octmnist")
+        append_result(make_row("cnn_residual", "octmnist", 0), self.metrics_csv)  # old plain row
+        mocked = self.patch_train()
+        first, _ = quiet(grid_module.run_grid, cells[:1], epochs=1)
+        self.assertEqual(len(first["ran"]), 1)               # plain row does not skip it
+        self.assertIs(mocked.call_args.kwargs["class_weighted"], True)
+        self.assertEqual(self.read_csv(self.ablations_csv)[1][0], "class_weighted")
+        again, _ = quiet(grid_module.run_grid, cells[:1], epochs=1)
+        self.assertEqual(len(again["skipped"]), 1)           # restart skips it
+        self.assertEqual(count_done(cells), 1)               # window: 1 of 6
+        self.assertEqual(grid_left(cells)[1], 0)             # all 5 left are timed
 
 
 class TestTimeEpochs(TrainCase):
