@@ -202,6 +202,19 @@ class TestPredict(WebCase):
             with self.assertRaises(ValueError):
                 core.read_upload(bad, 1)
 
+    def test_picture_kind_vote_and_missing_files(self):
+        ref, kinds, _ = core.kind_reference()              # only breastmnist.npz is here
+        self.assertEqual((len(ref), set(kinds.tolist())), (64, {list(core.KINDS).index("breastmnist")}))
+        hand = (np.repeat(np.array([10, 240], np.float32), 5)[:, None] * np.ones(784, np.float32),
+                np.repeat([1, 0], 5), np.arange(10))       # 5 dark chest X-rays, 5 bright OCT scans
+        ramp = (np.arange(784) % 16).reshape(28, 28)       # makes a picture not flat
+        with mock.patch.object(core, "kind_reference", lambda: hand):
+            dark = core.picture_kind(ramp.astype(np.uint8))
+            self.assertEqual((dark["oct"], dark["kind"], dark["votes"]), (False, "Chest X-ray", 5))
+            self.assertTrue(core.picture_kind((232 + ramp).astype(np.uint8))["oct"])
+            flat = core.picture_kind(np.full((28, 28), 240, np.uint8))
+            self.assertEqual((flat["oct"], flat["flat"]), (False, True))
+
     def test_disagreement_example_comes_from_the_data(self):
         c = core.cases(STEM)
         self.assertEqual(len(c["strip"]), core.STRIP)
@@ -263,6 +276,9 @@ class TestServer(WebCase):
         patcher = mock.patch.object(app, "STEM", OCT_STEM)
         patcher.start()
         self.addCleanup(patcher.stop)
+        kinds = mock.patch.object(core, "KINDS", {"octmnist": "Retina OCT"})   # fake pictures are noise
+        kinds.start()
+        self.addCleanup(kinds.stop)
 
     def test_endpoints_over_http(self):
         with socket.socket() as s:
@@ -321,7 +337,31 @@ class TestServer(WebCase):
         for bad in ("hello", "data:image/png;base64,not base64!", "data:image/png;base64,aGVsbG8="):
             self.assertEqual(predict(bad)[0], 400, bad)
 
-        self.assertTrue(get("/api/triage")["steps"])
+        status, body = predict(core.data_url(np.full((64, 64), 255, np.uint8)))
+        p = json.loads(body)
+        self.assertEqual((status, p["label"], p["verdict"]), (200, app.NOT_OCT, "DEFER TO CLINICIAN"))
+        self.assertEqual(set(p), {"stub", "data_source", "label", "confidence", "probs", "neighbours",
+                                  "gradcam", "input_image", "verdict", "reason", "thresholds"})
+        self.assertEqual(set(p["probs"].values()), {0.0})
+        self.assertIsNone(p["gradcam"]); self.assertIsNone(p["thresholds"]); self.assertIsNone(p["confidence"])
+        self.assertEqual(len(p["neighbours"]), 5)
+        self.assertIn("one flat colour", p["reason"])
+
+        tri = get("/api/triage")
+        p, n = tri["params"], len(tri["params"]["labels"])
+        self.assertIs(tri["stub"], False)
+        self.assertTrue(n)
+
+        def rank(ids, t):   # aged first (oldest first), then most urgent, then arrival
+            return sorted(ids, key=lambda i: (0, i) if t - t % 2 - i >= p["age_limit"]
+                          else (1, -p["urgency_values"][i], i))
+        for lane in ("served_fifo", "served_priority"):   # every case is read exactly once per queue
+            self.assertEqual(sorted(s[lane] for s in tri["steps"] if s[lane] is not None), list(range(n)))
+        for s in tri["steps"]:
+            ids = [q["id"] for q in s["priority"]]
+            self.assertEqual(ids, rank(ids, s["t"]))
+            if s["served_priority"] is not None:   # src/triage.py served the top of the shown order
+                self.assertEqual(rank(ids + [s["served_priority"]], s["t"])[0], s["served_priority"])
         self.assertTrue(get("/api/metrics")["cells"])
         m = get("/api/confusion?model=cnn_small&dataset=breastmnist")
         self.assertEqual(len(m["risk_coverage"]), 20)

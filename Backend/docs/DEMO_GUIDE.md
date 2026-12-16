@@ -48,6 +48,14 @@ Leave "Hide labels until reveal" ticked. For every tile or upload: **Show five c
 | Show five cases | "The five most similar training scans and their true labels. Similarity, not proof." |
 | Report or Defer | "The rule auto-reports only if the margin is high enough and at least 3 of 5 agree." |
 
+### Slot 16-24, continued (Triage)
+
+| Click | Say |
+|---|---|
+| Triage tab, then Start | "These are the cases the model deferred. Arrivals are simulated; the least sure go first." |
+| Next promotion | "This case waited 30 ticks, so the ageing rule moved it to the front. Without that rule, the cases the model is sure about, even when it is wrong, wait longest." |
+| View summary | "Urgent cases are read earlier on average. The longest wait is the same as first-come-first-served, though some routine cases wait longer." |
+
 ### Slot 24-30 (Benchmark)
 
 | Click | Say |
@@ -65,7 +73,7 @@ Leave "Hide labels until reveal" ticked. For every tile or upload: **Show five c
 | Upload `05_R2-disagree_test30.png` | "Best single moment: the neighbours disagree, so it defers. The truth is drusen." |
 | Upload `06_R3-wrong-auto_test16.png` | "Wrong, and still auto-reported. Abstention is not a safety guarantee." |
 | Upload `07_R4-caught_test19.png` | "Wrong again, but the margin is just under the threshold, so it defers." |
-| Tile Blank square, then Random noise | "It still names a class, because it has no 'none of these'. The rule defers both." |
+| Tile Blank square, then Random noise | "The site says 'Not a retina OCT scan' and gives no eye result. The reason shows what the eye model alone would have guessed, because it has no 'none of these'. The check is simple picture matching, not the model." |
 | (say after the noise tile) | "Trained on 28×28 images of 4 classes. About 77% right on the test split inside that world; outside it, it is guessing." |
 | Benchmark: Rank by = Balanced accuracy, Dataset = `dermamnist` | "Our hardest dataset: even the best model, cnn_residual, has mean balanced accuracy 0.5765." |
 
@@ -73,8 +81,7 @@ Leave "Hide labels until reveal" ticked. For every tile or upload: **Show five c
 
 > **The limitations section is not optional.** Write it yourselves before anyone asks: 28×28 destroys clinically relevant detail; these are educational prototypes, not validated for clinical use; retrieved neighbours show similarity, not causation; the neighbour "second opinion" shares the model's own backbone so it is not statistically independent; softmax confidence is not calibrated; the triage simulation is synthetic; results come from the official splits with three seeds, so they describe those splits and not a distribution over splits.
 
-Also: Grad-CAM is not proof. The triage queue is synthetic and runs on dataset labels, not model
-answers. The threshold (85% of validation cases answered) and the 3 of 5 rule are provisional.
+Also: Grad-CAM is not proof. The triage queue holds the test cases the model defers on its margin; the arrivals are simulated. The threshold (85% of validation cases answered) and the 3 of 5 rule are provisional.
 
 > **Claims we never make:** that the system diagnoses, detects or screens for disease; that it is better than a clinician; that it is ready for a clinic; that the retrieved cases prove the model's reasoning; that abstention is a safety guarantee.
 

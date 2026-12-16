@@ -23,7 +23,7 @@ import numpy as np
 import torch
 import uvicorn
 
-from app import FRONTEND, STEM, core, create_app
+from app import FRONTEND, NOT_OCT, STEM, core, create_app
 
 LOCAL = ("127.0.0.1", "::1", "localhost")
 _connect = socket.socket.connect
@@ -103,8 +103,11 @@ def main(argv=None):
                       and result.get("gradcam", "").startswith("data:image/")
                       and abs(sum(result.get("probs", {}).values()) - 1) <= 1e-3,
                       "Screen 1 predict: label, probabilities, 5 neighbours, Grad-CAM, verdict")
-            blank = core.data_url(np.full((64, 64), 255, np.uint8))
-            check(predict(blank)[0] == 200, "Screen 1 upload (a blank square)")
+            missing = [k for k in core.KINDS if not (core.MEDMNIST_DIR / f"{k}.npz").exists()]
+            check(not missing, f"reference pictures for the not-OCT check (missing: {missing})")
+            status, body = predict(core.data_url(np.full((64, 64), 255, np.uint8)))
+            check(status == 200 and json.loads(body)["label"] == NOT_OCT,
+                  "Screen 1 upload (a blank square) is refused as not an OCT scan")
             check(predict("hello")[0] == 400, "Screen 1 refuses a file that is not a picture")
             check(call(base, "/api/triage")[0] == 200, "Screen 2 triage")
         status, body = call(base, "/api/metrics")
