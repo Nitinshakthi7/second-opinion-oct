@@ -19,7 +19,7 @@ from fastapi import Body, FastAPI, HTTPException                     # noqa: E40
 from fastapi.staticfiles import StaticFiles                          # noqa: E402
 
 from app import core                                                 # noqa: E402
-from app.triage_stub import simulate                                 # noqa: E402
+from src.triage import URGENT_THRESHOLD, Case, simulate, urgency_from_confidence                                # noqa: E402
 from src.abstain import confidence_margin, risk_coverage_curve       # noqa: E402
 from src.utils import METRICS_HEADER                                 # noqa: E402
 
@@ -83,12 +83,55 @@ def predict_data_url(url):
 
 # ---- Screen 2 ----------------------------------------------------------------
 
+TRIAGE_CASES = 60   # deferred test cases in the stream, seed-0 order
+MAX_WAIT = 15       # ageing rule in queue steps (1 step = 2 page ticks); a value from results/triage_simulated.csv
+
 def make_triage():
-    """60 test cases in a shuffled order (seed 0). The queue runs on the DATASET labels,
-    not on model answers: the page badges this tab as not being a model output."""
-    truth = core.images("octmnist")["test_labels"].reshape(-1)
-    order = np.resize(np.random.default_rng(0).permutation(len(truth)), 60)
-    return simulate([CLASSES[int(truth[i])] for i in order])
+    """Screen 2: the real queue (src/triage.py) on the test cases Screen 1's margin rule defers
+    (margin below the validation threshold). Urgency = 1 - margin. The arrivals are SYNTHETIC:
+    case i arrives at tick i, one case is read every 2 ticks. The 3-of-5 neighbour vote is not used."""
+    probs = core.saved_probs(STEM)["test_probs"]
+    margins, threshold = confidence_margin(probs), core.margin_threshold(STEM)
+    order = [i for i in np.random.default_rng(0).permutation(len(probs)) if margins[i] < threshold]
+    order = order[:TRIAGE_CASES]
+    if not order:
+        raise ValueError("no test case is deferred, so the queue is empty")
+    urgency = [urgency_from_confidence(margins[i]) for i in order]
+    cases = [Case(str(i), u, arrival=i / 2) for i, u in enumerate(urgency)]
+    runs = {lane: {int(s.case.case_id): s.served_at for s in simulate(cases, mode=lane, max_wait=MAX_WAIT)}
+            for lane in ("fifo", "priority")}
+    urgent = [u >= URGENT_THRESHOLD for u in urgency]
+    age = 2 * MAX_WAIT
+
+    def aged(i, t):     # simulate() promotes only on serving ticks (even t)
+        return t - t % 2 - i >= age
+
+    def rank(ids, t):   # the queue's rule at tick t: aged first (oldest first), then most urgent, then arrival
+        return sorted(ids, key=lambda i: (0, i) if aged(i, t) else (1, -urgency[i], i))
+
+    def mean_pos(ids):
+        pos = [k + 1 for k, i in enumerate(ids) if urgent[i]]
+        return round(sum(pos) / len(pos), 2) if pos else None
+
+    steps, promoted = [], set()
+    for t in range(2 * max(max(r.values()) for r in runs.values()) + 1):
+        served = {lane: next((i for i, at in r.items() if 2 * at == t), None) for lane, r in runs.items()}
+        fifo, prio = ([i for i in range(min(t + 1, len(cases))) if 2 * r[i] > t] for r in runs.values())
+        prio = rank(prio, t)
+        promoted.update(i for i in prio if aged(i, t))
+        steps.append({"t": t, "arrived": t if t < len(cases) else None, "fifo": fifo,
+                      "priority": [{"id": i, "label": "Urgent" if urgent[i] else "Routine",
+                                    "priority": round(urgency[i], 2), "promoted": aged(i, t)} for i in prio],
+                      "served_fifo": served["fifo"], "served_priority": served["priority"],
+                      "stats": {"urgent_mean_pos_fifo": mean_pos(fifo), "urgent_mean_pos_priority": mean_pos(prio),
+                                "oldest_wait_fifo": t - fifo[0] if fifo else 0,
+                                "oldest_wait_priority": t - min(prio) if prio else 0,
+                                "promotions": len(promoted)}})
+    return {"stub": False, "steps": steps,
+            "params": {"age_limit": age, "serve_every": 2, "urgency": {"Urgent": 1, "Routine": 0},
+                       "labels": ["Urgent" if u else "Routine" for u in urgent], "urgency_values": urgency,
+                       "threshold": threshold, "max_wait_steps": MAX_WAIT,
+                       "urgent_threshold": URGENT_THRESHOLD, "model": STEM}}
 
 
 # ---- Screen 3 ----------------------------------------------------------------

@@ -24,9 +24,9 @@ export async function loadTriage() {
       labels.length +
       ' cases · One arrives per tick, one read every ' +
       serve_every +
-      ' ticks. CNV and DME start highest. Priority rises every ' +
+      ' ticks. Only cases the model defers; urgency = 1 − margin. A case waiting ' +
       age_limit +
-      ' waiting ticks.';
+      ' ticks jumps to the front. Arrivals are simulated.';
     // Extract event times once. Playback, scrubbing and the summary use the same timeline.
     for (const s of run.steps) {
       ids.forEach((lane, i) => {
@@ -34,7 +34,7 @@ export async function loadTriage() {
         if (id != null) waits[i].set(id, s.t - id);
       });
       for (const q of s.priority)
-        if (q.promoted && (s.t - q.id) % age_limit === 0) {
+        if (q.promoted && !events.some((e) => e.id === q.id)) {
           events.push({ tick: s.t + 1, id: q.id, age: s.t - q.id });
         }
     }

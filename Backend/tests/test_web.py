@@ -321,7 +321,21 @@ class TestServer(WebCase):
         for bad in ("hello", "data:image/png;base64,not base64!", "data:image/png;base64,aGVsbG8="):
             self.assertEqual(predict(bad)[0], 400, bad)
 
-        self.assertTrue(get("/api/triage")["steps"])
+        tri = get("/api/triage")
+        p, n = tri["params"], len(tri["params"]["labels"])
+        self.assertIs(tri["stub"], False)
+        self.assertTrue(n)
+
+        def rank(ids, t):   # aged first (oldest first), then most urgent, then arrival
+            return sorted(ids, key=lambda i: (0, i) if t - t % 2 - i >= p["age_limit"]
+                          else (1, -p["urgency_values"][i], i))
+        for lane in ("served_fifo", "served_priority"):   # every case is read exactly once per queue
+            self.assertEqual(sorted(s[lane] for s in tri["steps"] if s[lane] is not None), list(range(n)))
+        for s in tri["steps"]:
+            ids = [q["id"] for q in s["priority"]]
+            self.assertEqual(ids, rank(ids, s["t"]))
+            if s["served_priority"] is not None:   # src/triage.py served the top of the shown order
+                self.assertEqual(rank(ids + [s["served_priority"]], s["t"])[0], s["served_priority"])
         self.assertTrue(get("/api/metrics")["cells"])
         m = get("/api/confusion?model=cnn_small&dataset=breastmnist")
         self.assertEqual(len(m["risk_coverage"]), 20)

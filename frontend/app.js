@@ -17,7 +17,7 @@ function showTab(name) {
     btn.setAttribute('aria-selected', String(t === name));
     btn.tabIndex = t === name ? 0 : -1;
   }
-  $('.badge-stub').hidden = name === 'bench' || (name === 'single' && !isStub);
+  $('.badge-stub').hidden = name !== 'single' || !isStub;
   if (name !== 'triage') stopTriage();
   if (name === 'triage') loadTriage();
   if (name === 'bench') loadBench();
@@ -86,7 +86,7 @@ Promise.all([api('/api/thumbnails'), api('/api/health')])
   .then(([data, health]) => {
     thumbs = data;
     isStub = health.stub;
-    $('.badge-stub').hidden = selectedTab === 'bench' || (selectedTab === 'single' && !isStub);
+    $('.badge-stub').hidden = selectedTab !== 'single' || !isStub;
     $('#source').textContent =
       health.data_source === 'synthetic'
         ? 'Synthetic images · No local OCTMNIST file was found.'
