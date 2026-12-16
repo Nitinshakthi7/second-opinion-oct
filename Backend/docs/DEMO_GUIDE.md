@@ -73,7 +73,7 @@ Leave "Hide labels until reveal" ticked. For every tile or upload: **Show five c
 | Upload `05_R2-disagree_test30.png` | "Best single moment: the neighbours disagree, so it defers. The truth is drusen." |
 | Upload `06_R3-wrong-auto_test16.png` | "Wrong, and still auto-reported. Abstention is not a safety guarantee." |
 | Upload `07_R4-caught_test19.png` | "Wrong again, but the margin is just under the threshold, so it defers." |
-| Tile Blank square, then Random noise | "It still names a class, because it has no 'none of these'. The rule defers both." |
+| Tile Blank square, then Random noise | "The site says 'Not a retina OCT scan' and gives no eye result. The reason shows what the eye model alone would have guessed, because it has no 'none of these'. The check is simple picture matching, not the model." |
 | (say after the noise tile) | "Trained on 28×28 images of 4 classes. About 77% right on the test split inside that world; outside it, it is guessing." |
 | Benchmark: Rank by = Balanced accuracy, Dataset = `dermamnist` | "Our hardest dataset: even the best model, cnn_residual, has mean balanced accuracy 0.5765." |
 

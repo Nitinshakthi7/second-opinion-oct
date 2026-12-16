@@ -281,6 +281,49 @@ def read_upload(body, channels):
     return np.asarray(picture.resize((28, 28), Image.Resampling.BICUBIC), dtype=np.uint8)
 
 
+# Picture kinds for the "is this a retina OCT scan?" check. OCT must stay FIRST:
+# a tied vote goes to OCT (the rule measured on validation).
+KINDS = {"octmnist": "Retina OCT", "pneumoniamnist": "Chest X-ray", "dermamnist": "Skin photo",
+         "bloodmnist": "Blood cells", "pathmnist": "Colon tissue", "organamnist": "Abdomen CT",
+         "breastmnist": "Breast ultrasound", "retinamnist": "Retina photo"}
+PER_KIND = 2000   # reference pictures per kind: the first 2000 TRAINING images, file order
+
+
+@functools.lru_cache(maxsize=1)
+def kind_reference():
+    """Grey 28x28 training pictures of every kind whose .npz is on this laptop.
+    A missing file is skipped (the check gets weaker; gate4_check reports it).
+    Not images(): its cache holds only 2 datasets and would drop octmnist."""
+    pics, kinds, index = [], [], []
+    for k, name in enumerate(KINDS):
+        path = MEDMNIST_DIR / f"{name}.npz"
+        if not path.exists():
+            continue
+        with np.load(path) as f:
+            train = f["train_images"][:PER_KIND]
+        grey = [np.asarray(Image.fromarray(p).convert("L")) for p in train]   # as read_upload(..., 1)
+        pics += grey
+        kinds += [k] * len(grey)
+        index += range(len(grey))
+    return np.stack(pics).reshape(len(pics), -1).astype(np.float32), np.array(kinds), np.array(index)
+
+
+def picture_kind(image):
+    """Is this upload a retina OCT scan? The K most similar reference pictures (raw grey
+    pixels) vote on the kind. No training, no threshold. A one-colour picture is never OCT."""
+    ref, kinds, index = kind_reference()
+    d = np.sqrt(((ref - image.reshape(-1).astype(np.float32)) ** 2).sum(1)) / 255
+    near = np.argsort(d)[:K]
+    votes = np.bincount(kinds[near], minlength=len(KINDS))
+    best, names = int(votes.argmax()), list(KINDS)
+    flat = bool(image.min() == image.max())
+    return {"oct": best == 0 and not flat, "flat": flat, "kind": KINDS[names[best]],
+            "votes": int(votes[best]),
+            "neighbours": [{"train_index": int(index[i]), "true_label": KINDS[names[kinds[i]]],
+                            "distance": round(float(d[i]), 3),
+                            "image": data_url(ref[i].reshape(28, 28))} for i in near]}
+
+
 def predict_upload(stem, body):
     meta = find_model(stem)
     return predict(stem, read_upload(body, INFO[meta["dataset"]]["n_channels"]))
@@ -397,5 +440,5 @@ def clean(value):
 
 
 def clear_caches():
-    for function in (images, model_for, saved_probs, index_for, cases):
+    for function in (images, model_for, saved_probs, index_for, cases, kind_reference):
         function.cache_clear()

@@ -26,6 +26,7 @@ from src.utils import METRICS_HEADER                                 # noqa: E40
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 STEM = "cnn_residual_octmnist_seed0_frac1_size28"   # Screen 1 model; seed 0 = lowest seed, not picked by score.
 CLASSES = ["CNV", "DME", "DRUSEN", "NORMAL"]        # same order as core.class_names("octmnist")
+NOT_OCT = "Not a retina OCT scan"
 MAX_IMAGE = 5 * 1024 * 1024                         # bytes of one uploaded picture
 METRIC_NAMES = ["acc", "auc", "macro_f1", "balanced_acc"]
 
@@ -54,6 +55,23 @@ def make_thumbnails():
                      for key, image in (("blank", blank), ("noise", noise))]
 
 
+def not_oct(img, kind):
+    """A refused upload: no eye result, but the same keys, so the page draws it as usual."""
+    with core.LOCK:
+        model, info = core.model_for(STEM)
+        probs = core.embed_and_probs(model, img[None], info)[1][0]
+    best = int(probs.argmax())
+    why = ("the picture is one flat colour" if kind["flat"] else
+           f"it looks most like {kind['kind']} ({kind['votes']} of the {core.K} most similar reference pictures)")
+    return {"stub": False, "data_source": "octmnist.npz", "label": NOT_OCT, "confidence": None,
+            "probs": dict.fromkeys(CLASSES, 0.0), "neighbours": kind["neighbours"], "gradcam": None,
+            "input_image": core.data_url(img), "verdict": "DEFER TO CLINICIAN",
+            "reason": f"Not a retina OCT scan: {why}. So the site gives no eye result. The eye model "
+                      f"has no \"none of these\" answer; on its own it would have guessed "
+                      f"{CLASSES[best]} ({probs[best]:.0%}).",
+            "thresholds": None}
+
+
 def predict_data_url(url):
     """{"image": data URL} from the page -> the model's answer for that picture."""
     if not isinstance(url, str) or ";base64," not in url:
@@ -64,6 +82,9 @@ def predict_data_url(url):
 
     def run():
         img = core.read_upload(base64.b64decode(text, validate=True), 1)
+        kind = core.picture_kind(img)
+        if not kind["oct"]:
+            return not_oct(img, kind)
         r = core.predict(STEM, img)
         with core.LOCK:     # one more pass: core.predict returns the margin, the page needs all classes
             model, info = core.model_for(STEM)

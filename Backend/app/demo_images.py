@@ -63,6 +63,7 @@ def main(argv=None):
         # self-check: uploading this file on the page shows what the table says
         img = core.read_upload(path.read_bytes(), 1)
         assert np.array_equal(img, test[i]), f"{path.name}: the upload changes the pixels"
+        assert core.picture_kind(img)["oct"], f"{path.name}: the site would refuse it as not an OCT scan"
         answer = core.predict(STEM, img)
         assert (answer["label"], answer["verdict"]) == (names[pred[i]], verdict), \
             f"{path.name}: upload gives {answer['label']}, {answer['verdict']}"
